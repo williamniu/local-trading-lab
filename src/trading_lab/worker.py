@@ -50,7 +50,7 @@ def run():
                         store.defer_job(job["id"],result,(int(time.time()//86400)+1)*86400+2)
                         continue
                     else:
-                        result=research_cycle(store)
+                        result=research_cycle(store,idea_id=job["payload"].get("idea_id"))
                         from .validation import finalize_best
                         result["finalization"]=finalize_best(store).get("status")
                 elif job["kind"] in {"hyperopt","evaluate"}:

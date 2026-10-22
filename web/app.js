@@ -6,9 +6,41 @@ const text=(tag,value,className)=>{const e=document.createElement(tag);e.textCon
 const money=n=>n===null||n===undefined?"未知":new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(n);
 function toast(value){$("toast").textContent=value;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",6500);}
 async function api(path,body){const r=await fetch(path,{method:body===undefined?"GET":"POST",headers:body===undefined?{}:{"Content-Type":"application/json","X-CSRF-Token":csrf},body:body===undefined?undefined:JSON.stringify(body)});const v=await r.json();if(!r.ok){const e=new Error(typeof v.detail==="string"?v.detail:JSON.stringify(v.detail));e.status=r.status;throw e;}return v;}
-function row(left,right){const e=text("div","", "row");e.append(text("span",left),typeof right==="string"?text("span",right,"small"):right);return e;}
+function row(left,right){const e=text("div","", "row");e.append(typeof left==="string"?text("span",left):left,typeof right==="string"?text("span",right,"small"):right);return e;}
 function tag(status){return text("span",labels[status]||status,"tag "+status);}
-function detail(value){$("detailtext").textContent=typeof value==="string"?value:JSON.stringify(value,null,2);$("detail").showModal();}
+function detail(value){
+ $("detailtext").textContent=typeof value==="string"?value:JSON.stringify(value,null,2);
+ const brief=$("detailbrief"),s=value?.research_summary;brief.replaceChildren();$("rawdetail").open=!s;
+ if(s){
+  brief.append(text("h3",s.recommendation),text("p",s.reason));
+  if(value.text)brief.append(text("h3","你的原始见解"),text("p",value.text));
+  const traces=value.research_traces||[value.research_trace].filter(Boolean);
+  const mapping=value.proposal?.proposal||value.result?.model_receipt?.output;
+  if(!traces.length&&mapping)brief.append(text("p","模型假设（待验证）："+mapping.hypothesis));
+  for(const condition of mapping?.unsupported_conditions||[])brief.append(text("p","尚不支持的条件："+condition));
+  for(const t of traces){
+   const r=t.execution_rules;
+   brief.append(text("h3",value.status&&value.status!=="DONE"?"已保存的拟测试规则":t.reused?"复用已有实验":"本次实际规则"));
+   brief.append(text("p","模型假设（待验证）："+t.proposal.hypothesis));
+   brief.append(text("p","实际入场："+r.entry),text("p","信号退出："+r.signal_exit),text("p",r.other_exits));
+   brief.append(text("p","币对："+r.pairs.join("、")+"；未生效参数："+r.unused_params.join("、")));
+   brief.append(text("p","实验："+t.experiment_id+"；选择："+t.selection,"small"));
+  }
+  if(value.execution_rules&&!traces.length){const r=value.execution_rules;brief.append(text("p","记录参数的模板规则："+r.entry+"；退出："+r.signal_exit));}
+  if(value.trace_status==="MISSING_PRE_V3")brief.append(text("p","历史实验没有保存提案关联，原始结果保留；不推测当时的模型理由。","muted"));
+  for(const c of s.criteria||[])brief.append(row(c.name,(c.display??c.value)+" / 要求 "+c.requirement+" · "+(c.passed?"通过":"未通过")));
+  for(const w of s.windows||[]){
+   brief.append(text("h3",w.scope),text("p",new Date(w.start*1000).toISOString().slice(0,10)+" → "+new Date(w.end*1000).toISOString().slice(0,10)+" UTC"));
+   brief.append(text("p",w.trade_count+" 笔；引擎费用后 "+money(w.engine_profit_usd)+"；附加成本压力 "+money(w.spread_slippage_stress_usd)+"；压力后 "+money(w.net_after_execution_stress_usd)));
+   brief.append(text("p","原生回撤 "+(w.max_drawdown*100).toFixed(2)+"%；换手 "+money(w.turnover_usd)+"；平均暴露 "+(w.average_exposure*100).toFixed(2)+"%","small"));
+  }
+  const b=s.benchmarks||{};
+  if(b.cash_profit_usd!=null)brief.append(text("p","同区间基准：现金 "+money(b.cash_profit_usd)+"；20%资金等权持币 "+money(b.equal_weight_hold_20pct_profit_usd)+"；全部资金持币 "+money(b.equal_weight_hold_full_capital_profit_usd)));
+  if(s.windows?.length)brief.append(text("p","费用每侧0.6%，已计入引擎损益；另加每侧0.15%的成本压力。","small"));
+  for(const line of s.limits||[])brief.append(text("p",line,"muted"));
+ }
+ $("detail").showModal();
+}
 function render(v){
  $("brief").replaceChildren(...(v.brief||[]).map(line=>text("p",line)));
  csrf=v.csrf;$("unlock").classList.add("hidden");$("workspace").classList.remove("hidden");
@@ -28,11 +60,11 @@ function render(v){
  const results=$("results");results.replaceChildren();
  if(!v.experiments.length)results.append(text("p","尚无已完成实验，等待真实执行结果。","muted"));
  else{const table=document.createElement("table");const head=document.createElement("tr");for(const h of["实验","结果","验证交易数","成本压力后损益","结论"])head.append(text("th",h));table.append(head);
- for(const x of v.experiments){const tr=document.createElement("tr");const button=text("button",x.id.slice(0,10));button.onclick=async()=>{try{const data=await api("/api/experiments/"+x.id);detail(JSON.parse(data.metrics||"{}"));}catch(e){toast(e.message);}};const id=document.createElement("td");id.append(button);tr.append(id);const status=document.createElement("td");status.append(tag(x.status));tr.append(status,text("td",x.trades),text("td",money(x.net_usd)),text("td",x.reason));table.append(tr);}results.append(table);}
+ for(const x of v.experiments){const tr=document.createElement("tr");const button=text("button",x.id.slice(0,10));button.onclick=async()=>{try{const data=await api("/api/experiments/"+x.id);detail(data);}catch(e){toast(e.message);}};const id=document.createElement("td");id.append(button);tr.append(id);const status=document.createElement("td");status.append(tag(x.status));tr.append(status,text("td",x.trades),text("td",money(x.net_usd)),text("td",(x.recommendation||"待查看")+"："+x.reason));table.append(tr);}results.append(table);}
  const versions=$("versions");versions.replaceChildren();
  if(!v.versions.length)versions.append(text("p","尚无可供审批的版本。","muted"));
  for(const x of v.versions){const block=document.createElement("div");block.className="row";const info=document.createElement("div");info.append(text("strong",x.spec.template+" · "+x.id.slice(0,12)),document.createElement("br"),tag(x.status));const actions=document.createElement("div");
- const evidence=text("button","查看报告");evidence.onclick=()=>detail(x.report);actions.append(evidence);
+ const evidence=text("button","查看报告");evidence.onclick=()=>detail({...x.report,research_summary:x.research_summary,execution_rules:x.execution_rules});actions.append(evidence);
  if(x.status==="PASSED"){const approve=text("button","批准版本");approve.onclick=async()=>{try{await api("/api/versions/"+x.id,{action:"approve"});toast("已批准，等待账户空仓后切换");await refresh();}catch(e){toast(e.message);}};actions.append(approve);}
  if(!["REJECTED","APPROVED"].includes(x.status)){const reject=text("button","拒绝");reject.onclick=async()=>{try{await api("/api/versions/"+x.id,{action:"reject"});await refresh();}catch(e){toast(e.message);}};actions.append(reject);}
  block.append(info,actions);versions.append(block);}
@@ -47,7 +79,7 @@ function render(v){
  for(const [name,key] of [["本次进程至导入完成","imports_ready"],["本次进程至数据库就绪","database_ready"],["本次进程至页面响应","page_ready"],["本次进程至完整就绪","full_ready"]])timing.append(row(name,created&&phase[key]?Math.max(0,phase[key].at-created).toFixed(2)+" 秒":"尚未就绪"));
  for(const old of obs.history||[]){const b=text("button",old.run_id+(old.archived?" · 已存档":" · 当前"));b.onclick=async()=>{try{detail(await api("/api/observations/"+old.run_id));}catch(e){toast(e.message);}};timing.append(b);}
  const res=v.resources;$("resources").replaceChildren(row("整机 CPU",(res.cpu_percent??"—")+"%"),row("可用内存",(res.available_memory_gib??"—")+" GiB"),row("可用磁盘",(res.disk_free_gib??"—")+" GiB"));
- $("ideas").replaceChildren();for(const idea of v.ideas.slice(0,4))$("ideas").append(row(idea.text.slice(0,60),tag(idea.status)));
+ $("ideas").replaceChildren();for(const idea of v.ideas.slice(0,4)){const b=text("button",idea.text.slice(0,60));b.onclick=async()=>{try{detail(await api("/api/ideas/"+idea.id));}catch(e){toast(e.message);}};$("ideas").append(row(b,tag(idea.status)));}
  $("events").replaceChildren();for(const e of v.events.slice(0,8)){const b=text("button","详情");b.onclick=()=>detail(JSON.parse(e.detail));$("events").append(row(new Date(e.at*1000).toLocaleTimeString("zh-CN",{timeZone:"America/Chicago"})+" · "+e.kind,b));}
  $("footer").textContent="行情 UTC 存储 / 页面时间 Chicago / "+(v.budgets[0]?.day||"")+" 预算 "+(v.budgets.find(b=>!b.day.startsWith("llm:"))?.used||0)+"/20";
 }

@@ -29,3 +29,12 @@
 2026-10-22 16:14 America/Chicago — Actual v2 reboot automatically recovered all roles and preserved state, but full readiness took 516.196 seconds, so the 120-second gate failed. Preserve this measured failure and the original r0002 BLOCKED snapshot. Real prior clamshell sleeps explain the round's wall/monotonic discrepancy flags; no counter or risk reset.
 
 2026-10-22 — Continue within approved v2 card 23B with one business-source line: own LaunchAgent ProcessType Background to Standard. Local manual, native sample and bounded warm A/B probes support this targeted correction. All other installed plist fields compare equal. Warm complete reload/takeover measured 21.261/1.022 seconds; real cold-login performance remains pending a new user reboot. No global power/scheduler/security setting or dependency change.
+
+
+2026-10-22 — User approved current LTL-001 v3: “好，没有问题，执行吧。” Scope is research-rule consistency, effective-parameter deduplication, readable evidence and personal-idea traceability, plus protected-state and operational reacceptance. No new trading factor, dependency, risk threshold, live path or model activation.
+
+2026-10-22 — Keep model prose as an unverified hypothesis and show deterministic rules from the final Spec separately. A model's SUPPORTED flag proposes a mapping; it does not prove natural-language semantics. Unsupported, ambiguous or single-pair personal ideas require clarification. Persist mappings before evaluation so retries cannot silently change the idea/data/code.
+
+2026-10-22 — New experiment keys use only parameters that affect the reviewed template, with the same data, protocol and strategy-code identity. Match legacy IDs without rewriting them. Reused exports must pass checksum validation; rejected/training-only experiments remain ineligible for promotion.
+
+2026-10-22 — Preserve the fixed 120-second and 24-healthy-hour operational gates. Updating approved runtime source requires another numbered observation round; historical samples and failed/unfinished rounds stay intact. Strategy qualification and main-account paper execution remain separate from uptime acceptance.

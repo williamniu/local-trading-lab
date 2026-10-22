@@ -53,3 +53,27 @@ Final version regression currently has 84 passing tests. Complete operational ev
 - The policy correction is one source line and one installed plist value. Every other plist field and every protected risk key was compared equal, and actual launchd spawn classification was read back.
 - Same complete-readiness checks, one process per role and matching-source child adoption passed after reload and parent crash. Background and Standard warm measurements are not presented as proof of real cold-start improvement.
 - New source requires current-source engineering receipts and a new numbered round; previous real boot cannot satisfy the corrected round's physical-boot gate.
+
+
+## LTL-001 v3 / research consistency
+
+The review covered planner -> final Spec -> legacy/canonical lookup -> checkpoints -> idea trace -> reports/API/UI and approval callers. No extra agents were invoked. LabStrategy.py, execution fees, order gates and fixed loss threshold are unchanged.
+
+|Concrete case|Correction and observable check|
+|---|---|
+|Model says RSI uses an EMA filter that the strategy does not execute|Separate unverified hypothesis from deterministic final rules; exact RSI branch does not display an EMA entry filter|
+|Changing unused parameters creates a different experiment|Use effective parameters within identical data/protocol/strategy code; recognize old IDs without rewriting rows; cross-data/code/protocol cases cannot merge|
+|Automatic duplicate avoidance changes parameters but retains the original explanation|Persist original proposal, selected Spec, actual experiment Spec, final rules and selection reason together|
+|A personal suggestion reuses a prior result with no idea link|Save a per-idea trace and link to the unchanged original experiment; source/data/code IDs remain visible|
+|Personal evaluation crashes and generates another idea on retry|Persist its mapping before evaluation; resume the saved data/protocol/Spec, or explicitly require clarification after source changes|
+|Unsupported conditions, missing support status, single-pair proposal, timeout or injected fields|Retain original input and NEEDS_CLARIFICATION; no experiment/approval/active-version writes|
+|Cached export is missing/corrupted|Validate artifact checksums before reuse; error rather than trust the cache|
+|3.5% stoploss is displayed as 4%|Preserve the fractional percentage in the rule summary|
+|Only a generic rejection reason is shown|Show each failed threshold, separate training/validation/sealed scopes and preserve raw evidence|
+|Window drawdown or sum of independent windows is read as main-account performance|Label the exact window basis and post-hoc cost limit; no new continuous-equity or profitability claim|
+|Phone content expands the viewport to472px on a390px device|Actual browser check failed; constrain the results table and wrap long identifiers; repeat at1440px and390px|
+|History/detail endpoint bypasses local authentication or unlocks risk|Authenticated GET checks and positive isolated loss-latch checks pass; text is rendered with textContent|
+
+The real-model check uses an isolated engineering ledger and a checksummed archived strategy source to reuse genuine historical exports. It spends the existing local inference budget, performs zero new backtest trials, and does not insert a personal idea or order into the main database. It proves the mapping/reuse/report path, not a newly qualified strategy under today's active research source.
+
+The natural-language model can still misunderstand an arbitrary personal idea. Schema validation and a SUPPORTED label are not semantic proof; the displayed final rules and human upgrade approval remain required boundaries. Full market-regime attribution is deferred, not claimed implemented.

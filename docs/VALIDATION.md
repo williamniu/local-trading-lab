@@ -191,3 +191,19 @@ Frozen corrected source: `36dbfb4a7b3e94e66e105df84f6c15ba3c4af25116a83f53863708
 Remaining: a new real Mac reboot/login under Standard must independently meet <=120 seconds; then at least 24 healthy active hours under the existing strict gates. Keep the machine awake and connected during observation. Past clamshell sleep is evidence of interruption, not a software guarantee of continued execution while the Mac sleeps.
 
 Corrected engineering result: 84 tests and all 10 unified steps passed at 2026-10-22T21:28:59.735082+00:00. r0003 was started only after that check; its immutable start metadata is observation_run:r0003 in the existing control database. Current status: all roles healthy under Standard; actual cold-login <=120s and 24-hour final acceptance are still pending.
+
+
+## LTL-001 v3 / 2026-10-22 engineering delivered, operational observation pending
+
+- Approved by the user for the current plan: “好，没有问题，执行吧。” Baseline/verified backup: reports/ltl-v3-baseline.json / 20261022T230621Z-1fcd5222. The baseline was made read-only before business-code edits.
+- Frozen runtime source: fb5ce624f3c6c00a4e41af4c0d815d801edba1917c96c8071f341cfcbc37bd3a.
+- Final unified verification passed all12steps at2026-10-22T23:24:22.290560Z. Pytest103passed, including19new isolated negative/trace cases; native trend/RSI lookahead passed; authenticated runtime and backup verification passed. Freqtrade and dependencies/strategy trading rules/risk floor are unchanged.
+- Both desktop1440px and mobile390px passed actual Chrome CDP checks for readable experiment and personal-idea detail, authentication/history, timing and overflow. An earlier472px mobile overflow failure is retained in reports/verification-20261022T231920Z-49abc80c.json and its logs; the final check passes at390px. Screenshots: reports/ui-research-desktop.png / ui-research-mobile.png.
+- All12original real backtest windows were read from their checksummed native exports; reported counts, profit, cost stress, turnover, exposure and window drawdown match. Their raw rows, version IDs and artifacts were not rewritten. Exact state readbacks preserve2158pre-v3samples and21immutableassets; the earlier1600-sample v2baseline also passes.
+- The actual local model completed the final isolated personal-idea check in35.242seconds. It used a verified archived strategy source and reused real rejected backtests without spending a new backtest trial. This is an engineering replay, not a new validated strategy or a production personal idea. Main ideas/orders/approvals stay empty.
+- Main account is5000USD, reconciled and flat. Main loss/manual/liquidation flags remain false; the original isolated positive loss latch remains true. Financial state was not reset. Trial budget remains19/20; local inference usage legitimately increased within8/day, never reset.
+- Final controlled reload measured22.147seconds request-to-complete-ready (process-to-ready21.055seconds). Parent crash takeover measured1.038seconds with the same children adopted, exactly one process per role, preserved account/risk/jobs/budgets. These are warm operational checks, not a physical reboot.
+- New observation r0004 began2026-10-22T23:24:22.448629Z (18:24:22Chicago) only after the unified pass. r0001/r0002 remain archived with their original results; r0003 is archived SOURCE_CHANGED with its original samples and pre-development snapshot retained.
+- Remaining acceptance: one new physical Mac boot/login under this frozen source with complete readiness<=120seconds, and>=24healthy active hours. Old hours cannot be added to r0004. No24-hour or cold-login pass is claimed.
+
+Current evidence: reports/verification.json; reports/research-v3-latest.json; reports/v3-state-check.json; reports/recovery-check.json; numbered observation r0004. Future final receipt is reports/acceptance-r0004-final.json only when all real-time gates are met.

@@ -4,7 +4,7 @@ import time
 import uuid
 from .data import load_manifest
 from .engine import backtest,code_hash,paper_config,run_engine
-from .models import Spec
+from .models import Proposal,Spec,effective_spec,execution_rules
 from .store import ROOT,Store,canonical,digest,utc
 from .planner import generate_proposal
 from .evaluation import summarize,benchmarks,outcome
@@ -33,13 +33,37 @@ def protocol(manifest):
     p["protocol_id"]=digest(p);path.write_text(canonical(p));return p
 
 
+def experiment_identity(spec,manifest,p):
+    return digest({"spec":effective_spec(spec),"data":manifest["data_id"],"protocol":p["protocol_id"],"code":code_hash()})
+
+
+def find_experiment(store,spec,manifest,p):
+    target=effective_spec(spec);code=code_hash()
+    rows=store.rows("SELECT * FROM experiments WHERE template=? AND data_id=? AND code_hash=? "
+                    "ORDER BY CASE WHEN status IN ('RUNNING','FAILED') THEN 1 ELSE 0 END,created",
+                    (target["template"],manifest["data_id"],code))
+    for row in rows:
+        raw={"template":row["template"],"params":json.loads(row["params"])}
+        if effective_spec(raw)!=target:
+            continue
+        legacy=digest({"spec":Spec.model_validate(raw).model_dump(),"data":manifest["data_id"],
+                       "protocol":p["protocol_id"],"code":code})
+        # Old IDs stay immutable. Match the original protocol too, not just parameters.
+        if row["id"] in {legacy,experiment_identity(raw,manifest,p)}:
+            return row
+    return None
+
+
 def evaluate(spec,store=None,manifest=None,idea_id=None):
     store=store or Store();manifest=manifest or load_manifest()
     spec=Spec.model_validate(spec).model_dump();p=protocol(manifest)
-    identity=digest({"spec":spec,"data":manifest["data_id"],"protocol":p["protocol_id"],"code":code_hash()})
-    old=store.rows("SELECT * FROM experiments WHERE id=?",(identity,))
-    if old and old[0]["status"] not in {"RUNNING","FAILED"}:
-        return json.loads(old[0]["metrics"])
+    old=find_experiment(store,spec,manifest,p)
+    identity=old["id"] if old else experiment_identity(spec,manifest,p)
+    if old and old["status"] not in {"RUNNING","FAILED"}:
+        report=json.loads(old["metrics"]);versions.verify_evidence(report)
+        return report
+    if old:
+        spec={"template":old["template"],"params":json.loads(old["params"])}
     with store.transaction() as db:
         db.execute("INSERT OR IGNORE INTO experiments(id,created,template,params,data_id,code_hash,status,idea_id) VALUES (?,?,?,?,?,?,?,?)",
                    (identity,time.time(),spec["template"],canonical(spec["params"]),manifest["data_id"],code_hash(),"RUNNING",idea_id))
@@ -105,32 +129,53 @@ def hyperopt_smoke(epochs=3,store=None,manifest=None):
     return result
 
 
-def research_cycle(store=None):
+def research_cycle(store=None,idea_id=None):
     store=store or Store()
-    ideas=store.rows("SELECT * FROM ideas WHERE status IN ('PENDING','EVALUATING') ORDER BY created LIMIT 1")
+    ideas=store.rows("SELECT * FROM ideas WHERE id=?",(idea_id,)) if idea_id is not None else store.rows(
+        "SELECT * FROM ideas WHERE status IN ('PENDING','EVALUATING') ORDER BY created LIMIT 1")
     idea=ideas[0] if ideas else None
-    proposal,receipt=generate_proposal(idea["text"] if idea else None,store)
-    if not proposal:
+    if idea_id is not None and (not idea or idea["status"] not in {"PENDING","EVALUATING"}):
+        return {"status":"IDEA_ALREADY_HANDLED","idea_id":idea_id}
+    saved=json.loads(idea["proposal"]) if idea and idea["proposal"] else None
+    if saved and "research_trace" in saved:
+        proposal=Proposal.model_validate(saved["proposal"]);receipt=saved["receipt"];trace=saved["research_trace"]
+        manifest=load_manifest(trace["data_id"]);p=protocol(manifest);spec=trace["selected_spec"]
+        if trace["code_hash"]!=code_hash() or trace["protocol_id"]!=p["protocol_id"]:
+            result={"status":"NEEDS_CLARIFICATION","reason":"已保存实验的代码或协议发生变化，原映射保留，需重新确认条件"}
+            with store.transaction() as db:
+                db.execute("UPDATE ideas SET status='NEEDS_CLARIFICATION',result=? WHERE id=?",(canonical(result),idea["id"]))
+            return result
+    else:
+        manifest=load_manifest();p=protocol(manifest)
+        proposal,receipt=generate_proposal(idea["text"] if idea else None,store,manifest)
+        if not proposal:
+            result={"status":"NEEDS_CLARIFICATION","reason":receipt.get("detail","建议需补充条件"),
+                    "model_receipt":receipt,"note":"未执行实验，原文保留，活动策略不变"}
+            if idea:
+                with store.transaction() as db:
+                    db.execute("UPDATE ideas SET status='NEEDS_CLARIFICATION',result=? WHERE id=?",
+                               (canonical(result),idea["id"]))
+            return result
+        spec=proposal.spec.model_dump();prior=find_experiment(store,spec,manifest,p);selection="model_proposal"
+        if not idea and prior and prior["status"] not in {"RUNNING","FAILED"}:
+            spec=next_untried(store,manifest,p,spec["template"]);selection="next_untried_reviewed_configuration"
+            if spec is None:
+                return {"status":"EXHAUSTED","reason":"当前模板已评估，等待新数据或新的可检验假设"}
+        prior=find_experiment(store,spec,manifest,p)
+        trace={"proposal":proposal.model_dump(),"idea_id":idea["id"] if idea else None,
+               "selected_spec":spec,"experiment_spec":{"template":prior["template"],"params":json.loads(prior["params"])} if prior else spec,
+               "execution_rules":execution_rules(spec),"selection":selection,
+               "model_hypothesis_scope":"待验证假设，不是实际执行规则或已证明收益",
+               "data_id":manifest["data_id"],"protocol_id":p["protocol_id"],"code_hash":code_hash(),
+               "experiment_id":prior["id"] if prior else experiment_identity(spec,manifest,p),
+               "reused":bool(prior and prior["status"] not in {"RUNNING","FAILED"})}
         if idea:
             with store.transaction() as db:
-                db.execute("UPDATE ideas SET status='NEEDS_CLARIFICATION',result=? WHERE id=?",
-                           (canonical(receipt),idea["id"]))
-        return {"status":"NEEDS_CLARIFICATION","model":receipt["status"]}
-    if idea:
-        with store.transaction() as db:
-            db.execute("UPDATE ideas SET status='EVALUATING',proposal=? WHERE id=?",
-                       (canonical(proposal.model_dump()),idea["id"]))
-    spec=proposal.spec.model_dump()
-    manifest=load_manifest();p=protocol(manifest)
-    identity=digest({"spec":spec,"data":manifest["data_id"],"protocol":p["protocol_id"],"code":code_hash()})
-    prior=store.rows("SELECT status FROM experiments WHERE id=?",(identity,))
-    if not idea and prior and prior[0]["status"] not in {"RUNNING","FAILED"}:
-        spec=next_untried(store,manifest,p,spec["template"])
-        if spec is None:
-            return {"status":"EXHAUSTED","reason":"当前模板已评估，等待新数据或新的可检验假设"}
-    store.event("EXPERIMENT_PLANNED",{"proposal":proposal.model_dump(),"selected_spec":spec,
-                                    "selection":"validated proposal or next untried reviewed configuration"})
-    result=evaluate(spec,store=store,manifest=manifest,idea_id=idea["id"] if idea else None)
+                db.execute("UPDATE ideas SET status='EVALUATING',proposal=? WHERE id=?",
+                           (canonical({"proposal":proposal.model_dump(),"receipt":receipt,"research_trace":trace}),idea["id"]))
+        store.event("EXPERIMENT_PLANNED",trace)
+    result=dict(evaluate(spec,store=store,manifest=manifest,idea_id=idea["id"] if idea else None))
+    result["research_trace"]=trace
     if idea:
         with store.transaction() as db:
             db.execute("UPDATE ideas SET status='DONE',result=? WHERE id=?",(canonical(result),idea["id"]))
@@ -178,7 +223,6 @@ def next_untried(store,manifest,p,preferred):
             for buy,sell in ((20,55),(25,60),(30,55),(35,65),(40,70)):
                 s=Spec(template=template).model_dump();s["params"].update({"rsi_buy":buy,"rsi_sell":sell});candidates.append(s)
     for spec in candidates:
-        identity=digest({"spec":spec,"data":manifest["data_id"],"protocol":p["protocol_id"],"code":code_hash()})
-        if not store.rows("SELECT id FROM experiments WHERE id=?",(identity,)):
+        if not find_experiment(store,spec,manifest,p):
             return spec
     return None

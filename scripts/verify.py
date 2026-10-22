@@ -50,7 +50,7 @@ try:
     steps.append({"name":"backup_restore_copy","passed":checked["controller_state_equal"],"backup_id":saved["id"]})
 except Exception as exc:
     steps.append({"name":"backup_restore_copy","passed":False,"error":str(exc)[:300]})
-for name in ("recovery-check","lookahead-latest","lifecycle-latest","v2-state-check"):
+for name in ("recovery-check","lookahead-latest","lifecycle-latest","v2-state-check","v3-state-check","research-v3-latest"):
     try:
         data=json.loads((ROOT/"reports"/(name+".json")).read_text())
         steps.append({"name":name,"passed":data["passed"] and data["source_hash"]==identity,

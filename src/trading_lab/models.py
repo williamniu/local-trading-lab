@@ -31,3 +31,28 @@ class Proposal(BaseModel):
     pair: Literal["BTC/USD", "ETH/USD", "BTC/USD+ETH/USD"]
     valid_until: str
     spec: Spec
+    idea_support: Literal["SUPPORTED","NEEDS_CLARIFICATION"] = "NEEDS_CLARIFICATION"
+    unsupported_conditions: list[str] = Field(default_factory=list,max_length=8)
+
+
+def effective_spec(value):
+    spec=Spec.model_validate(value)
+    names=("fast","slow","stoploss") if spec.template=="trend" else ("rsi_buy","rsi_sell","stoploss")
+    return {"template":spec.template,"params":{k:getattr(spec.params,k) for k in names}}
+
+
+def execution_rules(value):
+    spec=Spec.model_validate(value);p=spec.params
+    if spec.template=="trend":
+        entry=f"EMA{p.fast}从下向上穿过EMA{p.slow}，且当前K线成交量大于0"
+        exit_rule=f"EMA{p.fast}低于EMA{p.slow}"
+    else:
+        entry=f"RSI(14)从不低于{p.rsi_buy}变为低于{p.rsi_buy}，且当前K线成交量大于0"
+        exit_rule=f"RSI(14)高于{p.rsi_sell}"
+    effective=effective_spec(value)
+    return {"template":spec.template,"pairs":["BTC/USD","ETH/USD"],"timeframe":"5m",
+            "entry":entry,"signal_exit":exit_rule,
+            "other_exits":f"止损{p.stoploss*100:g}%、引擎4% ROI退出、最长持有24小时；模拟运行还受独立风控清仓约束",
+            "effective_params":effective["params"],
+            "unused_params":[k for k in spec.params.model_dump() if k not in effective["params"]],
+            "basis":"由最终Spec生成的实际规则摘要；模型文字仅为待验证假设"}

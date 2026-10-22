@@ -20,7 +20,7 @@ timings=[]
 complete=False
 (ROOT/"reports/ui-check.json").write_text(json.dumps({"status":"RUNNING","started_at":time.time()}))
 def persist():
-    passed=complete and all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] for r in results)
+    passed=complete and all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] and r["human_summary"] and r["isolated_idea_detail"] and r["dialog_no_overflow"] for r in results)
     (ROOT/"reports/ui-check.json").write_text(json.dumps({"status":"PASSED" if passed else "FAILED", "results":results,"timings":timings},ensure_ascii=False,indent=2))
 atexit.register(persist)
 for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,True)):
@@ -85,8 +85,20 @@ for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,T
                         detail=evaluate("Boolean(document.getElementById('detail')?.open && Boolean(JSON.parse(document.getElementById('detailtext').textContent).status))")
                         if detail:break
                         time.sleep(.1)
+                human=evaluate("Boolean(document.getElementById('detailbrief')?.textContent.includes('证据不足') || document.getElementById('detailbrief')?.textContent.includes('放弃当前配置'))")
+                evaluate("document.getElementById('close').click()")
+                probe=json.loads((ROOT/"reports/research-v3-latest.json").read_text())
+                assert probe["passed"]
+                isolated={"research_summary":probe["summary"],"research_trace":probe["trace"]}
+                evaluate("detail("+json.dumps(isolated)+")")
+                idea_detail=evaluate("Boolean(document.getElementById('detailbrief').textContent.includes('模型假设（待验证）') && document.getElementById('detailbrief').textContent.includes('实际入场：') && document.getElementById('detailbrief').textContent.includes('复用已有实验'))")
+                dialog_fits=evaluate("document.getElementById('detail').scrollWidth<=document.getElementById('detail').clientWidth+1")
+                capture=call("Page.captureScreenshot",{"format":"png","captureBeyondViewport":False})
+                (ROOT/"reports"/("ui-research-"+name+".png")).write_bytes(base64.b64decode(capture["data"]))
                 timing=evaluate("Boolean(document.getElementById('timing')?.textContent.includes('完整就绪'))")
                 result={"view":name,"ready":ready,"metrics":metrics,"report_dialog":detail,"timing_present":timing,"history_dialog":history,
+                        "human_summary":human,"isolated_idea_detail":idea_detail,"dialog_no_overflow":dialog_fits,
+                        "idea_scope":"Isolated engineering receipt rendered; no production idea submitted",
                         "no_horizontal_overflow":metrics["scrollWidth"]<=width+1,"screenshot":str(screenshot)}
                 results.append(result)
         finally:
@@ -96,5 +108,5 @@ for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,T
 complete=True
 persist()
 print(json.dumps(results,ensure_ascii=False,indent=2))
-if not all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] for r in results):
+if not all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] and r["human_summary"] and r["isolated_idea_detail"] and r["dialog_no_overflow"] for r in results):
     raise SystemExit(1)

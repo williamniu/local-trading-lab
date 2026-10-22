@@ -16,6 +16,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from .store import ROOT,Store,canonical
 from .reports import state_view
+from .evaluation import explain
 from . import versions
 
 ORIGIN="http://127.0.0.1:8795"
@@ -178,6 +179,17 @@ def create_app(store=None,auth_path=AUTH_FILE):
         store.enqueue("idea:"+str(identity),"research",{"idea_id":identity})
         return {"id":identity,"status":"PENDING"}
 
+    @app.get("/api/ideas/{identity}")
+    def idea_detail(identity:int,request:Request):
+        authenticated(request)
+        rows=store.rows("SELECT * FROM ideas WHERE id=?",(identity,))
+        if not rows:
+            raise HTTPException(404)
+        value=rows[0];result=json.loads(value["result"] or "{}");saved=json.loads(value["proposal"] or "{}")
+        value.update({"status":value["status"],"proposal":saved,"result":result,
+                      "research_summary":explain(result),"research_trace":result.get("research_trace") or saved.get("research_trace")})
+        return value
+
     @app.post("/api/research")
     def research(request:Request):
         mutation(request)
@@ -204,7 +216,12 @@ def create_app(store=None,auth_path=AUTH_FILE):
         rows=store.rows("SELECT * FROM experiments WHERE id=?",(identity,))
         if not rows:
             raise HTTPException(404)
-        return rows[0]
+        value=rows[0];result=json.loads(value["metrics"] or "{}")
+        traces=[json.loads(r["detail"]) for r in store.rows(
+            "SELECT detail FROM events WHERE kind='EXPERIMENT_PLANNED' AND json_extract(detail,'$.experiment_id')=? ORDER BY id",(identity,))]
+        return {**result,"status":value["status"],"original_record":value,"research_summary":explain(result),
+                "research_traces":traces,"trace_status":"LINKED" if traces else "MISSING_PRE_V3",
+                "note":"历史原始记录不改写；没有提案关联时不反推假设"}
 
     @app.get("/api/reports/{name}")
     def report(name:str,request:Request):

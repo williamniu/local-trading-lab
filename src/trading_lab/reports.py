@@ -6,6 +6,8 @@ from datetime import datetime
 
 from .data import load_manifest
 from .store import ROOT,Store,canonical,utc
+from .models import execution_rules
+from .evaluation import explain
 
 
 def source_hash():
@@ -91,7 +93,8 @@ def report_brief(value):
         offline=obs.get("pre_login_offline_seconds");recovery=obs.get("after_login_recovery_seconds")
         timing=f"登录前观测离线 {offline} 秒，登录后恢复 {recovery} 秒" if offline is not None and recovery is not None else "等待新一轮真实重启计时"
         observation_text+=f" 观察轮 {obs.get('run_id')}：{timing}；离线与恢复不计入有效运行。状态 {obs.get('status')}。"
-    return [account_text,research,decision,"当前阻塞："+("；".join(blockers) or "没有新增阻塞。"),
+    conclusions=[f"候选{e.get('id','未编号')[:10]}：{e.get('recommendation','继续研究')}；{e.get('reason','等待证据')}" for e in complete[:3]]
+    return [account_text,research,decision]+conclusions+["当前阻塞："+("；".join(blockers) or "没有新增阻塞。"),
             observation_text,"下一步：后台补充完整行情、提出可检验假设、执行预算内回测并保留失败结果。你的个人见解可随时进入研究队列。"]
 
 
@@ -106,17 +109,17 @@ def state_view(store=None):
         data={"status":"UNAVAILABLE","error":str(exc)}
     experiments=[]
     for row in store.rows("SELECT id,created,status,metrics,evidence FROM experiments ORDER BY created DESC LIMIT 30"):
-        result=json.loads(row["metrics"] or "{}")
+        result=json.loads(row["metrics"] or "{}");summary=explain(result)
         experiments.append({"id":row["id"],"created":utc(row["created"]),"status":row["status"],
                             "net_usd":result.get("validation_net_usd"),"trades":result.get("validation_trade_count"),
-                            "reason":result.get("reason") or result.get("error"),
+                            "reason":summary["reason"],"recommendation":summary["recommendation"],
                             "evidence":row["evidence"]})
     candidates=[]
     for row in store.rows("SELECT * FROM versions ORDER BY created DESC LIMIT 30"):
         body=json.loads(row["spec"]);report=json.loads(row["report"])
         candidates.append({"id":row["id"],"status":row["status"],"spec":body["spec"],
                            "purpose":body["purpose"],"reason":report.get("reason"),
-                           "report":report})
+                           "report":report,"research_summary":explain(report),"execution_rules":execution_rules(body["spec"])})
     from .service import process_alive
     processes={kind:{"alive":process_alive(store.get("process:"+kind),module),"pid":store.get("process:"+kind,{}).get("pid")}
                for kind,module in (("service","trading_lab.service"),("trader","trading_lab.ft_runner"),("research","trading_lab.worker"))}
