@@ -8,8 +8,6 @@ import time
 import uuid
 from urllib.parse import urlencode
 
-import pandas as pd
-
 from .net import PRODUCTS, public_get
 from .store import ROOT, canonical, digest, prepare, utc
 
@@ -73,6 +71,7 @@ def load_manifest(data_id=None):
 
 
 def download_history(days=180, progress=None, end=None):
+    import pandas as pd
     if not isinstance(days, int) or not 7 <= days <= 365:
         raise ValueError("History must be between 7 and 365 days")
     prepare()
@@ -171,6 +170,7 @@ def download_history(days=180, progress=None, end=None):
 
 
 def load_frame(pair, manifest=None):
+    import pandas as pd
     if pair not in PRODUCTS:
         raise ValueError("Pair not allowlisted")
     manifest = manifest or load_manifest()

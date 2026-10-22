@@ -3,7 +3,6 @@ import argparse
 import json
 from pathlib import Path
 import sys
-import time
 
 from .store import ROOT,Store,canonical,prepare,utc
 
@@ -22,7 +21,7 @@ def main():
     control=sub.add_parser("control");control.add_argument("action",choices=["pause","resume","liquidate"])
     svc=sub.add_parser("service");svc.add_argument("action",choices=["install","start","stop","status","open","foreground"]);svc.add_argument("--keep-positions",action="store_true")
     backup=sub.add_parser("backup");backup.add_argument("action",choices=["create","verify","restore"],default="create",nargs="?");backup.add_argument("id",nargs="?")
-    acceptance=sub.add_parser("acceptance");acceptance.add_argument("action",choices=["start","report"])
+    acceptance=sub.add_parser("acceptance");acceptance.add_argument("action",choices=["start","report"]);acceptance.add_argument("--new-round",action="store_true");acceptance.add_argument("--round")
     args=parser.parse_args();prepare()
     if args.command=="doctor":
         import platform,importlib.metadata,psutil
@@ -87,19 +86,9 @@ def main():
         from .reports import observation,source_hash
         store=Store()
         if args.action=="start":
-            if store.get("observation_started"):
-                raise ValueError("Observation already started; prior receipt must be preserved")
-            identity=source_hash()
-            verification=ROOT/"reports/verification.json"
-            checked=json.loads(verification.read_text()) if verification.exists() else {}
-            if not checked.get("passed") or checked.get("source_hash")!=identity:
-                raise ValueError("Current source engineering verification must pass before observation")
-            for kind in ("service","trader","research"):
-                if store.get("process:"+kind,{}).get("source_hash")!=identity:
-                    raise ValueError("Worker source differs; restart the project before observation")
-            store.set("observation_started",{"at":time.time(),"source_hash":identity})
-            store.event("OBSERVATION_STARTED",{"at":utc()})
-        result=observation(store)
+            from .observation import start
+            start(store,source_hash(),args.new_round)
+        result=observation(store,args.round)
     print(json.dumps(result,ensure_ascii=False,indent=2,default=str))
 
 

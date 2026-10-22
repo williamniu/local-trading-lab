@@ -32,3 +32,15 @@
 - 24h 与真实 Mac 重启尚待时间和用户正常重启/login 产生证据；本文件不把它们标记为完成。
 
 交付前统一检查：首次浏览器/认证超时已保存失败凭证；同一运行源码下连续真实接口探测与全套检查随后通过。浏览器驱动记录方法级时延并在失败时覆盖状态，避免旧截图/旧成功被误读为本轮通过。具体系统负载原因未确认，正式24h观察继续验证。
+
+## LTL-001 v2 / 2026-10-22
+
+- Long pre-login offline time is excluded from active hours; console login is required, never inferred from process creation. Missing/ambiguous login, manual launch on a new boot, clock jumps, no pre-boot sample or no healthy post-recovery sample cannot pass.
+- Parent restart cannot manufacture a physical boot or reset the login-to-ready clock. The last sample must be healthy; process-switch intervals do not count as active time.
+- An actual repeat recovery exposed adopted children from the previous source version. The supervisor now adopts only matching-source children and restarts only validated owned identities on mismatch. The 181-second failed run is retained; it is not reclassified as successful.
+- Original v1 metadata and the 1237.8-second failed observation gap remain in r0001 and the verified baseline backup. New rounds use separate keys and final receipt paths; the original observation_started key is untouched.
+- Positive loss-pause preservation is checked in the original isolated lifecycle account, while main account risk flags are compared exactly. No threshold is injected into the main account.
+- Duplicate service launch must fail at its lock without changing any worker identity. Historical round queries require local authentication and cannot mutate risk state.
+- Phase markers are persisted before heavy service imports; full readiness requires reconciled fresh account, loaded risk flags, fresh quotes/candles, current-source live workers, research heartbeat or active lease, and a real page response bound to this startup.
+
+Final version regression currently has 84 passing tests. Complete operational evidence is the current source-bound reports/verification.json. A new actual Mac reboot and at least 24 healthy active hours remain separate real-time gates. Historical cold-start attribution is not proved by a warm import benchmark.

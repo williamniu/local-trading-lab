@@ -1,7 +1,7 @@
 # LTL-001 / Local Trading Lab
 
 计划 v1；用户批准：“确认无误，开始执行。开启对抗式审查即可”。
-状态：工程验收通过；实际24小时观察中，真实Mac重启仍待用户正常操作。源代码冻结版本以 reports/verification.json 为准。
+状态：工程验收与真实Mac登录后自动恢复已验证；当前24小时观察含超限重启空档，未满足终态条件。源代码冻结版本以 reports/verification.json 为准。
 范围：独立本地项目，BTC/ETH 现货模拟，无实盘、云模型、付费调用或对其他项目的修改。
 
 ## 验收目标
@@ -38,9 +38,9 @@
 |20|不可变版本审批|报告/源代码/导出绑定；拒绝版本和伪通过不可批准，空仓切换|已验证控制路径；当前无合格候选|
 |21|FreqAI增量候选|8个实际模型、同窗比较，0交易无增量，保持禁用|候选试验已完成，未获晋级|
 |22|中文工作台与报告|真实状态与中文简报、审批/控制、桌面/手机CDP和CSRF检查|已验证；统一凭证通过|
-|23|登录自启动与恢复|RunAtLoad/KeepAlive已运行，冷启动+强杀接管85.67秒；真实登录待发生|PARTIAL|
+|23|登录自启动与恢复|真实Mac重启/login后自动恢复，三进程各一份；研究/账本/风险状态一致；启动事件耗时249.6秒需跟进|恢复与状态保留已验证；耗时偏长|
 |24|备份恢复|SQLite/hash/隔离还原/较新亏损锁/旧备份风险隔离/中断保持测试|已验证；主环境备份与隔离还原匹配|
-|25|24h、Mac重启与交付|2026-10-22 04:33:37 UTC开始实际观察；真实Mac重启由用户正常操作|OBSERVING，未完成|
+|25|24h、Mac重启与交付|真实重启已记录；当前轮含1237.8秒重启空档，超过现有600秒门槛|程序仍OBSERVING；当前轮不能达成终态|
 
 ## 关键假设与依赖
 
@@ -67,3 +67,25 @@
 工程凭证9项全部通过，pytest 60 passed。源代码与三个运行进程版本一致。
 实际观察开始时间：2026-10-22T04:33:37.897185+00:00；机器重启尚未发生。
 提交文档不改变运行源码哈希。状态以最新观察报告为准。
+
+## 2026-10-22 真实重启读回
+
+- OS bootsessionuuid 确实变化，用户01:16 Chicago登录记录与launchd启动证据已核对。本次检查没有手动启动任何服务。
+- 与重启前已验证备份逐表比较：5任务、6实验、3版本及审批/见解/订单意图/预算全部行值一致，主模拟交易/订单表一致。21个版本与回测文件哈希一致。
+- 主账户5000美元，无持仓/订单、核对一致；主风险锁均与重启前相同（未触发）。隔离验证账户已有loss_pause=true和liquidate=true跨本次真实重启保留。
+- 检查凭证：reports/reboot-check-20261022.json。
+- 恢复偏慢：服务进程01:17:05创建，01:21:14记录启动，相差249.6秒。机器01:02启动、01:16才有console登录记录，不能把全部离线空档归因于服务。
+- 当前观察保留1237.8秒重启空档，现有代码要求无大于600秒重启空档，因此单纯继续累计时间不会使这一轮通过。未清空原记录或放宽门槛；需要后续处理恢复耗时与重新观察方式。
+
+## LTL-001 v2 / approved execution
+
+User explicitly approved v2 on 2026-10-22. Preserve all v1 records above.
+
+|Card|Goal and checklist / observable acceptance|Status|
+|---|---|---|
+|23A|Verified backup and immutable baseline; instrument login, process, imports, database, page and full readiness; distinguish facts from hypotheses|Implemented and measured; historical cold-delay cause UNKNOWN|
+|23B|Remove measured startup bottleneck only; compare the same readiness definition and preserve safety gates|Warm import verified; complete reload 62.725s, parent takeover 8.210s; actual login <=120s pending|
+|25A|Keep legacy observation and append numbered rounds; separately count offline before login, recovery after login, and healthy active hours; never reset ledger/risk/jobs/budgets|Implemented/verified; r0001 archived unchanged, r0002 observing since 18:16:16 UTC|
+|25B|Adversarial timing/risk/duplicate-process tests; controlled recovery then new physical reboot and 24 healthy hours|Engineering verified: 84 tests, 10 unified checks; physical reboot and 24h remain pending|
+
+Acceptance: complete readiness within 120 seconds after console login, exact state preservation, known timing provenance, current source engineering verification, one new physical boot and at least 24 healthy active hours. Missing times or unexplained gaps cannot pass. Dependencies: existing SQLite/Python/own LaunchAgent; user performs real Mac reboot. No unresolved requirements; timing effect remains measured, not assumed.

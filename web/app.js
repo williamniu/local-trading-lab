@@ -1,7 +1,7 @@
 "use strict";
 let csrf="";
 const $=id=>document.getElementById(id);
-const labels={REJECTED:"已拒绝",HYPEROPT_TRAIN_ONLY:"仅训练结果",DEFERRED:"预算延期",INSUFFICIENT:"证据不足",AWAITING_FINAL_TEST:"待封存验证",APPROVED:"已批准",PASSED:"待人工批准",PENDING:"待执行",EVALUATING:"评估中",RUNNING:"运行中",DONE:"完成",FAILED:"失败",BUDGET_PAUSE:"预算暂停",NEEDS_CLARIFICATION:"待补充条件",DEGRADED:"降级运行",VALIDATED:"结构校验通过",DISABLED_NO_VALIDATED_INCREMENT:"未验证增量，保持禁用",BLOCKED:"受阻",RESEARCH_ONLY_PENDING_INDEPENDENT_VALIDATION:"候选区待独立验证",IDLE:"等待任务",NOT_STARTED:"尚未开始",OBSERVING:"观察中",VERIFIED:"已验证"};
+const labels={REJECTED:"已拒绝",HYPEROPT_TRAIN_ONLY:"仅训练结果",DEFERRED:"预算延期",INSUFFICIENT:"证据不足",AWAITING_FINAL_TEST:"待封存验证",APPROVED:"已批准",PASSED:"待人工批准",PENDING:"待执行",EVALUATING:"评估中",RUNNING:"运行中",DONE:"完成",FAILED:"失败",BUDGET_PAUSE:"预算暂停",NEEDS_CLARIFICATION:"待补充条件",DEGRADED:"降级运行",VALIDATED:"结构校验通过",DISABLED_NO_VALIDATED_INCREMENT:"未验证增量，保持禁用",BLOCKED:"受阻",RESEARCH_ONLY_PENDING_INDEPENDENT_VALIDATION:"候选区待独立验证",IDLE:"等待任务",NOT_STARTED:"尚未开始",OBSERVING:"观察中",VERIFIED:"已验证",SOURCE_CHANGED:"源码已变更"};
 const text=(tag,value,className)=>{const e=document.createElement(tag);e.textContent=value??"—";if(className)e.className=className;return e;};
 const money=n=>n===null||n===undefined?"未知":new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(n);
 function toast(value){$("toast").textContent=value;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",6500);}
@@ -17,7 +17,7 @@ function render(v){
  const rejected=v.experiments.filter(e=>e.status==="REJECTED").length;
  $("experiments").textContent=v.experiments.length+" 项";$("experimentnote").textContent=rejected+" 项拒绝 · "+v.experiments.filter(e=>e.status==="INSUFFICIENT").length+" 项证据不足";
  $("risk").textContent=r.loss_pause?"亏损锁定":r.manual_pause?"手动暂停":r.entry_block?"限制开仓":"允许模拟开仓";
- $("observation").textContent=(obs.elapsed_hours||0).toFixed(1)+" / 24 h";
+ $("observation").textContent=(obs.observed_active_hours||0).toFixed(1)+" / 24 h";
  $("reboot").textContent=obs.real_reboot_verified?"已观察到真实 Mac 重启":"真实 Mac 重启验收待完成";
  let notice=monitorAge>90?"监督进程状态过期，需查看运行日志。":r.loss_pause?"已触及累计亏损边界；平仓意图保留，恢复需要你批准。":!v.active_version?"研究运行中。当前没有已批准的策略，主模拟账户持有现金；被拒绝的候选无法上线。":r.entry_block?"新开仓受限："+r.entry_block:"已批准策略正在进行现货模拟，研究和复盘独立运行。";
  $("notice").textContent=notice;$("notice").classList.toggle("warn",!!r.loss_pause||monitorAge>90);
@@ -39,6 +39,13 @@ function render(v){
  $("positions").replaceChildren();if(!a.positions?.length)$("positions").append(text("p","当前无模拟持仓。","muted"));for(const p of a.positions||[])$("positions").append(row(p.pair+" · "+p.quantity,money(p.value)+" / 未实现 "+money(p.unrealized)));
  $("reports").replaceChildren();for(const name of v.reports){const b=text("button",name);b.onclick=async()=>{try{detail(await api("/api/reports/"+name));}catch(e){toast(e.message);}};$("reports").append(b);}
  $("jobs").replaceChildren();for(const j of v.jobs.slice(0,8))$("jobs").append(row(j.kind+" · "+j.id.slice(0,30),tag(j.status)));
+ const timing=$("timing");timing.replaceChildren();
+ timing.append(row("当前观察轮",(obs.run_id||"原始 v1")+" · "+(labels[obs.status]||obs.status)),row("有效健康运行",(obs.observed_active_hours||0).toFixed(2)+" / 24 小时"));
+ timing.append(row("登录前观测离线",obs.pre_login_offline_seconds==null?"等待真实重启计时":obs.pre_login_offline_seconds+" 秒（从末次采样估算）"),row("登录后完整恢复",obs.after_login_recovery_seconds==null?"等待真实重启计时":obs.after_login_recovery_seconds+" 秒"));
+ if(obs.timing_errors?.length||obs.unexplained_gaps_seconds?.length||obs.clock_errors?.length){const b=text("button","查看未通过原因");b.onclick=()=>detail(obs);timing.append(b);}
+ const phase=v.startup?.phases||{},created=v.startup?.process_at;
+ for(const [name,key] of [["本次进程至导入完成","imports_ready"],["本次进程至数据库就绪","database_ready"],["本次进程至页面响应","page_ready"],["本次进程至完整就绪","full_ready"]])timing.append(row(name,created&&phase[key]?Math.max(0,phase[key].at-created).toFixed(2)+" 秒":"尚未就绪"));
+ for(const old of obs.history||[]){const b=text("button",old.run_id+(old.archived?" · 已存档":" · 当前"));b.onclick=async()=>{try{detail(await api("/api/observations/"+old.run_id));}catch(e){toast(e.message);}};timing.append(b);}
  const res=v.resources;$("resources").replaceChildren(row("整机 CPU",(res.cpu_percent??"—")+"%"),row("可用内存",(res.available_memory_gib??"—")+" GiB"),row("可用磁盘",(res.disk_free_gib??"—")+" GiB"));
  $("ideas").replaceChildren();for(const idea of v.ideas.slice(0,4))$("ideas").append(row(idea.text.slice(0,60),tag(idea.status)));
  $("events").replaceChildren();for(const e of v.events.slice(0,8)){const b=text("button","详情");b.onclick=()=>detail(JSON.parse(e.detail));$("events").append(row(new Date(e.at*1000).toLocaleTimeString("zh-CN",{timeZone:"America/Chicago"})+" · "+e.kind,b));}

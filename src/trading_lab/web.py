@@ -113,6 +113,7 @@ def create_app(store=None,auth_path=AUTH_FILE):
                     return JSONResponse({"detail":"JSON required"},status_code=415)
         response=await call_next(request)
         response.headers["Cache-Control"]="no-store"
+        response.headers["X-Lab-Startup"]=store.get("startup_current",{}).get("id","")
         response.headers["X-Content-Type-Options"]="nosniff"
         response.headers["Referrer-Policy"]="no-referrer"
         response.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
@@ -148,6 +149,14 @@ def create_app(store=None,auth_path=AUTH_FILE):
         value=state_view(store)
         value["csrf"]=signature("csrf:"+cookie)
         return value
+
+    @app.get("/api/observations/{run_id}")
+    def past_observation(run_id:str,request:Request):
+        authenticated(request)
+        if not re.fullmatch(r"r[0-9]{4}",run_id) or not store.get("observation_run:"+run_id):
+            raise HTTPException(404)
+        from .reports import observation
+        return observation(store,run_id)
 
     @app.post("/api/control")
     def control(value:Control,request:Request):

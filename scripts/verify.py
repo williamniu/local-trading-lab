@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 import httpx
 
 from trading_lab.ops import backup,verify_backup
@@ -12,10 +13,14 @@ from trading_lab.reports import source_hash
 from trading_lab.store import ROOT,canonical,utc
 
 started=time.time();identity=source_hash();steps=[]
-logdir=ROOT/"reports/verification-logs";logdir.mkdir(exist_ok=True)
+run_id=time.strftime("%Y%m%dT%H%M%SZ",time.gmtime())+"-"+uuid.uuid4().hex[:8]
+logdir=ROOT/"reports/verification-logs"/run_id;logdir.mkdir(parents=True)
 def command(name,argv):
     start=time.time()
-    result=subprocess.run(argv,cwd=ROOT,capture_output=True,text=True,timeout=180)
+    try:
+        result=subprocess.run(argv,cwd=ROOT,capture_output=True,text=True,timeout=180)
+    except subprocess.TimeoutExpired as exc:
+        result=subprocess.CompletedProcess(argv,124,exc.stdout.decode(errors="replace") if isinstance(exc.stdout,bytes) else exc.stdout or "", "Timed out after 180 seconds")
     log=logdir/(name+".txt");log.write_text(result.stdout+"\n"+result.stderr)
     steps.append({"name":name,"passed":result.returncode==0,"exit_code":result.returncode,
                   "seconds":round(time.time()-start,2),"log":str(log.relative_to(ROOT))})
@@ -31,8 +36,9 @@ try:
         response=client.post("/api/session",headers={"Origin":"http://127.0.0.1:8795","X-Lab-Token":key})
         response.raise_for_status()
         response=client.get("/api/state");response.raise_for_status();value=response.json()
-        passed=(all(p["alive"] for p in value["processes"].values()) and
-                value["account"]["reconciled"] and time.time()-value["monitor"]["at"]<30)
+        from trading_lab.startup import complete_health
+        from trading_lab.store import Store
+        passed=complete_health(Store())["ready"]
         steps.append({"name":"authenticated_runtime","passed":passed,
                       "account_equity":value["account"]["equity"],"order_count":value["account"]["order_count"],
                       "entry_block":value["risk"]["entry_block"]})
@@ -44,7 +50,7 @@ try:
     steps.append({"name":"backup_restore_copy","passed":checked["controller_state_equal"],"backup_id":saved["id"]})
 except Exception as exc:
     steps.append({"name":"backup_restore_copy","passed":False,"error":str(exc)[:300]})
-for name in ("recovery-check","lookahead-latest","lifecycle-latest"):
+for name in ("recovery-check","lookahead-latest","lifecycle-latest","v2-state-check"):
     try:
         data=json.loads((ROOT/"reports"/(name+".json")).read_text())
         steps.append({"name":name,"passed":data["passed"] and data["source_hash"]==identity,
@@ -54,6 +60,7 @@ for name in ("recovery-check","lookahead-latest","lifecycle-latest"):
 passed=all(s["passed"] for s in steps) and identity==source_hash()
 receipt={"at":utc(),"source_hash":identity,"passed":passed,"steps":steps,
          "seconds":round(time.time()-started,2),"actual_24h_and_mac_reboot":"SEPARATE_OBSERVATION_REQUIRED"}
+(ROOT/"reports"/("verification-"+run_id+".json")).write_text(canonical(receipt))
 (ROOT/"reports/verification.json").write_text(canonical(receipt))
 print(json.dumps(receipt,ensure_ascii=False,indent=2))
 raise SystemExit(0 if passed else 1)

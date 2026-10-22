@@ -20,7 +20,7 @@ timings=[]
 complete=False
 (ROOT/"reports/ui-check.json").write_text(json.dumps({"status":"RUNNING","started_at":time.time()}))
 def persist():
-    passed=complete and all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] for r in results)
+    passed=complete and all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] for r in results)
     (ROOT/"reports/ui-check.json").write_text(json.dumps({"status":"PASSED" if passed else "FAILED", "results":results,"timings":timings},ensure_ascii=False,indent=2))
 atexit.register(persist)
 for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,True)):
@@ -70,6 +70,14 @@ for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,T
                 capture=call("Page.captureScreenshot",{"format":"png","captureBeyondViewport":False})
                 screenshot=ROOT/"reports"/("ui-"+name+".png")
                 screenshot.write_bytes(base64.b64decode(capture["data"]))
+                history=False
+                if evaluate("Boolean(Array.from(document.querySelectorAll('#timing button')).find(b=>b.textContent.includes('r0001')))"):
+                    evaluate("Array.from(document.querySelectorAll('#timing button')).find(b=>b.textContent.includes('r0001')).click()")
+                    for _ in range(50):
+                        history=evaluate("Boolean(document.getElementById('detail')?.open && document.getElementById('detailtext').textContent.includes('1237.8') && JSON.parse(document.getElementById('detailtext').textContent).archived)")
+                        if history:break
+                        time.sleep(.1)
+                    evaluate("document.getElementById('close').click()")
                 clicked=evaluate("Boolean(document.querySelector('#results button') && (document.querySelector('#results button').click(),true))")
                 detail=False
                 if clicked:
@@ -77,7 +85,8 @@ for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,T
                         detail=evaluate("Boolean(document.getElementById('detail')?.open && Boolean(JSON.parse(document.getElementById('detailtext').textContent).status))")
                         if detail:break
                         time.sleep(.1)
-                result={"view":name,"ready":ready,"metrics":metrics,"report_dialog":detail,
+                timing=evaluate("Boolean(document.getElementById('timing')?.textContent.includes('完整就绪'))")
+                result={"view":name,"ready":ready,"metrics":metrics,"report_dialog":detail,"timing_present":timing,"history_dialog":history,
                         "no_horizontal_overflow":metrics["scrollWidth"]<=width+1,"screenshot":str(screenshot)}
                 results.append(result)
         finally:
@@ -87,5 +96,5 @@ for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,T
 complete=True
 persist()
 print(json.dumps(results,ensure_ascii=False,indent=2))
-if not all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] for r in results):
+if not all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] for r in results):
     raise SystemExit(1)

@@ -1,3 +1,5 @@
+> Historical v1 entries follow; current v2 engineering results and remaining real-time gates are recorded in the final section.
+
 # 验收记录
 
 记录日：2026-10-21 Chicago / 2026-10-22 UTC。所有数值来自本机实际运行；持续观察以 reports/acceptance-final.json 为最终凭证。当前尚未完成实际 24 小时与真实 Mac 重启验收。
@@ -93,3 +95,56 @@ reports/verification.json 已全部9项通过（60项pytest、JS、doctor、桌�
 77d798deccade2db881100c16c0b432dbfc9b25e37422f9820c258ead8ce3c00
 
 实际状态为 OBSERVING；尚未产生 acceptance-final.json。满足实际时长及真实Mac重启条件后，后台会自动生成最终凭证。
+
+## 2026-10-22 用户真实Mac重启/login核查
+
+真实bootsessionuuid从FAC2F694-EBCD-4B09-AE06-D99054C64257变为6EED283F-3EC2-4947-8743-D1425D7B2FBF。launchd服务及监督/执行/研究三进程已经自动恢复，各仅一份；本次检查只读核对，没有执行service start、install、kickstart或任何交易控制。
+
+与重启前验证备份20261022T043152Z-d4a77839逐表/哈希比较，5研究任务、6实验、3策略版本、审批、个人见解、订单意图和预算完全一致；主交易/订单表一致；21个版本/回测证据文件一致。工作台真实认证接口HTTP200、读取总计0.49秒。
+
+主模拟净权益5000美元，无仓位、无订单、核对一致。主亏损暂停原为false，重启后仍false；不将此单独解释为已触发主账户锁的实测。此前隔离清仓验证账户的loss_pause=true及liquidate=true在本次真实重启后仍保持，形成已触发锁的分层证据。
+
+仍有问题：机器01:02 Chicago启动，macOS last显示01:16 console登录；服务进程01:17:05创建，01:21:14记录启动。服务进程创建到启动事件249.6秒偏慢，具体原因未确认。监督样本之间1237.8秒的重启空档超过现有600秒门槛；当前观察虽然显示OBSERVING，保留该空档时不能达到VERIFIED，不能只等待时间经过就宣称最终验收。
+
+本次没有重置观察或修改代码/风险状态。完整机器可读凭证为 reports/reboot-check-20261022.json。该凭证automatic_recovery_verified=true，full_24h_acceptance_verified=false。历史验收记录保留，以上新实测更新之前的“真实重启待发生”状态。
+
+## LTL-001 v2 / 2026-10-22 current engineering acceptance
+
+This section supersedes the current-status statements in the historical v1 entries above. The original observation and receipts remain unchanged.
+
+- Frozen runtime source: `64c26202cc06b8827a73d4d6f0564994cdf8839c0f2ca6965b1835e655afc476`.
+- Current engineering receipt: `reports/verification.json`; all 10 steps passed, including 84 pytest cases, JavaScript, desktop/mobile Chrome, authenticated complete runtime, backup copy/restore, actual process recovery, both official native lookahead runs, isolated actual dry-run lifecycle, and baseline invariants.
+- Original baseline: `reports/ltl-v2-baseline.json`, verified backup `20261022T175327Z-1119a20a`. All 1,600 original sample rows, original jobs/experiments/versions/approvals/ideas/intents/budgets, 21 immutable state assets, paper trades/orders and protected risk/version keys were read back equal. The main account remains USD 5,000 with no orders or holdings; its loss latch was false before and remains false. The original isolated positive loss latch remains true; this is not a main-account loss injection.
+- Original observation `r0001` retains its 1,237.8-second reboot gap and archived OBSERVING result; it is not requalified under v2. The original `observation_started` value and all raw samples are retained.
+- New observation `r0002` began at 2026-10-22T18:16:16.303301+00:00, after engineering verification. It starts at zero and uses the existing ledger, risk locks, approval state, jobs and budgets.
+- Page/CLI/report now separate healthy active hours, observed offline time until console login and recovery after login. Missing timing is displayed as unknown/pending, never zero. Process identity, imports, database/risk load, actual page response and complete readiness are persisted per startup in reports/startups and SQLite.
+- Complete readiness uses one definition in service samples, recovery probes and engineering runtime checks: fresh reconciled account, loaded risk flags, fresh public quotes/candles, all current-source live processes, trader heartbeat, research heartbeat or running job lease, and an actual page response bound to the current startup. A page response alone cannot pass.
+
+### Measured timings and attribution
+
+|Measurement|Result|Evidence boundary|
+|---|---:|---|
+|Original v1 last sample to console login|937.673 seconds|Observed upper bound on offline time; exact shutdown time was not recorded|
+|Original v1 boot to login|877 seconds|OS boot timestamp and console session|
+|Original v1 login to service process creation|28.208 seconds|Process creation timestamp|
+|Original v1 process creation to SERVICE_START event|249.645 seconds|Historical delay; no early phase markers existed|
+|Original v1 login to first legacy healthy sample|620.286 seconds|Legacy monitor_ok definition; not directly comparable with stricter v2 readiness|
+|Warm service import, median of 3 runs before / final v2|0.405 / 0.104 seconds|Same command and warm-cache scope, not a physical cold boot|
+|Final v2 controlled complete reload|62.725 seconds|Request to complete readiness; process to readiness 61.587 seconds|
+|Final v2 parent crash takeover|8.210 seconds|Request to complete readiness; same child PIDs adopted; one process per role|
+
+Receipts: reports/startup-v1-retrospective.json, reports/startup-import-before-v2.json, reports/startup-import-after-v2.json, reports/recovery-check.json and reports/v2-state-check.json. Intermediate success and the 181.382-second failed recovery attempt are retained under unique report names.
+
+Verified startup dependency: pandas used to load through data.py during supervisor import. It now loads only for actual historical frame I/O; research-heavy imports follow durable worker registration. A repeat real recovery also exposed stale adopted children after a source upgrade; only matching-source children are now adopted. Mismatched owned identities are restarted without changing ledger/risk state.
+
+The cause of all 249.645 seconds in the old cold start remains UNKNOWN. The old version had no early phase records. No claim is made that a 0.301-second warm import reduction explains that historical delay. The existing LaunchAgent Background policy and global Mac settings were left as they were.
+
+### Remaining real-time gates
+
+- A new user-initiated physical Mac reboot and normal console login must occur after r0002 starts. Process restart does not satisfy this gate.
+- For each new boot, known console login to complete launchd readiness must be <=120 seconds. Repeated service restarts cannot reset that clock.
+- At least 24 healthy active hours, >=1,000 samples, current source, a healthy fresh latest sample, <=5% unhealthy samples, and no unexplained gaps or clock anomalies are required.
+- Offline, recovery, unhealthy intervals and process-switch intervals do not count toward 24 hours. Same-boot sample gaps >90 seconds and missing/contradictory timing block acceptance. A pre-boot sample gap >180 seconds remains unexplained rather than presumed healthy.
+- Only then may the background service write `reports/acceptance-r0002-final.json`. It cannot overwrite the archived original round or existing per-round final receipts.
+
+Current status: engineering VERIFIED; r0002 OBSERVING; new actual reboot timing and 24-hour final acceptance PENDING. Performance under real login/cold boot is unverified until that event happens.

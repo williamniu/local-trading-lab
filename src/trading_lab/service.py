@@ -1,4 +1,10 @@
 """One local supervisor. Child locks and durable identities prevent duplicate workers."""
+import time
+_ENTERED_AT=time.time()
+_ENTERED_MONO=time.monotonic()
+from .startup import Startup,complete_health
+_STARTUP=Startup(_ENTERED_AT,_ENTERED_MONO) if __name__=="__main__" else None
+
 from datetime import datetime,timezone
 import json
 import os
@@ -7,7 +13,6 @@ import signal
 import subprocess
 import sys
 import threading
-import time
 
 from filelock import FileLock,Timeout
 import psutil
@@ -19,6 +24,10 @@ from .net import PRODUCTS,public_get
 from .store import ROOT,Store,canonical,prepare,utc
 from . import versions
 from .reports import generate_report,trade_reviews,source_hash
+
+
+if _STARTUP:
+    _STARTUP.mark("imports_ready")
 
 
 def process_alive(record,module):
@@ -52,8 +61,9 @@ def stop_owned(record,module):
 
 
 class Supervisor:
-    def __init__(self,store):
+    def __init__(self,store,startup=None):
         self.store=store
+        self.startup=startup
         self.children={}
         self.stopping=threading.Event()
         self.last_sample=0
@@ -67,7 +77,9 @@ class Supervisor:
             return
         record=self.store.get("process:"+kind)
         if process_alive(record,module):
-            return
+            if record.get("source_hash")==self.store.get("process:service",{}).get("source_hash"):
+                return
+            stop_owned(record,module)
         if time.time()-self.last_spawn.get(kind,0)<30:
             return
         log=(ROOT/".local"/(kind+".log")).open("a")
@@ -164,10 +176,18 @@ class Supervisor:
                 self.store.set("active_version_error",str(exc)[:500])
             self.spawn("research","trading_lab.worker",[])
             self.schedule()
+        if self.startup:
+            self.startup.check_page()
+        health=complete_health(self.store)
+        if self.startup and health["ready"]:
+            self.startup.mark("full_ready")
         if time.time()-self.last_sample>=30:
+            context=self.store.get("startup_current",{})
+            health.update(monitor_ok=health["ready"],boot_uuid=context.get("boot_uuid"),
+                          startup_id=context.get("id"),monotonic=time.monotonic())
             with self.store.transaction() as db:
                 db.execute("INSERT INTO samples(at,boot_id,health,account) VALUES (?,?,?,?)",
-                           (time.time(),self.boot_id,canonical({"monitor_ok":not errors and account.get("reconciled",False) and time.time()-self.store.get("trader_heartbeat",{}).get("at",0)<=90 and all(self.store.get("candle_health:"+pair,{}).get("ok",False) and time.time()-self.store.get("candle_health:"+pair,{}).get("at",0)<=720 for pair in PRODUCTS) and process_alive(self.store.get("process:research"),"trading_lab.worker")}),canonical(account)))
+                           (time.time(),self.boot_id,canonical(health),canonical(account)))
             self.last_sample=time.time()
         if time.time()-self.last_report>=300:
             generate_report(self.store);self.last_report=time.time()
@@ -192,11 +212,15 @@ class Supervisor:
 
 def run(source="manual"):
     prepare()
+    startup=_STARTUP or Startup(_ENTERED_AT,_ENTERED_MONO)
+    startup.mark("imports_ready")
     with FileLock(ROOT/"state/service.lock",timeout=0):
         store=Store()
+        startup.attach(store,source,source_hash())
         store.set("process:service",{"pid":os.getpid(),"create_time":psutil.Process().create_time(),"source_hash":source_hash()})
         store.event("SERVICE_START",{"at":utc(),"source":source,"boot_id":str(int(psutil.boot_time())),"pid":os.getpid()})
-        supervisor=Supervisor(store)
+        startup.mark("service_recorded")
+        supervisor=Supervisor(store,startup)
         thread=threading.Thread(target=supervisor.loop,name="lab-monitor",daemon=True);thread.start()
         try:
             import uvicorn

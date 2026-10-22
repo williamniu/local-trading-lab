@@ -46,3 +46,15 @@ def test_ideas_cannot_set_approval_or_actor(client):
     assert r.status_code==200
     assert store.rows("SELECT status FROM ideas")[0]["status"]=="PENDING"
     assert not store.rows("SELECT * FROM approvals")
+
+def test_observation_history_stays_authenticated_and_does_not_mutate_risk(client):
+    c,store,auth=client
+    store.set("observation_run:r0001",{"id":"r0001","protocol":1,"at":10,
+        "result":{"status":"OBSERVING","unexplained_gaps_seconds":[1237.8]}})
+    store.latch_loss(4500)
+    assert c.get("/api/observations/r0001").status_code==401
+    login(c,auth)
+    assert c.get("/api/observations/r9999").status_code==404
+    value=c.get("/api/observations/r0001").json()
+    assert value["archived"] and value["unexplained_gaps_seconds"]==[1237.8]
+    assert store.get("loss_pause") and store.get("liquidate")

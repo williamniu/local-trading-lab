@@ -6,7 +6,6 @@ from filelock import FileLock
 import psutil
 
 from .data import load_manifest,download_history
-from .research import research_cycle
 from .store import ROOT,Store,canonical
 
 
@@ -42,6 +41,7 @@ def run():
                     result={"data_id":manifest["data_id"],"cached":True} if manifest and manifest["end"]>=boundary else {
                         "data_id":download_history()["data_id"]}
                 elif job["kind"]=="research":
+                    from .research import research_cycle
                     day=time.strftime("%Y-%m-%d",time.gmtime())
                     rows=store.rows("SELECT used FROM budgets WHERE day=?",(day,))
                     used=rows[0]["used"] if rows else 0

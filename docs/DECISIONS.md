@@ -18,3 +18,10 @@
 - Existing local Ollama was probed and used; no model download or global service change. Unavailable/invalid model output is visible DEGRADED research.
 - Stable-code process recovery passed after one initial 75s readiness failure. Cold startup is observable work, not instant readiness. Mac boot validation remains separate.
 - Old-backup recovery retains the most recent loss-event timestamp and holds trading if financial history predates that event. Only a valid recovered ledger and explicit human decision can resume.
+
+2026-10-22 — User explicitly approved LTL-001 v2 minimal changes and adversarial review.
+- Preserve original observation samples, archived r0001 result, paper ledger, durable jobs/budgets, approval authority and risk latches. Independent r0002 starts only after current-source engineering checks and complete readiness.
+- Separate observed offline before console login from recovery after login; neither contributes to 24 healthy active hours. Unknown timing cannot pass.
+- Complete launchd readiness within 120 seconds after actual console login is a new-boot acceptance gate, not a measured promise. Only user-initiated physical reboot and elapsed healthy time can complete the final gates.
+- Retain the original LaunchAgent process policy; no evidence currently justifies a global or priority change. Defer pandas/history imports off the supervisor path and enforce matching-source adoption of owned children.
+- Preserve every measured failure; do not equate warm import speed, process recovery, a ready page or an engineering receipt with real cold-login recovery.

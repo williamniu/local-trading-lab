@@ -11,6 +11,7 @@
 <article><label>风险状态</label><strong id="risk">—</strong><small>固定亏损边界 $4,500 · 重启保留</small></article>
 <article><label>运行观察</label><strong id="observation">—</strong><small id="reboot">真实重启验收待完成</small></article>
 </section>
+<section class="panel"><h2>恢复计时与运行观察</h2><div id="timing"></div><p class="muted">登录前离线、登录后等待恢复和不健康区间均不计入 24 小时有效运行。完整恢复包含账本核对、风险状态、执行、研究和页面；缺失计时不能通过验收。</p></section>
 <section class="panel"><h2>研究简报</h2><div id="brief"></div></section>
 <section class="two">
 <div class="panel"><div class="sectionhead"><h2>当前工作</h2><span id="updated">—</span></div><dl id="health"></dl><div class="actions"><button data-action="pause">暂停新开仓</button><button data-action="resume">批准恢复交易</button><button class="danger" data-action="liquidate">紧急清仓并暂停</button></div><p class="muted">暂停时继续管理已有仓位，研究和复盘继续。清仓依赖可用行情，未完成的平仓意图会保留。</p></div>

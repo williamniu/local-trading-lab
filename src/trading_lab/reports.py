@@ -19,7 +19,21 @@ def source_hash():
     return hashlib.sha256(canonical(values).encode()).hexdigest()
 
 
-def observation(store):
+def observation(store,run_id=None):
+    from .observation import evaluate,runs
+    current=run_id or store.get("observation_current")
+    if current:
+        started=store.get("observation_run:"+current)
+        if not started:
+            raise ValueError("Unknown observation round")
+        result=evaluate(store,started,source_hash())
+        result["history"]=[{"run_id":r["id"],"protocol":r["protocol"],"started_at":utc(r["at"]),
+                            "archived":bool(r.get("result")),"status":r.get("result",{}).get("status","CURRENT")} for r in runs(store)]
+        return result
+    return legacy_observation(store)
+
+
+def legacy_observation(store):
     started=store.get("observation_started")
     if not started:
         return {"status":"NOT_STARTED","elapsed_hours":0,"real_reboot_verified":False}
@@ -73,6 +87,10 @@ def report_brief(value):
     obs=value.get("observation",{})
     observation_text=f"已累计观察 {obs.get('observed_active_hours',0):.2f} 小时；"
     observation_text+=("已记录真实 Mac 重启。" if obs.get("real_reboot_verified") else "真实 Mac 重启验收尚未完成。")
+    if obs.get("protocol")==2:
+        offline=obs.get("pre_login_offline_seconds");recovery=obs.get("after_login_recovery_seconds")
+        timing=f"登录前观测离线 {offline} 秒，登录后恢复 {recovery} 秒" if offline is not None and recovery is not None else "等待新一轮真实重启计时"
+        observation_text+=f" 观察轮 {obs.get('run_id')}：{timing}；离线与恢复不计入有效运行。状态 {obs.get('status')}。"
     return [account_text,research,decision,"当前阻塞："+("；".join(blockers) or "没有新增阻塞。"),
             observation_text,"下一步：后台补充完整行情、提出可检验假设、执行预算内回测并保留失败结果。你的个人见解可随时进入研究队列。"]
 
@@ -118,7 +136,7 @@ def state_view(store=None):
             "approvals":store.rows("SELECT * FROM approvals ORDER BY at DESC LIMIT 20"),
             "events":store.rows("SELECT * FROM events ORDER BY id DESC LIMIT 30"),
             "budgets":store.rows("SELECT * FROM budgets ORDER BY day DESC LIMIT 7"),
-            "observation":observation(store),
+            "observation":observation(store),"startup":store.get("startup_current",{}),
             "reports":[p.name for p in sorted((ROOT/"reports").glob("*.json"),reverse=True)[:20]]}
     value["brief"]=report_brief(value)
     return value
@@ -132,7 +150,8 @@ def generate_report(store=None):
     tmp=path.with_suffix(".tmp");tmp.write_text(canonical(result));tmp.replace(path)
     (ROOT/"reports"/("daily-"+day+".md")).write_text("# Trading Lab / "+day+"\n\n"+"\n\n".join(result.get("brief",[]))+"\n\nUpdated: "+result.get("at",utc())+"\n")
     store.set("latest_report",{"path":str(path.relative_to(ROOT)),"at":time.time()})
-    final=ROOT/"reports/acceptance-final.json"
+    run_id=result["observation"].get("run_id")
+    final=ROOT/"reports"/(("acceptance-"+run_id+"-final.json") if run_id else "acceptance-final.json")
     verification_path=ROOT/"reports/verification.json"
     if result["observation"]["status"]=="VERIFIED" and not final.exists() and verification_path.exists():
         verification=json.loads(verification_path.read_text())
@@ -143,7 +162,7 @@ def generate_report(store=None):
                      "account":result["account"],"risk":result["risk"],
                      "limitation":"Not strategy profitability or live-trading eligibility."}
             temporary=final.with_suffix(".tmp");temporary.write_text(canonical(receipt));temporary.replace(final)
-            store.event("ACCEPTANCE_VERIFIED",{"path":"reports/acceptance-final.json"})
+            store.event("ACCEPTANCE_VERIFIED",{"path":str(final.relative_to(ROOT))})
     return path
 
 def trade_reviews(account,store):
