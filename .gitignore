@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+state/
+data/
+reports/
+backups/
+.local/
+*.db
+*.sqlite*
+.DS_Store
+*.webloc

@@ -1,0 +1,10 @@
+freqtrade[hyperopt]==2026.9
+fastapi
+uvicorn
+jinja2
+httpx
+psutil
+pydantic>=2.2
+
+[ml]
+freqtrade[freqai]==2026.9

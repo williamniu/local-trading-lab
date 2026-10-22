@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-trading-lab"
+version = "0.1.0"
+description = "Local-only BTC/ETH research and paper trading workbench"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "freqtrade[hyperopt]==2026.9",
+  "fastapi",
+  "uvicorn",
+  "jinja2",
+  "httpx",
+  "psutil",
+  "pydantic>=2.2",
+]
+
+[project.optional-dependencies]
+ml = ["freqtrade[freqai]==2026.9"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-timeout"]
+
+[project.scripts]
+lab = "trading_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+timeout = 60

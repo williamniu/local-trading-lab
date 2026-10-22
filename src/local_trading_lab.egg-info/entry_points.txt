@@ -1,0 +1,2 @@
+[console_scripts]
+lab = trading_lab.cli:main

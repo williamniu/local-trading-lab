@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: local-trading-lab
+Version: 0.1.0
+Summary: Local-only BTC/ETH research and paper trading workbench
+Requires-Python: <3.13,>=3.12
+Requires-Dist: freqtrade[hyperopt]==2026.9
+Requires-Dist: fastapi
+Requires-Dist: uvicorn
+Requires-Dist: jinja2
+Requires-Dist: httpx
+Requires-Dist: psutil
+Requires-Dist: pydantic>=2.2
+Provides-Extra: ml
+Requires-Dist: freqtrade[freqai]==2026.9; extra == "ml"

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Trading Lab · 本地研究工作台</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body><main>
+<header><div><p class="eyebrow">WILLIAM / LOCAL RESEARCH</p><h1>Trading Lab <span>研究持续，判断有据</span></h1></div><div class="badge">BTC · ETH / 现货模拟</div></header>
+<section id="unlock" class="panel hidden"><h2>本机验证</h2><p>双击项目中的“打开工作台.webloc”，即可在本机浏览器进入。验证信息仅保存在本机。</p></section>
+<div id="workspace" class="hidden">
+<div id="notice" class="notice">正在读取真实运行状态…</div>
+<section class="metrics">
+<article><label>模拟净权益</label><strong id="equity">—</strong><small id="equitynote">等待账本核对</small></article>
+<article><label>研究与实验</label><strong id="experiments">—</strong><small id="experimentnote">读取实验登记</small></article>
+<article><label>风险状态</label><strong id="risk">—</strong><small>固定亏损边界 $4,500 · 重启保留</small></article>
+<article><label>运行观察</label><strong id="observation">—</strong><small id="reboot">真实重启验收待完成</small></article>
+</section>
+<section class="panel"><h2>研究简报</h2><div id="brief"></div></section>
+<section class="two">
+<div class="panel"><div class="sectionhead"><h2>当前工作</h2><span id="updated">—</span></div><dl id="health"></dl><div class="actions"><button data-action="pause">暂停新开仓</button><button data-action="resume">批准恢复交易</button><button class="danger" data-action="liquidate">紧急清仓并暂停</button></div><p class="muted">暂停时继续管理已有仓位，研究和复盘继续。清仓依赖可用行情，未完成的平仓意图会保留。</p></div>
+<div class="panel"><h2>你的研究见解</h2><p class="muted">写下你的偏好、观察或交易假设。建议进入实验队列，升级仍由你批准。</p><form id="ideaform"><textarea id="idea" maxlength="2000" minlength="5" required placeholder="例如：我更重视低换手，想检验长周期趋势能否减少成本损耗。"></textarea><div class="actions"><button type="submit" class="primary">提交待评估建议</button><button type="button" id="research">安排一轮研究</button></div></form><div id="ideas" class="mini"></div></div>
+</section>
+<section class="panel"><div class="sectionhead"><h2>研究结果与候选审批</h2><span>真实回测 · 成本压力 · 滚动验证</span></div><div id="results"></div><h3>版本审批</h3><div id="versions"></div></section>
+<section class="two"><div class="panel"><h2>持仓与订单</h2><div id="positions"></div><h3>近期报告</h3><div id="reports"></div></div><div class="panel"><h2>运行队列与阻塞</h2><div id="jobs"></div><h3>资源</h3><div id="resources"></div></div></section>
+<section class="panel"><h2>事件与追溯</h2><div id="events"></div></section>
+<footer><span>本地运行 · 人工批准升级 · 无实盘入口</span><span id="footer">—</span></footer>
+</div><dialog id="detail"><button id="close" class="dialogclose">关闭</button><h2>原始证据与结果</h2><pre id="detailtext"></pre></dialog>
+<div id="toast" role="status"></div>
+</main></body></html>
