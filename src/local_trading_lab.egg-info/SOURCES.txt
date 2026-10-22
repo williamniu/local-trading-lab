@@ -1,9 +1,0 @@
-README.md
-pyproject.toml
-src/local_trading_lab.egg-info/PKG-INFO
-src/local_trading_lab.egg-info/SOURCES.txt
-src/local_trading_lab.egg-info/dependency_links.txt
-src/local_trading_lab.egg-info/entry_points.txt
-src/local_trading_lab.egg-info/requires.txt
-src/local_trading_lab.egg-info/top_level.txt
-src/trading_lab/__init__.py

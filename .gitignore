@@ -11,3 +11,4 @@ backups/
 *.sqlite*
 .DS_Store
 *.webloc
+*.egg-info/
