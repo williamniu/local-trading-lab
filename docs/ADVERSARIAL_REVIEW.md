@@ -44,3 +44,12 @@
 - Phase markers are persisted before heavy service imports; full readiness requires reconciled fresh account, loaded risk flags, fresh quotes/candles, current-source live workers, research heartbeat or active lease, and a real page response bound to this startup.
 
 Final version regression currently has 84 passing tests. Complete operational evidence is the current source-bound reports/verification.json. A new actual Mac reboot and at least 24 healthy active hours remain separate real-time gates. Historical cold-start attribution is not proved by a warm import benchmark.
+
+## v2 real reboot follow-up / Standard correction
+
+- The actual unchanged Background service recovered automatically in 516.196 seconds after console login. The strict 120-second gate failed; preserved original receipt and r0002 archive are never reclassified by subsequent intervention.
+- Both negative main-account risk flags and a positive original isolated loss latch were compared exactly before any intervention. All protected tables and main trades/orders were equal.
+- Actual pmset clamshell/maintenance sleep transitions were retained alongside sample clock discrepancies. No observer threshold was relaxed to turn r0002 into a pass.
+- The policy correction is one source line and one installed plist value. Every other plist field and every protected risk key was compared equal, and actual launchd spawn classification was read back.
+- Same complete-readiness checks, one process per role and matching-source child adoption passed after reload and parent crash. Background and Standard warm measurements are not presented as proof of real cold-start improvement.
+- New source requires current-source engineering receipts and a new numbered round; previous real boot cannot satisfy the corrected round's physical-boot gate.

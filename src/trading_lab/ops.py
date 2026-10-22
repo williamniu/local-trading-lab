@@ -35,7 +35,7 @@ def install():
     prepare();console_link()
     payload={"Label":LABEL,"ProgramArguments":[str(ROOT/".venv/bin/python"),"-m","trading_lab.service","--launchd"],
              "WorkingDirectory":str(ROOT),"RunAtLoad":True,"KeepAlive":True,
-             "ThrottleInterval":10,"ProcessType":"Background",
+             "ThrottleInterval":10,"ProcessType":"Standard",
              "StandardOutPath":str(ROOT/".local/service.log"),"StandardErrorPath":str(ROOT/".local/service-error.log"),
              "EnvironmentVariables":{"PATH":str(ROOT/".venv/bin")+":/usr/bin:/bin:/usr/sbin:/sbin","PYTHONUNBUFFERED":"1"}}
     PLIST.parent.mkdir(parents=True,exist_ok=True)

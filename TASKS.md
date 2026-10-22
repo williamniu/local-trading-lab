@@ -84,8 +84,16 @@ User explicitly approved v2 on 2026-10-22. Preserve all v1 records above.
 |Card|Goal and checklist / observable acceptance|Status|
 |---|---|---|
 |23A|Verified backup and immutable baseline; instrument login, process, imports, database, page and full readiness; distinguish facts from hypotheses|Implemented and measured; historical cold-delay cause UNKNOWN|
-|23B|Remove measured startup bottleneck only; compare the same readiness definition and preserve safety gates|Warm import verified; complete reload 62.725s, parent takeover 8.210s; actual login <=120s pending|
-|25A|Keep legacy observation and append numbered rounds; separately count offline before login, recovery after login, and healthy active hours; never reset ledger/risk/jobs/budgets|Implemented/verified; r0001 archived unchanged, r0002 observing since 18:16:16 UTC|
-|25B|Adversarial timing/risk/duplicate-process tests; controlled recovery then new physical reboot and 24 healthy hours|Engineering verified: 84 tests, 10 unified checks; physical reboot and 24h remain pending|
+|23B|Remove measured startup bottleneck only; compare the same readiness definition and preserve safety gates|Actual Background login recovery 516.196s FAILED; one-line Standard correction verified at 21.261s reload / 1.022s takeover; new cold login pending|
+|25A|Keep legacy observation and append numbered rounds; separately count offline before login, recovery after login, and healthy active hours; never reset ledger/risk/jobs/budgets|Implemented/verified; r0001/r0002 preserved as archived; current r0003 observing under Standard|
+|25B|Adversarial timing/risk/duplicate-process tests; controlled recovery then new physical reboot and 24 healthy hours|Current Standard source: 84 tests / 10 engineering checks passed; corrected cold reboot and 24 healthy hours pending|
 
 Acceptance: complete readiness within 120 seconds after console login, exact state preservation, known timing provenance, current source engineering verification, one new physical boot and at least 24 healthy active hours. Missing times or unexplained gaps cannot pass. Dependencies: existing SQLite/Python/own LaunchAgent; user performs real Mac reboot. No unresolved requirements; timing effect remains measured, not assumed.
+
+## v2 actual reboot follow-up / 2026-10-22
+
+The unchanged v2 source booted automatically, preserved all protected state, and reached complete readiness 516.196 seconds after console login: the 120-second latency gate failed. Earlier clamshell sleeps are independently confirmed by pmset and remain blocked observation evidence. r0002 is archived with its original BLOCKED result and timing data.
+
+Within approved card 23B (own LaunchAgent only), change ProcessType Background to Standard, preserving every other plist field; verify readback, controlled recovery, protected state and current-source engineering checks before a new numbered round. Keep the 120-second and 24-healthy-hour gates. Global sleep/security/model settings remain outside this change. Status: executing this targeted correction; new real cold-login performance still pending.
+
+Standard correction readback: all other plist fields and protected risk keys equal; actual launchd classification daemon (3). Current source 36dbfb4a7b3e94e66e105df84f6c15ba3c4af25116a83f538637087b1eaf1c3e; source-bound verification passed. r0003 is a new measured round, not a reset of financial state. r0002 retains its real 516.196s deadline failure and actual clamshell-sleep discrepancies.

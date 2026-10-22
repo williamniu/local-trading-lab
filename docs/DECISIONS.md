@@ -25,3 +25,7 @@
 - Complete launchd readiness within 120 seconds after actual console login is a new-boot acceptance gate, not a measured promise. Only user-initiated physical reboot and elapsed healthy time can complete the final gates.
 - Retain the original LaunchAgent process policy; no evidence currently justifies a global or priority change. Defer pandas/history imports off the supervisor path and enforce matching-source adoption of owned children.
 - Preserve every measured failure; do not equate warm import speed, process recovery, a ready page or an engineering receipt with real cold-login recovery.
+
+2026-10-22 16:14 America/Chicago — Actual v2 reboot automatically recovered all roles and preserved state, but full readiness took 516.196 seconds, so the 120-second gate failed. Preserve this measured failure and the original r0002 BLOCKED snapshot. Real prior clamshell sleeps explain the round's wall/monotonic discrepancy flags; no counter or risk reset.
+
+2026-10-22 — Continue within approved v2 card 23B with one business-source line: own LaunchAgent ProcessType Background to Standard. Local manual, native sample and bounded warm A/B probes support this targeted correction. All other installed plist fields compare equal. Warm complete reload/takeover measured 21.261/1.022 seconds; real cold-login performance remains pending a new user reboot. No global power/scheduler/security setting or dependency change.

@@ -148,3 +148,46 @@ The cause of all 249.645 seconds in the old cold start remains UNKNOWN. The old 
 - Only then may the background service write `reports/acceptance-r0002-final.json`. It cannot overwrite the archived original round or existing per-round final receipts.
 
 Current status: engineering VERIFIED; r0002 OBSERVING; new actual reboot timing and 24-hour final acceptance PENDING. Performance under real login/cold boot is unverified until that event happens.
+
+## v2 real reboot follow-up and one-line scheduling correction / 2026-10-22
+
+User confirmed reboot and login. Before any service or scheduling intervention, the new physical boot UUID was verified as `3b0d12ca-fd6d-45ba-bbb0-a135c227fd2c`, replacing `6eed283f-3ec2-4947-8743-d1425d7b2fbf`. launchd launched PID 1269 once, with PPID 1. No manual start or restart was used to obtain the automatic-recovery result.
+
+|Actual event|America/Chicago time|Measured interval|
+|---|---|---|
+|OS boot|2026-10-22 16:12:17|Boot to console login: 103 seconds|
+|Console login|16:14:00|Previous sample to login: 131.568 seconds, an observed offline upper bound|
+|Service process creation|16:14:23.559|Login to process: 23.559 seconds|
+|Service module entry|16:17:02.500|Process to module entry: 158.940 seconds|
+|Imports complete|16:18:00.633|Module imports: 58.133 seconds|
+|Database/risk ready|16:18:03.231|Risk loaded with original values|
+|Actual page response|16:20:37.652|Login to page: 397.652 seconds|
+|Complete readiness|16:22:36.196|Login to complete readiness: **516.196 seconds**, 120-second target **FAILED**|
+
+Current-source automatic functional recovery and data preservation were verified. Jobs, experiments, versions, approvals, ideas, order intents and budgets were equal to the immutable pre-reboot snapshot. Paper trades/orders were equal. Main risk flags retained their previous false values; the original positive isolated loss_pause/liquidate latch remained true with the same last_loss_at.
+
+Evidence: `reports/reboot-v2-check-20261022T212307Z.json`, `reports/reboot-v2-state-readback-20261022T211841Z.json`, `reports/startup-stack-v2-1269.txt`, and original `reports/reboot-v2-before.json`. Read-only import probes ran during investigation and can warm caches; this was an operational recovery observation, not an isolated cache-controlled cold benchmark. The 120-second failure was observed before those probes.
+
+r0002 also contains real clamshell/maintenance sleep intervals, independently confirmed by `pmset -g log` and saved in `reports/power-transitions-v2-20261022.json`. These match wall/monotonic discrepancies. The round remains BLOCKED and is archived with its original results; no sample, clock threshold, gap threshold, 120-second limit or risk latch was cleared or relaxed.
+
+### Targeted correction within approved card 23B
+
+The only business-source change is `ProcessType: Background -> Standard` in ops.install. The actual installed plist was read back equal in every other field, with risk keys equal. launchd reported `spawn type = daemon (3)` after reloading this user-level LaunchAgent. The label, UID, loopback-only listener, permissions, command, KeepAlive, throttle, Python, dependencies and risk logic were retained.
+
+A bounded read-only warm import comparison measured default process launches at 0.118/0.143 seconds versus explicit PRIO_DARWIN_BG at 0.836/1.424 seconds. The native sample and low CPU use while wall time advanced support a scheduling/I/O-delay hypothesis. The probe proves additional warm scheduling cost; it does not prove that Background caused every second of the previous cold delay. Local macOS launchd.plist/taskpolicy manuals were checked. No global scheduler, sleep, security or model settings were changed.
+
+Backup before correction: `20261022T212432Z-8ba056be`; baseline `reports/launch-policy-before-standard.json`; readback `reports/launch-policy-standard-install.json`; A/B evidence `reports/startup-policy-probe-v2.json`.
+
+|Same complete-readiness definition, measured warm operation|Before Background|After Standard|
+|---|---:|---:|
+|Complete reload, request to ready|62.725 seconds|21.261 seconds|
+|Complete reload, process to ready|61.587 seconds|10.656 seconds|
+|Parent-crash takeover, request to ready|8.210 seconds|1.022 seconds|
+
+These are separate operational measurements under their recorded loads and cache states, not a controlled physical-boot A/B claim. Account/risk/job/budget checks passed, matching-source children were adopted after the parent crash, and each role had one process.
+
+Frozen corrected source: `36dbfb4a7b3e94e66e105df84f6c15ba3c4af25116a83f538637087b1eaf1c3e`. Engineering verification uses the current source-bound reports/verification.json. New observation r0003 starts only after that verification; r0001/r0002 and their raw samples remain preserved.
+
+Remaining: a new real Mac reboot/login under Standard must independently meet <=120 seconds; then at least 24 healthy active hours under the existing strict gates. Keep the machine awake and connected during observation. Past clamshell sleep is evidence of interruption, not a software guarantee of continued execution while the Mac sleeps.
+
+Corrected engineering result: 84 tests and all 10 unified steps passed at 2026-10-22T21:28:59.735082+00:00. r0003 was started only after that check; its immutable start metadata is observation_run:r0003 in the existing control database. Current status: all roles healthy under Standard; actual cold-login <=120s and 24-hour final acceptance are still pending.
