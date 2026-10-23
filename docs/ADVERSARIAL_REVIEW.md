@@ -77,3 +77,12 @@ The review covered planner -> final Spec -> legacy/canonical lookup -> checkpoin
 The real-model check uses an isolated engineering ledger and a checksummed archived strategy source to reuse genuine historical exports. It spends the existing local inference budget, performs zero new backtest trials, and does not insert a personal idea or order into the main database. It proves the mapping/reuse/report path, not a newly qualified strategy under today's active research source.
 
 The natural-language model can still misunderstand an arbitrary personal idea. Schema validation and a SUPPORTED label are not semantic proof; the displayed final rules and human upgrade approval remain required boundaries. Full market-regime attribution is deferred, not claimed implemented.
+
+
+## v3 real reboot / 2026-10-22 19:36 Chicago
+
+- Timed automatic launchd recovery passed at70.394seconds after console login, with no manual service intervention. Login-preceding observed offline158.532seconds was recorded separately; boot-to-login was126seconds.
+- Current source, one process per role,11/11readiness, authenticated paper-only API, exact protected risk/ledger/original artifacts and the original isolated positive loss latch all passed.
+- Normal research progress was distinguished from loss of state: the3original deferred jobs completed,7experiments were appended, budgets advanced into the next UTC day, and no original immutable result was rewritten.
+- All3r0004clock flags overlap actual pre-reboot clamshell/maintenance sleep transitions. The clock flags and raw samples were retained, r0004 archived BLOCKED, and r0005 started separately under the existing protocol. No threshold was relaxed to manufacture a pass.
+- Source remains frozen. No recovery probe, forced process kill, global power-policy change or service restart was performed during this reboot acceptance.

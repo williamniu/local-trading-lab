@@ -207,3 +207,28 @@ Corrected engineering result: 84 tests and all 10 unified steps passed at 2026-1
 - Remaining acceptance: one new physical Mac boot/login under this frozen source with complete readiness<=120seconds, and>=24healthy active hours. Old hours cannot be added to r0004. No24-hour or cold-login pass is claimed.
 
 Current evidence: reports/verification.json; reports/research-v3-latest.json; reports/v3-state-check.json; reports/recovery-check.json; numbered observation r0004. Future final receipt is reports/acceptance-r0004-final.json only when all real-time gates are met.
+
+
+## 2026-10-22 19:36 Chicago / v3 actual reboot readback
+
+The user rebooted and logged in. No manual service start/restart, source change, risk control or observation reset preceded the recovery check. Physical boot UUID changed from3b0d12ca-fd6d-45ba-bbb0-a135c227fd2c to0f163ac3-6497-4362-a7db-4788daf8888d. launchd runs=1; service/trader/research each have one process, all on frozen sourcefb5ce624f3c6c00a4e41af4c0d815d801edba1917c96c8071f341cfcbc37bd3a.
+
+|Actual event / Chicago|Measured result|
+|---|---|
+|OS boot19:27:35 -> console login19:29:41|126seconds; separate from service recovery|
+|Last pre-boot sample -> login|158.532seconds observed offline upper-bound estimate|
+|Console login -> complete readiness19:30:51.394|70.394seconds; <=120second gate PASSED|
+|Current runtime / authenticated API|11/11healthy; HTTP200 SPOT_PAPER_ONLY|
+|Main paper ledger|5000USD,0orders,0holdings; unchanged|
+|Protected state|Original6experiments/3versions and2178backup sample rows/21assets preserved; risk keys exact; original isolated positive loss latch still true|
+|Autonomous work since pre-reboot baseline|Three previously deferred jobs completed,7experiments and4rejected versions added; no auto approval or main-account order|
+
+Actual improvement from the last Background login observation516.196seconds to this Standard login70.394seconds is measured across separate boots, loads and cache conditions; it is not an isolated scheduling-policy causal benchmark.
+
+r0004 still cannot reach final acceptance: its three wall/awake-monotonic discrepancies occurred before this reboot. pmset explicitly records Clamshell Sleep at18:51:17-18:51:25 and18:55:17-18:55:35, plus Maintenance Sleep at18:52:10-18:52:56, overlapping all three flagged sample intervals. The original strict round remains BLOCKED; known sleep does not make it a pass.
+
+Receipt: reports/reboot-v3-check-20261023T003612Z.json (read-only). automatic_recovery_verified=true; full_24h_acceptance_verified=false. Its state comparisons were captured before any round transition.
+
+Under the approved numbered-round workflow, r0004 was backed up and archived with its BLOCKED result, then r0005 started2026-10-23T00:37:31.960671Z (2026-10-22 19:37:31Chicago) on the exact same frozen runtime. Financial keys were compared equal before/after. Transition receipt: reports/observation-r0005-start.json; backup20261023T003731Z-9e33ae2f. No source, recovery threshold, clock threshold, ledger, budget or approval was reset.
+
+Remaining: keep the Mac awake with its lid open and network available, accumulate24healthy active hours, and include a new normal Mac reboot/login withinr0005, as required by the unchanged per-round protocol. The70.394second success remains a separate retained fact. Future final receipt is reports/acceptance-r0005-final.json; none is claimed now.
