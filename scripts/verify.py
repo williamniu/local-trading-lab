@@ -53,8 +53,12 @@ except Exception as exc:
 for name in ("recovery-check","lookahead-latest","lifecycle-latest","v2-state-check","v3-state-check","research-v3-latest"):
     try:
         data=json.loads((ROOT/"reports"/(name+".json")).read_text())
-        steps.append({"name":name,"passed":data["passed"] and data["source_hash"]==identity,
-                      "evidence":"reports/"+name+".json"})
+        if data["passed"] and data["source_hash"]==identity:
+            steps.append({"name":name,"passed":True,"evidence":"reports/"+name+".json","scope":"CURRENT_SOURCE"})
+        else:
+            from trading_lab.acceptance import engineering_evidence
+            from trading_lab.store import Store
+            steps.append(engineering_evidence(Store(),name,identity))
     except Exception as exc:
         steps.append({"name":name,"passed":False,"error":str(exc)[:300]})
 passed=all(s["passed"] for s in steps) and identity==source_hash()

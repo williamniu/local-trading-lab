@@ -50,7 +50,7 @@ function render(v){
  $("experiments").textContent=v.experiments.length+" 项";$("experimentnote").textContent=rejected+" 项拒绝 · "+v.experiments.filter(e=>e.status==="INSUFFICIENT").length+" 项证据不足";
  $("risk").textContent=r.loss_pause?"亏损锁定":r.manual_pause?"手动暂停":r.entry_block?"限制开仓":"允许模拟开仓";
  $("observation").textContent=(obs.observed_active_hours||0).toFixed(1)+" / 24 h";
- $("reboot").textContent=obs.real_reboot_verified?"已观察到真实 Mac 重启":"真实 Mac 重启验收待完成";
+ $("reboot").textContent=obs.protocol===3?(obs.recovery?.status==="PASSED"?"恢复已通过 · 无需再次重启 Mac":"恢复证据待核验"):(obs.real_reboot_verified?"已观察到真实 Mac 重启":"真实 Mac 重启验收待完成");
  let notice=monitorAge>90?"监督进程状态过期，需查看运行日志。":r.loss_pause?"已触及累计亏损边界；平仓意图保留，恢复需要你批准。":!v.active_version?"研究运行中。当前没有已批准的策略，主模拟账户持有现金；被拒绝的候选无法上线。":r.entry_block?"新开仓受限："+r.entry_block:"已批准策略正在进行现货模拟，研究和复盘独立运行。";
  $("notice").textContent=notice;$("notice").classList.toggle("warn",!!r.loss_pause||monitorAge>90);
  $("updated").textContent=new Date(v.at).toLocaleString("zh-CN",{timeZone:"America/Chicago"});
@@ -72,8 +72,17 @@ function render(v){
  $("reports").replaceChildren();for(const name of v.reports){const b=text("button",name);b.onclick=async()=>{try{detail(await api("/api/reports/"+name));}catch(e){toast(e.message);}};$("reports").append(b);}
  $("jobs").replaceChildren();for(const j of v.jobs.slice(0,8))$("jobs").append(row(j.kind+" · "+j.id.slice(0,30),tag(j.status)));
  const timing=$("timing");timing.replaceChildren();
- timing.append(row("当前观察轮",(obs.run_id||"原始 v1")+" · "+(labels[obs.status]||obs.status)),row("有效健康运行",(obs.observed_active_hours||0).toFixed(2)+" / 24 小时"));
- timing.append(row("登录前观测离线",obs.pre_login_offline_seconds==null?"等待真实重启计时":obs.pre_login_offline_seconds+" 秒（从末次采样估算）"),row("登录后完整恢复",obs.after_login_recovery_seconds==null?"等待真实重启计时":obs.after_login_recovery_seconds+" 秒"));
+ timing.append(row("总体验收",labels[obs.status]||obs.status),row("原始观察轮",obs.run_id||"原始 v1"));
+ if(obs.protocol===3){
+  const a=obs.recovery||{},b=obs.stability||{};
+  timing.append(row("A · 重启恢复",a.status==="PASSED"?"已通过 · "+a.after_login_recovery_seconds+" 秒 / 120 秒":"证据待核验"));
+  timing.append(row("B · 连续稳定运行",(b.continuous_hours||0).toFixed(2)+" / 24 小时 · "+(b.status==="PASSED"?"已通过":labels[b.status]||b.status)));
+  timing.append(row("本轮历史健康累计",(b.historical_active_hours||0).toFixed(2)+" 小时 · 旧记录完整保留"));
+  if(b.window_started_at)timing.append(row("当前连续窗口起点",new Date(b.window_started_at).toLocaleString("zh-CN",{timeZone:"America/Chicago"})));
+  const evidence=text("button","查看独立验收证据与中断记录");evidence.onclick=()=>detail(obs);timing.append(evidence);
+ }
+ else timing.append(row("有效健康运行",(obs.observed_active_hours||0).toFixed(2)+" / 24 小时"));
+ timing.append(row("登录前观测离线",obs.pre_login_offline_seconds==null?"等待计时证据":obs.pre_login_offline_seconds+" 秒（从末次采样估算）"),row("登录后完整恢复",obs.after_login_recovery_seconds==null?"等待计时证据":obs.after_login_recovery_seconds+" 秒"));
  if(obs.timing_errors?.length||obs.unexplained_gaps_seconds?.length||obs.clock_errors?.length){const b=text("button","查看未通过原因");b.onclick=()=>detail(obs);timing.append(b);}
  const phase=v.startup?.phases||{},created=v.startup?.process_at;
  for(const [name,key] of [["本次进程至导入完成","imports_ready"],["本次进程至数据库就绪","database_ready"],["本次进程至页面响应","page_ready"],["本次进程至完整就绪","full_ready"]])timing.append(row(name,created&&phase[key]?Math.max(0,phase[key].at-created).toFixed(2)+" 秒":"尚未就绪"));

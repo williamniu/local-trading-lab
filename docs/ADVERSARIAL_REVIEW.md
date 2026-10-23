@@ -86,3 +86,16 @@ The natural-language model can still misunderstand an arbitrary personal idea. S
 - Normal research progress was distinguished from loss of state: the3original deferred jobs completed,7experiments were appended, budgets advanced into the next UTC day, and no original immutable result was rewritten.
 - All3r0004clock flags overlap actual pre-reboot clamshell/maintenance sleep transitions. The clock flags and raw samples were retained, r0004 archived BLOCKED, and r0005 started separately under the existing protocol. No threshold was relaxed to manufacture a pass.
 - Source remains frozen. No recovery probe, forced process kill, global power-policy change or service restart was performed during this reboot acceptance.
+
+
+## LTL-001 v4 / independent recovery and awake observation
+
+Resolved and verified:
+- A failed/slept observation round no longer revokes a separately proven physical recovery. Checksum-pinned original receipt, original raw startup file/KV and pre/post boot rows must all agree; manual/process-only starts cannot create A.
+- A forged status/duration field in a binding cannot create B. B is recalculated from raw row IDs, both clocks, physical boot/startup identities, compatible source versions and health checks. No additional physical reboot inside B is required.
+- Runtime/strategy/dependency/environment/LaunchAgent differences, evidence edits, missing original samples or round-metadata resets block inheritance. Reviewed acceptance iterations keep every prior pinned binding and require unchanged protected files.
+- Deployment revealed an over-strict reset on a single transient unready sample. The implemented correction preserves prior healthy spans while excluding every affected interval, retains the original <=5% unhealthy gate, and interrupts on >90-second unhealthy periods. Tests verify that an excluded minute still requires an extra actual healthy minute before passing.
+- Real sleep/clock changes, physical boot, missing/unknown rows and sampling gaps cannot be stitched into one passing awake window. Latest stale/unhealthy samples cannot pass. Final receipts also require matching current engineering verification and are published atomically/exclusively.
+- All 143 tests and current real authenticated browser checks passed. v4 readback confirms original samples, all round metadata, 49 immutable assets, ledger, jobs, budget and original isolated positive risk latch survived. No new orders, approvals, live access, fees or model trials were created by this work.
+
+Remaining boundary: 24 actual healthy hours in an awake window have not yet been observed. Tiny clock differences within the existing 2-second sampling tolerance cannot be distinguished from measurement jitter; no finer power-state telemetry or global power change was added. Original source receipts and local hashes provide accidental-change evidence, not protection against an owner who rewrites code and all evidence. Strategy performance and natural main-account execution still need their separate research/approval evidence.

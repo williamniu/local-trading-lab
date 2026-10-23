@@ -3,6 +3,7 @@ import json
 import time
 from zoneinfo import ZoneInfo
 from datetime import datetime
+from pathlib import Path
 
 from .data import load_manifest
 from .store import ROOT,Store,canonical,utc
@@ -28,7 +29,11 @@ def observation(store,run_id=None):
         started=store.get("observation_run:"+current)
         if not started:
             raise ValueError("Unknown observation round")
-        result=evaluate(store,started,source_hash())
+        if run_id is None and store.get("acceptance_v4"):
+            from .acceptance import evaluate as independent
+            result=independent(store,source_hash())
+        else:
+            result=evaluate(store,started,source_hash())
         result["history"]=[{"run_id":r["id"],"protocol":r["protocol"],"started_at":utc(r["at"]),
                             "archived":bool(r.get("result")),"status":r.get("result",{}).get("status","CURRENT")} for r in runs(store)]
         return result
@@ -93,6 +98,13 @@ def report_brief(value):
         offline=obs.get("pre_login_offline_seconds");recovery=obs.get("after_login_recovery_seconds")
         timing=f"登录前观测离线 {offline} 秒，登录后恢复 {recovery} 秒" if offline is not None and recovery is not None else "等待新一轮真实重启计时"
         observation_text+=f" 观察轮 {obs.get('run_id')}：{timing}；离线与恢复不计入有效运行。状态 {obs.get('status')}。"
+    if obs.get("protocol")==3:
+        recovery=obs.get("recovery",{});stable=obs.get("stability",{})
+        a=(f"重启恢复已通过，登录后 {recovery['after_login_recovery_seconds']:.3f} 秒完整就绪" if recovery.get("status")=="PASSED" else "恢复证据待核验")
+        observation_text=(f"{a}；连续稳定运行 {stable.get('continuous_hours',0):.2f} / 24 小时。"
+                          f"本轮历史健康累计 {stable.get('historical_active_hours',0):.2f} 小时，原记录保留。无需再次重启 Mac。")
+        if obs.get("evidence_errors"):observation_text+=" 验收受阻："+"；".join(obs["evidence_errors"])
+        elif stable.get("status")=="BLOCKED":observation_text+=" 当前采样不健康或已过期，等待恢复合格采样。"
     conclusions=[f"候选{e.get('id','未编号')[:10]}：{e.get('recommendation','继续研究')}；{e.get('reason','等待证据')}" for e in complete[:3]]
     return [account_text,research,decision]+conclusions+["当前阻塞："+("；".join(blockers) or "没有新增阻塞。"),
             observation_text,"下一步：后台补充完整行情、提出可检验假设、执行预算内回测并保留失败结果。你的个人见解可随时进入研究队列。"]
@@ -154,7 +166,8 @@ def generate_report(store=None):
     (ROOT/"reports"/("daily-"+day+".md")).write_text("# Trading Lab / "+day+"\n\n"+"\n\n".join(result.get("brief",[]))+"\n\nUpdated: "+result.get("at",utc())+"\n")
     store.set("latest_report",{"path":str(path.relative_to(ROOT)),"at":time.time()})
     run_id=result["observation"].get("run_id")
-    final=ROOT/"reports"/(("acceptance-"+run_id+"-final.json") if run_id else "acceptance-final.json")
+    prefix="acceptance-v4-" if result["observation"].get("protocol")==3 else "acceptance-"
+    final=ROOT/"reports"/((prefix+run_id+"-final.json") if run_id else "acceptance-final.json")
     verification_path=ROOT/"reports/verification.json"
     if result["observation"]["status"]=="VERIFIED" and not final.exists() and verification_path.exists():
         verification=json.loads(verification_path.read_text())
@@ -164,8 +177,17 @@ def generate_report(store=None):
                      "observation":result["observation"],"verification":verification,
                      "account":result["account"],"risk":result["risk"],
                      "limitation":"Not strategy profitability or live-trading eligibility."}
-            temporary=final.with_suffix(".tmp");temporary.write_text(canonical(receipt));temporary.replace(final)
-            store.event("ACCEPTANCE_VERIFIED",{"path":str(final.relative_to(ROOT))})
+            import os,tempfile
+            with tempfile.NamedTemporaryFile(mode="w",dir=final.parent,suffix=".tmp",delete=False) as handle:
+                handle.write(canonical(receipt));temporary=Path(handle.name)
+            try:
+                os.link(temporary,final)  # Atomic, exclusive publication; repeat reports never replace evidence.
+                final.chmod(0o444)
+                store.event("ACCEPTANCE_VERIFIED",{"path":str(final.relative_to(ROOT))})
+            except FileExistsError:
+                pass
+            finally:
+                temporary.unlink()
     return path
 
 def trade_reviews(account,store):

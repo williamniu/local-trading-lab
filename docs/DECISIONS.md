@@ -38,3 +38,10 @@
 2026-10-22 — New experiment keys use only parameters that affect the reviewed template, with the same data, protocol and strategy-code identity. Match legacy IDs without rewriting them. Reused exports must pass checksum validation; rejected/training-only experiments remain ineligible for promotion.
 
 2026-10-22 — Preserve the fixed 120-second and 24-healthy-hour operational gates. Updating approved runtime source requires another numbered observation round; historical samples and failed/unfinished rounds stay intact. Strategy qualification and main-account paper execution remain separate from uptime acceptance.
+
+
+2026-10-23 — User explicitly approved LTL-001 v4 with “确认无误，开始执行”. This supersedes the v2/v3 requirement to repeat a physical reboot inside each observation round. Preserve independent A: the immutable 70.394-second actual cold-login recovery, and B: 24 healthy hours in one awake window. No new Mac reboot or raw round reset is required for acceptance/display-only edits whose protected runtime, dependencies, environment and actual LaunchAgent remain equal.
+
+Preserve the original 120-second, 24-hour, >=1,000 sample, <=5% unhealthy, and fresh healthy latest-sample gates. Exclude every transient unready interval. A <=90-second bounded transient does not erase previous healthy intervals; >90-second unhealthy periods, sleep/clock discrepancies, boot changes, missing samples or unknown source interrupt the current window. Historical records and independent recovery stay retained. Source compatibility is explicit and frozen, with every binding kept; it is not a blanket exemption for future runtime changes.
+
+The actual deployment initially exposed that resetting on every unready sample discarded valid earlier work. The correction was tested and reloaded within the approved scope: subtract the raw unhealthy spans and retain the original window start. All intermediate binding receipts and raw transition samples are retained. No new service, dependency, scheduler, fee or global setting was introduced.

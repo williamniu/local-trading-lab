@@ -21,7 +21,7 @@ def main():
     control=sub.add_parser("control");control.add_argument("action",choices=["pause","resume","liquidate"])
     svc=sub.add_parser("service");svc.add_argument("action",choices=["install","start","stop","status","open","foreground"]);svc.add_argument("--keep-positions",action="store_true")
     backup=sub.add_parser("backup");backup.add_argument("action",choices=["create","verify","restore"],default="create",nargs="?");backup.add_argument("id",nargs="?")
-    acceptance=sub.add_parser("acceptance");acceptance.add_argument("action",choices=["start","report"]);acceptance.add_argument("--new-round",action="store_true");acceptance.add_argument("--round")
+    acceptance=sub.add_parser("acceptance");acceptance.add_argument("action",choices=["start","report","bind"]);acceptance.add_argument("--new-round",action="store_true");acceptance.add_argument("--round")
     args=parser.parse_args();prepare()
     if args.command=="doctor":
         import platform,importlib.metadata,psutil
@@ -85,7 +85,14 @@ def main():
     elif args.command=="acceptance":
         from .reports import observation,source_hash
         store=Store()
+        if args.action=="bind":
+            if args.round or args.new_round:
+                parser.error("bind preserves the current raw round; no reset arguments allowed")
+            from .acceptance import bind
+            bind(store,source_hash())
         if args.action=="start":
+            if store.get("acceptance_v4"):
+                raise ValueError("Independent acceptance is active; existing raw history continues without a new round")
             from .observation import start
             start(store,source_hash(),args.new_round)
         result=observation(store,args.round)
