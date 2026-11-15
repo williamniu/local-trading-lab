@@ -72,7 +72,12 @@ class Startup:
     def check_page(self):
         if "page_ready" in self.record["phases"]:
             return
-        connection = http.client.HTTPConnection("127.0.0.1",8795,timeout=.5)
+        endpoint=self.store.get("http_endpoint",{})
+        if endpoint.get("instance")!=self.record["id"]:
+            return
+        from .endpoint import origin
+        origin(endpoint)
+        connection = http.client.HTTPConnection("127.0.0.1",endpoint["port"],timeout=.5)
         try:
             connection.request("GET","/")
             response = connection.getresponse()
@@ -102,7 +107,9 @@ def complete_health(store, now=None):
         jobs = store.rows("SELECT status,lease_until FROM jobs WHERE id=?",(research.get("job"),))
         research_ok = bool(jobs and jobs[0]["status"]=="RUNNING" and jobs[0]["lease_until"]>now)
     quotes = store.quotes()
+    from .recovery import entry_block as recovery_block
     checks = {
+        "recovery":recovery_block(store,now) is None,
         "processes":all(process_alive(records[k],module) for k,module in MODULES.items()),
         "source":bool(identity) and all(r.get("source_hash")==identity for r in records.values()),
         "ledger":bool(account.get("reconciled")) and fresh(account.get("at"),30),

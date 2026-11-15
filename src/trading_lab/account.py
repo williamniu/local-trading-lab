@@ -6,7 +6,7 @@ import sqlite3
 import time
 
 from .engine import ENGINE_DB
-from .store import INITIAL, PAIRS, Store
+from .store import INITIAL, LEGACY_PAIRS, PAIRS, Store
 
 
 def dec(value):
@@ -37,8 +37,13 @@ def reconcile_rows(trades, orders, quotes, now=None):
         errors.append("orphan_order")
     for trade in trades:
         pair = trade["pair"]
-        if pair not in PAIRS or trade.get("is_short") or dec(trade.get("leverage", 1)) != 1:
+        legacy = pair in LEGACY_PAIRS
+        if (pair not in PAIRS and not legacy) or trade.get("is_short") or dec(trade.get("leverage", 1)) != 1:
             errors.append("unsupported_position")
+            continue
+        if legacy and trade.get("is_open"):
+            # Legacy USD trades are carried as closed history only (card 46); never as holdings.
+            errors.append("legacy_pair_open_position:" + str(trade["id"]))
             continue
         quantity = Decimal(0)
         entry_cost = Decimal(0)

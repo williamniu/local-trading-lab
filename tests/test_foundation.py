@@ -42,11 +42,11 @@ def test_quality_detects_missing_and_conflicting_rows():
 
 
 def test_loss_pause_survives_reopen_and_cannot_reset_budget(store):
-    assert store.latch_loss(4500)
+    assert store.latch_loss(4000)
     reopened = Store(store.path)
     assert reopened.get("loss_pause") and reopened.get("liquidate")
-    reopened.set("account", {"at": time.time(), "reconciled": True, "equity": 4499})
-    with pytest.raises(ValueError, match="fixed 4500"):
+    reopened.set("account", {"at": time.time(), "reconciled": True, "equity": 3999})
+    with pytest.raises(ValueError, match="fixed 4000"):
         reopened.control("resume")
     assert reopened.get("loss_pause")
     with pytest.raises(PermissionError):
@@ -54,7 +54,7 @@ def test_loss_pause_survives_reopen_and_cannot_reset_budget(store):
 
 
 def test_resume_requires_human_and_fresh_reconciliation(store):
-    store.latch_loss(4490)
+    store.latch_loss(3990)
     store.set("account", {"at": time.time(), "reconciled": True, "equity": 4510})
     store.control("resume")
     assert not store.get("loss_pause")
@@ -82,3 +82,12 @@ def test_entry_fails_closed_without_approved_version_or_quotes(store):
     assert store.entry_block() == "no_approved_version"
     store.set("active_version", "abc")
     assert store.entry_block() == "stale_market_data"
+
+
+@pytest.mark.parametrize("equity,latched",[(4000.01,False),(4000.0,True),(3999.99,True),(4499.0,False)])
+def test_card46_loss_floor_is_4000(tmp_path,equity,latched):
+    from trading_lab.store import LOSS_FLOOR
+    assert LOSS_FLOOR == 4000.0
+    store = Store(tmp_path / "control.sqlite")
+    assert store.latch_loss(equity) is latched
+    assert bool(store.get("loss_pause")) is latched and bool(store.get("liquidate")) is latched

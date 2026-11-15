@@ -6,9 +6,9 @@ import sqlite3
 import time
 import uuid
 
-from .store import ROOT,Store,canonical,utc
+from .store import LOSS_FLOOR,PAIRS,ROOT,Store,canonical,utc
 from .engine import STRATEGY,paper_config
-from .net import PRODUCTS,public_get
+from .net import public_quotes,execution_context
 
 
 def lifecycle_probe():
@@ -38,13 +38,11 @@ def lifecycle_probe():
         return value
     bot.exchange.fetch_l2_order_book=record_book
     store=Store(folder/"control.sqlite")
-    for pair,product in PRODUCTS.items():
-        ticker,_=public_get("/products/"+product+"/ticker")
-        market_at=datetime.fromisoformat(ticker["time"].replace("Z","+00:00")).timestamp()
-        store.update_quote(pair,float(ticker["price"]),float(ticker["bid"]),float(ticker["ask"]),market_at)
+    for pair,ticker in public_quotes().items():
+        store.update_quote(pair,ticker["price"],ticker["bid"],ticker["ask"],ticker["market_at"])
     from .account import snapshot,reconcile_intents
     try:
-        entered=bot.execute_entry("BTC/USD",10,enter_tag="ENGINEERING_FIXED_TRIGGER")
+        entered=bot.execute_entry(PAIRS[0],10,enter_tag="ENGINEERING_FIXED_TRIGGER")
         Trade.commit()
         if not entered or len(Trade.get_open_trades())!=1:
             raise AssertionError("Real Freqtrade dry-run entry did not create a holding")
@@ -52,9 +50,9 @@ def lifecycle_probe():
         reconcile_intents(store,after_entry)
         if not after_entry["reconciled"]:
             raise AssertionError(after_entry["errors"])
-        store.latch_loss(4500,reason="ENGINEERING_INJECTED_EQUITY_THRESHOLD")
+        store.latch_loss(LOSS_FLOOR,reason="ENGINEERING_INJECTED_EQUITY_THRESHOLD")
         liquidate_if_requested(bot,store)
-        closed={"mode":"automatic liquidation helper", "synthetic_threshold":4500}
+        closed={"mode":"automatic liquidation helper", "synthetic_threshold":LOSS_FLOOR}
         Trade.commit()
         after_exit=snapshot(store,folder/"trades.sqlite")
         reconcile_intents(store,after_exit)
@@ -65,7 +63,8 @@ def lifecycle_probe():
                  "risk_trigger":"SYNTHETIC threshold injection; no actual USD 500 loss was incurred",
                  "engine":"Freqtrade 2026.9 dry-run","after_entry":after_entry,
                  "after_exit":after_exit,"exit_result":closed,
-                 "source":"Coinbase Exchange public order book; trigger was engineering-controlled",
+                 "source":execution_context()["source"]+" order book; trigger was engineering-controlled",
+                 "execution":execution_context(),
                  "pending_intents":store.rows("SELECT id,status,engine_order_id FROM order_intents")}
         (folder/"orderbooks.json").write_text(canonical(books))
         (folder/"receipt.json").write_text(canonical(receipt))

@@ -1,14 +1,16 @@
 """Reports are derived from persisted work and show missing evidence explicitly."""
 import json
 import time
+from collections import Counter
 from zoneinfo import ZoneInfo
-from datetime import datetime
+from datetime import datetime,timezone
 from pathlib import Path
 
 from .data import load_manifest
-from .store import ROOT,Store,canonical,utc
+from .store import LOSS_FLOOR,ROOT,Store,canonical,utc
 from .models import execution_rules
 from .evaluation import explain
+from .net import execution_context
 
 
 def source_hash():
@@ -72,6 +74,30 @@ def legacy_observation(store):
             "note":"Operation/recovery evidence only; not strategy profitability or live eligibility."}
 
 
+def job_state(job):
+    result=job.get("result")
+    try:
+        result=json.loads(result) if isinstance(result,str) else result
+    except (ValueError,TypeError):
+        result=None
+    result=result if isinstance(result,dict) else {}
+    status=job["status"]
+    if status=="DEFERRED":
+        waiting=result.get("status")
+        status={"WAITING_DATA":"WAITING_DATA","WAITING_BUDGET":"WAITING_BUDGET",
+                "BUDGET_PAUSE":"WAITING_BUDGET"}.get(waiting if isinstance(waiting,str) else None,"WAITING_UNKNOWN")
+    reason=result.get("reason") or result.get("detail") or result.get("error")
+    if not isinstance(reason,str):
+        reason={"WAITING_DATA":"等待符合任务协议的数据","WAITING_BUDGET":"等待每日实验预算",
+                "WAITING_UNKNOWN":"延期原因未记录或无法解释","FAILED":"失败原因未记录"}.get(status)
+    return {"display_status":status,"wait_reason":reason}
+
+
+def task_summary(jobs):
+    counts=Counter(job_state(job)["display_status"] for job in jobs)
+    return {"total":len(jobs),"counts":dict(counts)}
+
+
 def report_brief(value):
     account=value.get("account",{});experiments=value.get("experiments",[])
     complete=[e for e in experiments if e["status"] in {"REJECTED","INSUFFICIENT","AWAITING_FINAL_TEST","PASSED"}]
@@ -84,9 +110,15 @@ def report_brief(value):
     research=f"近期 {len(complete)} 项完整验证，{rejected} 项拒绝；另有 {sum(e['status']=='HYPEROPT_TRAIN_ONLY' for e in experiments)} 项仅训练搜索结果。训练结果不能直接批准。"
     decision=(f"{pending} 个候选通过验证，等待你查看证据并批准。" if pending else
         "当前没有通过全部门槛的待批准候选；继续研究，保留现金。" if not approved else "已有人工批准版本，按原风险边界运行。")
-    deferred=sum(j["status"]=="DEFERRED" for j in value.get("jobs",[]))
+    experimental_pending=sum(v["status"]=="EXPERIMENTAL_PAPER_PENDING" for v in value.get("versions",[]))
+    experimental_approved=sum(v["status"]=="EXPERIMENTAL_PAPER_APPROVED" for v in value.get("versions",[]))
+    if experimental_pending:decision+=f" 另有 {experimental_pending} 个实验模拟待审包，尚未证明盈利；未经具体包批准不启用。"
+    if experimental_approved:decision+=" 已批准实验模拟，尚未证明盈利；原亏损暂停线与升级审批不变。"
+    counts=value.get("task_summary",task_summary(value.get("jobs",[])))["counts"]
     blockers=[]
-    if deferred:blockers.append(f"{deferred} 个任务因每日实验预算延期，下一 UTC 日自动接续")
+    for status,label in (("WAITING_DATA","等待数据"),("WAITING_BUDGET","等待每日实验预算"),
+                         ("WAITING_UNKNOWN","延期原因待核对"),("FAILED","失败，原始错误保留")):
+        if counts.get(status):blockers.append(f"{counts[status]} 个任务{label}")
     if value.get("risk",{}).get("loss_pause"):blockers.append("亏损暂停已锁定，清仓后仍需你批准恢复")
     if value.get("model",{}).get("status")=="DEGRADED":blockers.append("本地模型降级，系统保留原因并使用基础研究规则")
     if not account.get("reconciled"):blockers.append("账本待核对，新开仓保持受限")
@@ -103,39 +135,62 @@ def report_brief(value):
         a=(f"重启恢复已通过，登录后 {recovery['after_login_recovery_seconds']:.3f} 秒完整就绪" if recovery.get("status")=="PASSED" else "恢复证据待核验")
         observation_text=(f"{a}；连续稳定运行 {stable.get('continuous_hours',0):.2f} / 24 小时。"
                           f"本轮历史健康累计 {stable.get('historical_active_hours',0):.2f} 小时，原记录保留。无需再次重启 Mac。")
-        if obs.get("evidence_errors"):observation_text+=" 验收受阻："+"；".join(obs["evidence_errors"])
+        if obs.get("evidence_errors"):observation_text="旧版70.394秒恢复与原始观察记录保留。新版启动路径不适用旧兼容协议；实际冷登录耗时待验证，当前开发不再等待连续24小时。旧记录未清零。"
         elif stable.get("status")=="BLOCKED":observation_text+=" 当前采样不健康或已过期，等待恢复合格采样。"
     conclusions=[f"候选{e.get('id','未编号')[:10]}：{e.get('recommendation','继续研究')}；{e.get('reason','等待证据')}" for e in complete[:3]]
-    return [account_text,research,decision]+conclusions+["当前阻塞："+("；".join(blockers) or "没有新增阻塞。"),
+    budget=value.get("trial_budget")
+    budget_text=[] if budget is None else [f"今日实验预算（UTC {budget['day']}）："+
+        (f"已用 {budget['used']}/{budget['limit']}" if budget["recorded"] else f"无消耗记录，上限 {budget['limit']}")]
+    return [account_text,research,decision]+conclusions+budget_text+["当前阻塞："+("；".join(blockers) or "没有新增阻塞。"),
             observation_text,"下一步：后台补充完整行情、提出可检验假设、执行预算内回测并保留失败结果。你的个人见解可随时进入研究队列。"]
 
 
 def state_view(store=None):
     store=store or Store()
+    day=datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    budget=store.rows("SELECT used FROM budgets WHERE day=?",(day,))
+    job_totals=task_summary(store.rows("SELECT status,result FROM jobs"))
     try:
         m=load_manifest()
         data={"status":"VERIFIED","start":utc(m["start"]),"end":utc(m["end"]),
-              "data_id":m["data_id"],"excluded_days":m.get("excluded_days",0),
+              "data_id":m["data_id"],"execution":execution_context(m),"excluded_days":m.get("excluded_days",0),
+              "complete_days":(m["end"]-m["start"])//86400,"research_eligible":m["end"]-m["start"]>=90*86400,
               "pairs":{p:r["quality"] for p,r in m["pairs"].items()}}
     except Exception as exc:
         data={"status":"UNAVAILABLE","error":str(exc)}
+    quotes={}
+    def quote_of(data_id):
+        # Display unit for a research record = the quote currency of its own immutable dataset.
+        if data_id not in quotes:
+            try:quotes[data_id]=execution_context(load_manifest(data_id))["quote_currency"]
+            except Exception:quotes[data_id]=None
+        return quotes[data_id]
     experiments=[]
-    for row in store.rows("SELECT id,created,status,metrics,evidence FROM experiments ORDER BY created DESC LIMIT 30"):
+    for row in store.rows("SELECT id,created,status,metrics,evidence,data_id FROM experiments ORDER BY created DESC LIMIT 30"):
         result=json.loads(row["metrics"] or "{}");summary=explain(result)
         experiments.append({"id":row["id"],"created":utc(row["created"]),"status":row["status"],
                             "net_usd":result.get("validation_net_usd"),"trades":result.get("validation_trade_count"),
                             "reason":summary["reason"],"recommendation":summary["recommendation"],
-                            "evidence":row["evidence"]})
+                            "evidence":row["evidence"],"quote":quote_of(row["data_id"]) if row["data_id"] else None})
     candidates=[]
+    data_of={r["id"]:json.loads(r["spec"]).get("data_id") for r in store.rows("SELECT id,spec FROM versions")}
     for row in store.rows("SELECT * FROM versions ORDER BY created DESC LIMIT 30"):
         body=json.loads(row["spec"]);report=json.loads(row["report"])
+        source_data=data_of.get(body.get("source_version")) or body.get("data_id")
         candidates.append({"id":row["id"],"status":row["status"],"spec":body["spec"],
-                           "purpose":body["purpose"],"reason":report.get("reason"),
-                           "report":report,"research_summary":explain(report),"execution_rules":execution_rules(body["spec"])})
+                           "purpose":body["purpose"],"execution":body.get("execution",execution_context(exchange="coinbaseexchange")),"reason":report.get("reason"),
+                           "source_quote":quote_of(source_data) if source_data else None,
+                           "report":report,"research_summary":explain(report.get("source_report",report)),"execution_rules":dict(execution_rules(body["spec"]),pairs=list(body.get("execution",execution_context(exchange="coinbaseexchange"))["pairs"]))})
     from .service import process_alive
     processes={kind:{"alive":process_alive(store.get("process:"+kind),module),"pid":store.get("process:"+kind,{}).get("pid")}
                for kind,module in (("service","trading_lab.service"),("trader","trading_lab.ft_runner"),("research","trading_lab.worker"))}
-    value={"processes":processes,"at":utc(),"mode":"SPOT_PAPER_ONLY","initial_equity":5000,"loss_floor":4500,
+    staged_path=ROOT/"reports/staged-strategy-study.json"
+    staged=json.loads(staged_path.read_text()) if staged_path.exists() else {"status":"NOT_STARTED","phase":"已批准开发，研究尚未产生结果"}
+    staged_summary={k:staged.get(k) for k in ("status","phase","study_id","research_status","specific_version","experimental_eligible","data_id","sealed_test_opened")}
+    staged_summary["quote"]=quote_of(staged["data_id"]) if staged.get("data_id") else None
+    staged_summary["training_trials"]=len(staged.get("training",{}).get("trials",[]))
+    staged_summary["validation_totals"]=staged.get("attribution",{}).get("validation_totals")
+    value={"staged_study":staged_summary,"processes":processes,"at":utc(),"mode":"SPOT_PAPER_ONLY","execution":execution_context(),"initial_equity":5000,"loss_floor":LOSS_FLOOR,
             "account":store.get("account",{}),"quotes":list(store.quotes().values()),
             "risk":{"loss_pause":store.get("loss_pause"),"manual_pause":store.get("manual_pause"),
                     "liquidate":store.get("liquidate"),"entry_block":store.entry_block(),
@@ -146,19 +201,30 @@ def state_view(store=None):
             "trader":store.get("trader_heartbeat",{}),
             "research":store.get("research_heartbeat",{}),
             "experiments":experiments,"versions":candidates,
-            "jobs":store.rows("SELECT id,kind,status,attempts,updated,result FROM jobs ORDER BY created DESC LIMIT 20"),
+            "task_summary":job_totals,
+            "trial_budget":{"day":day,"used":budget[0]["used"] if budget else 0,"limit":20,"recorded":bool(budget)},
+            "jobs":[dict(job,**job_state(job)) for job in store.rows("SELECT id,kind,status,attempts,updated,result FROM jobs ORDER BY created DESC LIMIT 20")],
             "ideas":store.rows("SELECT * FROM ideas ORDER BY created DESC LIMIT 20"),
             "approvals":store.rows("SELECT * FROM approvals ORDER BY at DESC LIMIT 20"),
             "events":store.rows("SELECT * FROM events ORDER BY id DESC LIMIT 30"),
             "budgets":store.rows("SELECT * FROM budgets ORDER BY day DESC LIMIT 7"),
             "observation":observation(store),"startup":store.get("startup_current",{}),
             "reports":[p.name for p in sorted((ROOT/"reports").glob("*.json"),reverse=True)[:20]]}
+    from .recovery import view as recovery_view
+    value["recovery"]=recovery_view(store)
+    from .versions import execution_purpose
+    value["execution_purpose"]=execution_purpose(value["active_version"],store)
     value["brief"]=report_brief(value)
     return value
 
 
 def generate_report(store=None):
     store=store or Store()
+    from .costs import write_review
+    try:
+        write_review(store)
+    except Exception as exc:
+        store.event("COST_REPORT_FAILED",{"type":type(exc).__name__,"detail":str(exc)[:300]})
     result=state_view(store)
     day=datetime.now(ZoneInfo("America/Chicago")).strftime("%Y-%m-%d")
     path=ROOT/"reports"/("daily-"+day+".json")
@@ -212,6 +278,9 @@ def trade_reviews(account,store):
             "gross_price_pnl_usd":gross,"recorded_fees_usd":fees,"net_pnl_usd":trade["close_profit_abs"],
             "exit_rule":trade.get("exit_reason"),"decisions":decisions,"orders":orders,
             "attribution":"成本超过价差收益" if gross>0 and float(trade.get("close_profit_abs") or 0)<0 else "价格变化与已记录费用共同决定本次净结果",
+            "version_ids":sorted({r.get("version") for r in decisions if r.get("version")}),
+            "experimental":any(r.get("version_purpose")=="experimental_paper" for r in decisions),
+            "eligibility_note":"实验模拟不证明盈利；具体版本与每笔订单决策可追溯",
             "conclusion":"单笔交易不足以判断策略有效性；保留原版本，进入后续汇总研究",
             "evidence_status":"COMPLETE" if decisions else "MISSING_DECISION_TRACE"}
         path.write_text(canonical(review))

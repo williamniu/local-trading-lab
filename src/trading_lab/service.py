@@ -20,8 +20,8 @@ import psutil
 from .account import snapshot,reconcile_intents
 from .data import load_manifest
 from .engine import ENGINE_DB,STRATEGY,paper_config,child_env,code_hash
-from .net import PRODUCTS,public_get
-from .store import ROOT,Store,canonical,prepare,utc
+from .net import PRODUCTS,public_get,public_quotes,execution_context
+from .store import PAIRS,ROOT,Store,canonical,prepare,utc
 from . import versions
 from .reports import generate_report,trade_reviews,source_hash
 
@@ -70,6 +70,8 @@ class Supervisor:
         self.last_report=0
         self.last_spawn={}
         self.boot_id=str(int(psutil.boot_time()))
+        from .recovery import reset
+        reset(store,"PROCESS_START")
 
     def spawn(self,kind,module,args):
         local=self.children.get(kind)
@@ -124,29 +126,32 @@ class Supervisor:
 
     def quotes(self):
         errors=[]
-        for pair,product in PRODUCTS.items():
-            try:
-                item,_=public_get("/products/"+product+"/ticker",timeout=5,attempts=1)
-                ts=datetime.fromisoformat(item["time"].replace("Z","+00:00")).timestamp()
-                self.store.update_quote(pair,float(item["price"]),float(item["bid"]),float(item["ask"]),ts)
-            except Exception as exc:
-                errors.append({"pair":pair,"error":type(exc).__name__,"detail":str(exc)[:200]})
+        try:
+            for pair,item in public_quotes().items():
+                self.store.update_quote(pair,item["price"],item["bid"],item["ask"],item["market_at"])
+                self.store.set("quote_context:"+pair,{"execution":execution_context(),"time_basis":item.get("time_basis"),"at":time.time()})
+        except Exception as exc:
+            errors.append({"pair":"+".join(PAIRS),"error":type(exc).__name__,"detail":str(exc)[:200]})
         return errors
 
     def schedule(self):
         now=time.time()
         utc_day=datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        self.store.enqueue("history:"+utc_day,"history",{})
+        self.store.enqueue("history:"+execution_context()["exchange"]+":"+utc_day,"history",{})
         try:
             manifest=load_manifest()
-            self.store.enqueue("hyperopt:"+manifest["data_id"]+":"+code_hash(),"hyperopt",{"data_id":manifest["data_id"]})
+            eligible=manifest["end"]-manifest["start"]>=90*86400
+            if eligible:
+                self.store.enqueue("hyperopt:"+manifest["data_id"]+":"+code_hash(),"hyperopt",{"data_id":manifest["data_id"]})
+                self.store.enqueue("research12h:"+str(int(now//43200)),"research",{})
         except (ValueError,FileNotFoundError):
             pass
-        self.store.enqueue("research12h:"+str(int(now//43200)),"research",{})
         for idea in self.store.rows("SELECT id FROM ideas WHERE status='PENDING'"):
             self.store.enqueue("idea:"+str(idea["id"]),"research",{"idea_id":idea["id"]})
 
     def tick(self):
+        from .recovery import begin_tick,finish_tick
+        begin_tick(self.store)
         errors=self.quotes()
         try:
             account=reconcile_intents(self.store,snapshot(self.store))
@@ -167,17 +172,20 @@ class Supervisor:
                 stop_owned(self.store.get("process:"+kind),module)
         elif not self.stopping.is_set() and self.store.get("service_enabled",True):
             try:
-                self.switch_if_flat(account)
+                if self.switch_if_flat(account):
+                    from .recovery import reset
+                    reset(self.store,"VERSION_SWITCH")
                 path,strategy_path=self.trader_config()
                 self.store.set("active_version_error",None)
                 self.spawn("trader","trading_lab.ft_runner",["trade","--config",str(path),
-                           "--strategy","LabStrategy","--strategy-path",str(strategy_path)])
+                           "--strategy",json.loads(path.read_text())["strategy"],"--strategy-path",str(strategy_path)])
             except (ValueError,PermissionError,FileNotFoundError) as exc:
                 self.store.set("active_version_error",str(exc)[:500])
             self.spawn("research","trading_lab.worker",[])
             self.schedule()
         if self.startup:
             self.startup.check_page()
+        finish_tick(self.store)
         health=complete_health(self.store)
         if self.startup and health["ready"]:
             self.startup.mark("full_ready")
@@ -221,14 +229,25 @@ def run(source="manual"):
         store.event("SERVICE_START",{"at":utc(),"source":source,"boot_id":str(int(psutil.boot_time())),"pid":os.getpid()})
         startup.mark("service_recorded")
         supervisor=Supervisor(store,startup)
-        thread=threading.Thread(target=supervisor.loop,name="lab-monitor",daemon=True);thread.start()
+        from . import endpoint
+        listener=endpoint.reserve()
+        address=endpoint.publish(listener,startup.record["id"])
+        store.set("http_endpoint",address)
+        thread=threading.Thread(target=supervisor.loop,name="lab-monitor",daemon=True)
         try:
             import uvicorn
             from .web import create_app,console_link
-            console_link()
-            uvicorn.run(create_app(store),host="127.0.0.1",port=8795,access_log=False,log_level="warning")
+            url=endpoint.origin(address)
+            console_link(url)
+            app=create_app(store,origin=url,instance=address["instance"])
+            server=uvicorn.Server(uvicorn.Config(app,access_log=False,log_level="warning"))
+            thread.start()
+            server.run(sockets=[listener])
         finally:
-            supervisor.stop();thread.join(timeout=15)
+            supervisor.stop()
+            if thread.ident is not None:
+                thread.join(timeout=15)
+            listener.close()
 
 
 if __name__=="__main__":

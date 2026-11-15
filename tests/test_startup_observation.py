@@ -102,7 +102,7 @@ def test_round_start_preserves_legacy_samples_jobs_budgets_and_loss_pause(tmp_pa
     s.set("observation_run:r0001",legacy)
     s.set("startup_current",{"boot_uuid":"a"})
     for kind in ("service","trader","research"):s.set("process:"+kind,{"source_hash":"same"})
-    s.enqueue("preserved","research",{});s.reserve_budget();s.latch_loss(4500)
+    s.enqueue("preserved","research",{});s.reserve_budget();s.latch_loss(4000)
     tables={t:s.rows("SELECT * FROM "+t) for t in ("jobs","budgets","samples","approvals","order_intents")}
     with pytest.raises(ValueError,match="new-round"):rounds.start(s,"same")
     run_id=rounds.start(s,"same",True)
@@ -155,17 +155,19 @@ def test_page_alone_and_duplicate_worker_are_not_complete_readiness(tmp_path,mon
     s.set("monitor_heartbeat",{"at":now,"reconciled":True,"quote_errors":[]})
     s.set("trader_heartbeat",{"at":now,"version":None})
     s.set("research_heartbeat",{"at":now,"status":"IDLE"})
-    for pair in ("BTC/USD","ETH/USD"):
+    for pair in ("BTC/USDT","ETH/USDT"):
         s.update_quote(pair,100,99,101,now)
         s.set("candle_health:"+pair,{"at":now,"ok":True})
     monkeypatch.setattr(service,"process_alive",lambda record,module:True)
+    assert not startup.complete_health(s,now)["ready"]
+    s.set("recovery",{"status":"READY","since":now-600,"tick_at":now,"tick_mono":rounds.time.monotonic()})
     assert startup.complete_health(s,now)["ready"]
-    s.latch_loss(4500)
+    s.latch_loss(4000)
     assert startup.complete_health(s,now)["ready"]
     assert s.get("loss_pause") and s.get("liquidate")
-    s.set("candle_health:BTC/USD",{"at":now,"ok":False})
+    s.set("candle_health:BTC/USDT",{"at":now,"ok":False})
     assert not startup.complete_health(s,now)["ready"]
-    s.set("candle_health:BTC/USD",{"at":now,"ok":True})
+    s.set("candle_health:BTC/USDT",{"at":now,"ok":True})
     s.set("process:trader",{"pid":2,"create_time":now-2,"source_hash":"old"})
     assert not startup.complete_health(s,now)["ready"]
 

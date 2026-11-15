@@ -7,11 +7,11 @@ from trading_lab.store import Store
 
 def quote():
     now=time.time()
-    return {"BTC/USD":{"bid":110.0,"market_at":now,"received_at":now}}
+    return {"BTC/USDT":{"bid":110.0,"market_at":now,"received_at":now}}
 
 
 def trade(**kwargs):
-    base={"id":1,"pair":"BTC/USD","is_open":True,"is_short":False,"leverage":1,
+    base={"id":1,"pair":"BTC/USDT","is_open":True,"is_short":False,"leverage":1,
           "amount":2,"open_rate":100,"fee_open":0.006,"fee_close":0.006,"close_profit_abs":None}
     return base | kwargs
 
@@ -54,8 +54,29 @@ def test_unknown_intent_does_not_trigger_blind_retry(tmp_path):
     store=Store(tmp_path/"db.sqlite")
     with store.transaction() as db:
         db.execute("INSERT INTO order_intents(id,created,pair,side,status) VALUES (?,?,?,?,?)",
-                   ("intent-1",time.time()-60,"BTC/USD","buy","STARTED"))
+                   ("intent-1",time.time()-60,"BTC/USDT","buy","STARTED"))
     account={"order_ids":[],"reconciled":True,"errors":[]}
     reconcile_intents(store,account)
     assert not account["reconciled"] and store.get("unresolved_intents")
     assert store.rows("SELECT status FROM order_intents")[0]["status"] == "UNKNOWN"
+
+
+def test_card46_legacy_usd_closed_trade_carries_over_into_usdt_ledger():
+    # Buy 2 @100 then sell 2 @90 on the old USD pair: loss carries into the USDT ledger, no reset to 5000.
+    legacy=trade(pair="BTC/USD",is_open=False,close_profit_abs=-2*100*1.006+2*90*0.994)
+    orders=[order(),order(id=2,order_id="dry_run_sell_1",side="sell",average=90)]
+    account=reconcile_rows([legacy],orders,{})
+    assert account["reconciled"], account["errors"]
+    assert account["equity"] == pytest.approx(5000-201.2+178.92)
+    assert account["positions"] == []
+
+
+def test_card46_legacy_usd_open_position_is_never_accepted():
+    account=reconcile_rows([trade(pair="BTC/USD")],[order()],{"BTC/USD":quote()["BTC/USDT"]})
+    assert not account["reconciled"]
+    assert any(e.startswith("legacy_pair_open_position") for e in account["errors"])
+
+
+def test_card46_unknown_pair_still_rejected():
+    account=reconcile_rows([trade(pair="SOL/USDT",is_open=False,close_profit_abs=0)],[],{})
+    assert "unsupported_position" in account["errors"]

@@ -11,9 +11,12 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 STATE = ROOT / "state"
 DB = STATE / "control.sqlite"
-PAIRS = ("BTC/USD", "ETH/USD")
+# LTL-002 card 46: paper ledger continues in USDT (1 USDT counted as 1 USD for the fixed lines).
+PAIRS = ("BTC/USDT", "ETH/USDT")
+LEGACY_PAIRS = ("BTC/USD", "ETH/USD")  # closed historical trades only
+QUOTE = "USDT"
 INITIAL = 5000.0
-LOSS_FLOOR = 4500.0
+LOSS_FLOOR = 4000.0  # user decision 2026-11-13 (was 4500)
 
 
 def canonical(value) -> str:
@@ -152,7 +155,7 @@ class Store:
         now = time.time() if now is None else now
         if (ROOT / "state/RESTORE_PENDING.json").exists():
             return "restore_in_progress"
-        for key in ("loss_pause", "manual_pause", "liquidate", "maintenance", "restore_risk_hold"):
+        for key in ("loss_pause", "manual_pause", "liquidate", "maintenance", "restore_risk_hold", "staged:protection_hold"):
             if self.get(key):
                 return key
         if self.get("unresolved_intents"):
@@ -162,20 +165,21 @@ class Store:
         if not self.get("active_version"):
             return "no_approved_version"
         quotes = self.quotes()
-        if any(p not in quotes or now - quotes[p]["market_at"] > 120 or
-               now - quotes[p]["received_at"] > 90 for p in PAIRS):
+        if any(p not in quotes or not 0 <= now - quotes[p]["market_at"] <= 120 or
+               not 0 <= now - quotes[p]["received_at"] <= 90 for p in PAIRS):
             return "stale_market_data"
         for pair in PAIRS:
             health = self.get("candle_health:" + pair, {})
             if not health.get("ok") or now - health.get("at", 0) > 720:
                 return "unhealthy_live_candles"
         monitor = self.get("monitor_heartbeat", {})
-        if now - monitor.get("at", 0) > 90 or not monitor.get("reconciled", False):
+        if now - monitor.get("at", 0) > 90 or not monitor.get("reconciled", False) or monitor.get("quote_errors"):
             return "reconciliation_unavailable"
         trader = self.get("trader_heartbeat", {})
         if now - trader.get("at", 0) > 90 or trader.get("version") != self.get("active_version"):
             return "execution_recovering"
-        return None
+        from .recovery import entry_block
+        return entry_block(self,now)
 
     def latch_loss(self, equity, reason="equity_floor"):
         if not math.isfinite(equity):
@@ -210,7 +214,7 @@ class Store:
                 if time.time() - account.get("at", 0) > 90 or not account.get("reconciled"):
                     raise ValueError("Fresh reconciled equity is required")
                 if account.get("equity") is None or account["equity"] <= LOSS_FLOOR:
-                    raise ValueError("Equity remains at/below the fixed 4500 floor; budget cannot be reset here")
+                    raise ValueError(f"Equity remains at/below the fixed {LOSS_FLOOR:g} floor; budget cannot be reset here")
                 if (self.get("loss_pause") or self.get("liquidate")) and (account.get("positions") or account.get("pending_orders")):
                     raise ValueError("Liquidation must finish before resuming entries")
                 self.put(db, "manual_pause", False)

@@ -19,13 +19,13 @@ def install_network_guard():
     original_async = async_module.Exchange.fetch
 
     def fetch(self, url, method="GET", headers=None, body=None):
-        validate_public_request(url, method)
+        validate_public_request(url, method, headers)
         if body:
             raise PermissionError("Request bodies are forbidden for market data")
         return original_sync(self, url, method, headers, body)
 
     async def fetch_async(self, url, method="GET", headers=None, body=None):
-        validate_public_request(url, method)
+        validate_public_request(url, method, headers)
         if body:
             raise PermissionError("Request bodies are forbidden for market data")
         return await original_async(self, url, method, headers, body)
@@ -37,11 +37,11 @@ def install_network_guard():
     original_request = requests.Session.request
     original_async_request = aiohttp.ClientSession._request
     def public_request(self, method, url, **kwargs):
-        validate_public_request(str(url), method)
+        validate_public_request(str(url), method, kwargs.get("headers") or self.headers)
         kwargs["allow_redirects"] = False
         return original_request(self, method, url, **kwargs)
     async def public_async_request(self, method, url, **kwargs):
-        validate_public_request(str(url), method)
+        validate_public_request(str(url), method, kwargs.get("headers") or self.headers)
         kwargs["allow_redirects"] = False
         return await original_async_request(self, method, url, **kwargs)
     requests.Session.request = public_request
@@ -65,6 +65,9 @@ def hard_entry_gate(config, pair, amount, rate):
         raise PermissionError("Paper entry blocked: " + str(blocked or "version_mismatch"))
     from .versions import verify
     _, body, _ = verify(config["lab_version"], store, approved=True)
+    from .versions import version_execution
+    if version_execution(body) != config.get("lab_execution"):
+        raise PermissionError("Approved version venue/fee differs from runtime")
     if body["spec"] != config.get("lab_spec"):
         raise PermissionError("Runtime parameters differ from the approved artifact")
     if amount * rate * 1.05 > 500.001:
@@ -72,15 +75,28 @@ def hard_entry_gate(config, pair, amount, rate):
     with store.transaction() as db:
         row = db.execute("SELECT value FROM kv WHERE key=?", ("entry_check:" + pair,)).fetchone()
         decision = json.loads(row[0]) if row else {}
-        if (not decision.get("allowed") or decision.get("used") or
-            time.time() - decision.get("at", 0) > 5 or
+        for flag in ("loss_pause","manual_pause","liquidate","maintenance","restore_risk_hold","unresolved_intents","staged:protection_hold"):
+            current = db.execute("SELECT value FROM kv WHERE key=?",(flag,)).fetchone()
+            if current and json.loads(current[0]):
+                raise PermissionError("Risk state changed before order: "+flag)
+        recovery_row = db.execute("SELECT value FROM kv WHERE key='recovery'").fetchone()
+        recovery = json.loads(recovery_row[0]) if recovery_row else {}
+        if (recovery.get("status") != "READY" or
+            decision.get("at", 0) < recovery.get("since", float("inf")) or
+            decision.get("candle_at", 0) + 300 < recovery.get("since", float("inf")) or
+            not decision.get("allowed") or decision.get("used") or
+            not 0 <= time.time() - decision.get("at", 0) <= 5 or
             decision.get("version") != config["lab_version"] or
             not 300 <= time.time() - decision.get("candle_at", 0) <= 720 or
             not math.isclose(decision.get("amount", 0), amount, rel_tol=1e-9) or
             not math.isclose(decision.get("rate", 0), rate, rel_tol=1e-9)):
             raise PermissionError("Fresh single-use strategy/risk decision required")
+        if body["spec"]["template"]=="staged":
+            from .staged import reserve_intent
+            reserve_intent(store,config,pair,amount,rate,decision,db)
         decision["used"] = True
         store.put(db, "entry_check:" + pair, decision)
+    return body["purpose"]
 
 
 def ensure_exit_known(store,pair):
@@ -104,9 +120,16 @@ def liquidate_if_requested(bot,store):
 def install_trade_guard():
     from freqtrade.exchange import Exchange
     from freqtrade.freqtradebot import FreqtradeBot
+    from .versions import execution_purpose
     original_init = FreqtradeBot.__init__
     original_order = Exchange.create_order
     original_process = FreqtradeBot.process
+    from freqtrade.strategy import IStrategy
+    original_analyze = IStrategy.advise_indicators
+    def analyze(self, dataframe, metadata):
+        dataframe.attrs["lab_pair"] = metadata["pair"]
+        return original_analyze(self, dataframe, metadata)
+    IStrategy.advise_indicators = analyze
 
     def initialize(self, config):
         validate_paper_config(config)
@@ -119,9 +142,12 @@ def install_trade_guard():
                 hard_entry_gate(self._config, pair, amount, rate)
             except (PermissionError,ValueError,FileNotFoundError) as exc:
                 from freqtrade.exceptions import DependencyException
+                if self._config.get("lab_spec",{}).get("template")=="staged":
+                    from .staged import skip
+                    skip(Store(),self._config.get("lab_version"),pair,str(exc)[:200])
                 Store().event("ENTRY_REJECTED", {"pair":pair,"reason":str(exc)[:500]})
                 raise DependencyException(str(exc)) from exc
-            if not self._config.get("lab_probe"):
+            if not self._config.get("lab_probe") and self._config.get("lab_spec",{}).get("template")!="staged":
                 from freqtrade.persistence import Trade
                 positions = Trade.get_open_trades()
                 quotes = Store().quotes()
@@ -133,15 +159,21 @@ def install_trade_guard():
                  if self._config.get("lab_probe") else Store())
         if side == "sell":
             ensure_exit_known(store,pair)
-        intent = uuid.uuid4().hex
+        staged_entry=side=="buy" and self._config.get("lab_spec",{}).get("template")=="staged" and not self._config.get("lab_probe")
+        intent = store.get("entry_check:"+pair,{}).get("intent") if staged_entry else uuid.uuid4().hex
+        if not intent:raise PermissionError("Missing atomic staged order intent")
         with store.transaction() as db:
-            db.execute("INSERT INTO order_intents(id,created,pair,side,status) VALUES (?,?,?,?,?)",
-                       (intent,time.time(),pair,side,"STARTED"))
+            if not staged_entry:
+                db.execute("INSERT INTO order_intents(id,created,pair,side,status) VALUES (?,?,?,?,?)",
+                           (intent,time.time(),pair,side,"STARTED"))
             store.event_in(db,"ORDER_DECISION",{"intent":intent,"pair":pair,"side":side,
                 "amount":amount,"rate":rate,"version":self._config.get("lab_version"),
+                "execution":self._config.get("lab_execution"),
                 "quote":store.quotes().get(pair),"strategy_decision":store.get("entry_check:"+pair),
                 "loss_pause":store.get("loss_pause"),
-                "manual_pause":store.get("manual_pause"),"engineering":bool(self._config.get("lab_probe"))})
+                "manual_pause":store.get("manual_pause"),"engineering":bool(self._config.get("lab_probe")),
+                "version_purpose": execution_purpose(
+                    self._config.get("lab_version"),store) or ("engineering_probe" if self._config.get("lab_probe") else "UNKNOWN")})
         try:
             result = original_order(self, pair=pair, ordertype=ordertype, side=side, amount=amount, rate=rate, **kwargs)
         except Exception as exc:
@@ -182,6 +214,15 @@ def main():
     validate_paper_config(config)
     install_network_guard()
     install_trade_guard()
+    if args[0]=="recursive-analysis" and config.get("lab_spec",{}).get("template")=="staged":
+        from freqtrade.optimize.analysis.recursive import RecursiveAnalysis
+        original_start=RecursiveAnalysis.start
+        def recursive_start(self,*a,**kw):
+            result=original_start(self,*a,**kw)
+            variance={name:{str(k):v if math.isfinite(v) else None for k,v in values.items()} for name,values in self.dict_recursive.items()}
+            (path.parent/"recursive-raw.json").write_text(json.dumps({"pair":self.pair_to_used,"variance":variance}))
+            return result
+        RecursiveAnalysis.start=recursive_start
     if args[0] != "trade":
         import resource
         resource.setrlimit(resource.RLIMIT_CPU, (900, 910))

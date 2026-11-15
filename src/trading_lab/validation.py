@@ -5,9 +5,9 @@ import time
 import uuid
 
 from .data import load_manifest
-from .engine import backtest,paper_config,run_engine,code_hash
-from .research import protocol
-from .evaluation import summarize
+from .engine import backtest,paper_config,run_engine,code_hash,strategy_class
+from .research import protocol,find_experiment
+from .evaluation import summarize,outcome
 from .store import ROOT,Store,canonical
 from . import versions
 
@@ -32,7 +32,7 @@ def lookahead(spec,manifest,p,folder):
     config=paper_config(spec,manifest)
     folder.mkdir(parents=True,exist_ok=True)
     csv_path=folder/"lookahead.csv"
-    args=["--strategy","LabStrategy","--timerange",f"{p['train'][0]+86400}-{p['train'][1]}",
+    args=["--strategy",strategy_class(spec),"--timerange",f"{p['train'][0]+p.get('warmup_seconds',86400)}-{p['train'][1]}",
           "--minimum-trade-amount","5","--targeted-trade-amount","20",
           "--lookahead-analysis-exportfilename",str(csv_path)]
     receipt=run_engine("lookahead-analysis",config,args,folder)
@@ -43,14 +43,28 @@ def lookahead(spec,manifest,p,folder):
     return {"status":"PASSED" if passed else "FAILED","rows":rows,"receipt":receipt}
 
 
-def finalize_best(store=None):
-    store=store or Store();manifest=load_manifest();p=protocol(manifest)
+def finalize_best(store=None, data_id=None):
+    store=store or Store()
+    if data_id is None:
+        if not store.rows("SELECT id FROM experiments WHERE status='AWAITING_FINAL_TEST' AND code_hash=?",(code_hash(),)):
+            return {"status":"NO_ELIGIBLE_CANDIDATE"}
+        data_id=load_manifest()["data_id"]
     rows=store.rows("SELECT * FROM experiments WHERE status='AWAITING_FINAL_TEST' AND code_hash=? AND data_id=?",
-                    (code_hash(),manifest["data_id"]))
+                    (code_hash(),data_id))
     if not rows:
         return {"status":"NO_ELIGIBLE_CANDIDATE"}
     rows.sort(key=lambda r:json.loads(r["metrics"])["validation_net_usd"],reverse=True)
     winner=rows[0];identity=winner["id"];report=json.loads(winner["metrics"])
+    folds=report.get("folds",[])
+    if (report.get("status")!="AWAITING_FINAL_TEST" or len(folds)!=4 or
+        outcome([f["metrics"] for f in folds[1:]])["status"]!="AWAITING_FINAL_TEST" or
+        any(f.get("code_hash")!=winner["code_hash"] for f in folds)):
+        raise ValueError("Finalization requires passing validation from the same code")
+    manifest=load_manifest(data_id);p=protocol(manifest)
+    matched=find_experiment(store,report["spec"],manifest,p)
+    if not matched or matched["id"]!=identity:
+        raise ValueError("Finalization candidate data/code/protocol identity differs")
+    versions.verify_evidence(report)
     folder=ROOT/"state/experiments"/identity/"final";folder.mkdir(parents=True,exist_ok=True)
     day=time.strftime("%Y-%m-%d",time.gmtime())
     used=store.rows("SELECT used FROM budgets WHERE day=?",(day,))
@@ -66,7 +80,7 @@ def finalize_best(store=None):
         if not store.reserve_budget():
             return {"status":"BUDGET_PAUSE"}
         result=backtest(report["spec"],manifest,start+p["label_purge_seconds"],end,folder=folder/"backtest")
-        final={"metrics":summarize(result["report"],start+p["label_purge_seconds"],end),
+        final={"metrics":summarize(result["report"],start+p["label_purge_seconds"],end,p["fee_per_side"]),
                "artifact":result["artifact"],"artifact_sha256":result["artifact_sha256"]}
         checkpoint.write_text(canonical(final))
     check=folder/"lookahead.json"

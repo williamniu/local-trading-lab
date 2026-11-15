@@ -31,10 +31,13 @@ else:steps.append({"name":"javascript","passed":False,"error":"node unavailable"
 command("doctor",[sys.executable,"-m","trading_lab.cli","doctor"])
 command("browser",[sys.executable,"scripts/ui_check.py"])
 try:
-    with httpx.Client(base_url="http://127.0.0.1:8795",trust_env=False,timeout=30) as client:
-        key=(ROOT/"state/auth.key").read_text().strip()
-        response=client.post("/api/session",headers={"Origin":"http://127.0.0.1:8795","X-Lab-Token":key})
+    from trading_lab.endpoint import validated,origin
+    from trading_lab.web import ensure_authkey,issue_token
+    address=validated();url=origin(address)
+    with httpx.Client(base_url=url,trust_env=False,timeout=30) as client:
+        response=client.post("/api/session",headers={"Origin":url,"X-Lab-Token":issue_token(ensure_authkey(),url,address["instance"])})
         response.raise_for_status()
+        client.headers["Authorization"]="Bearer "+response.json()["session"]
         response=client.get("/api/state");response.raise_for_status();value=response.json()
         from trading_lab.startup import complete_health
         from trading_lab.store import Store

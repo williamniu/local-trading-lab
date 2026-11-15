@@ -9,6 +9,8 @@ from trading_lab.store import Store
 
 @pytest.fixture
 def approved(tmp_path,monkeypatch):
+    from trading_lab import net
+    monkeypatch.setattr(net,"CURRENT_EXCHANGE","coinbaseexchange")
     monkeypatch.setattr(versions,"ROOT",tmp_path)
     store=Store(tmp_path/"control.sqlite")
     artifact=tmp_path/"fixture.zip";artifact.write_bytes(b"isolated test fixture")
@@ -21,10 +23,11 @@ def approved(tmp_path,monkeypatch):
     store.set("active_version",identity)
     config=paper_config();config.update({"lab_version":identity,"lab_runtime":True})
     now=time.time()
-    for pair in ("BTC/USD","ETH/USD"):
+    for pair in ("BTC/USDT","ETH/USDT"):
         store.update_quote(pair,100,99,101,now)
         store.set("candle_health:"+pair,{"ok":True,"at":now})
     store.set("monitor_heartbeat",{"at":now,"reconciled":True})
+    store.set("recovery",{"status":"READY","since":now-600,"tick_at":now,"tick_mono":time.monotonic()})
     store.set("trader_heartbeat",{"at":now,"version":identity})
     monkeypatch.setattr(ft_runner,"Store",lambda:store)
     return store,identity,config
@@ -50,16 +53,16 @@ def test_tampered_snapshot_rejected(approved):
 def test_default_callback_failure_cannot_bypass_order_gate(approved):
     store,identity,config=approved
     with pytest.raises(PermissionError,match="single-use"):
-        ft_runner.hard_entry_gate(config,"BTC/USD",1.0,100.0)
+        ft_runner.hard_entry_gate(config,"BTC/USDT",1.0,100.0)
 
 
 def test_entry_decision_can_only_be_consumed_once(approved):
     store,identity,config=approved
-    store.set("entry_check:BTC/USD",{"allowed":True,"used":False,"at":time.time(),
+    store.set("entry_check:BTC/USDT",{"allowed":True,"used":False,"at":time.time(),
         "candle_at":time.time()-305,"version":identity,"amount":1.0,"rate":100.0})
-    ft_runner.hard_entry_gate(config,"BTC/USD",1.0,100.0)
+    ft_runner.hard_entry_gate(config,"BTC/USDT",1.0,100.0)
     with pytest.raises(PermissionError,match="single-use"):
-        ft_runner.hard_entry_gate(config,"BTC/USD",1.0,100.0)
+        ft_runner.hard_entry_gate(config,"BTC/USDT",1.0,100.0)
 
 
 def test_label_only_pass_cannot_bypass_validation(tmp_path,monkeypatch):

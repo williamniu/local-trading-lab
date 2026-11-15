@@ -8,7 +8,7 @@ from trading_lab.evaluation import summarize,outcome
 def proposal():
     return {"hypothesis":"Test a simple trend after explicit transaction costs.",
             "invalidation":"Reject if cost-adjusted validation profit is not positive.",
-            "evidence_ids":["verified-id"],"pair":"BTC/USD+ETH/USD",
+            "evidence_ids":["verified-id"],"pair":"BTC/USDT+ETH/USDT",
             "valid_until":(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat(),
             "spec":Spec().model_dump()}
 

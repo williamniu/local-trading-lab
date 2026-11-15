@@ -10,7 +10,7 @@ def test_backup_roundtrip_preserves_loss_pause_and_approval(tmp_path,monkeypatch
     root=tmp_path/"project";(root/"backups").mkdir(parents=True)
     (root/"reports").mkdir();(root/"state/versions").mkdir(parents=True)
     store=Store(root/"state/control.sqlite")
-    store.latch_loss(4400)
+    store.latch_loss(3900)
     with store.transaction() as db:
         db.execute("INSERT INTO approvals(at,action,detail) VALUES (?,?,?)",(1,"fixture","{}"))
     monkeypatch.setattr(ops,"ROOT",root)
@@ -47,7 +47,7 @@ def test_restore_never_clears_newer_loss_pause(tmp_path,monkeypatch):
     monkeypatch.setattr(ops,"stop",lambda keep_positions=False:state.set("service_enabled",False))
     monkeypatch.setattr(ops,"start",lambda:{"fixture":True})
     old=ops.backup()
-    state.latch_loss(4490)
+    state.latch_loss(3990)
     result=ops.restore(old["id"])
     assert result["loss_pause"] and state.get("manual_pause") and state.get("liquidate")
     assert result["restore_risk_hold"]
@@ -67,7 +67,7 @@ def test_interrupted_restore_stays_quarantined_and_resumes_risk_latch(tmp_path,m
     monkeypatch.setattr(ops,"prepare",lambda:None)
     monkeypatch.setattr(ops,"stop",lambda keep_positions=False:state.set("service_enabled",False))
     monkeypatch.setattr(ops,"start",lambda:{})
-    old=ops.backup();state.latch_loss(4490)
+    old=ops.backup();state.latch_loss(3990)
     original=ops.sqlite_copy
     def interrupted(source,target):
         original(source,target)

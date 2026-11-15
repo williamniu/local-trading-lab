@@ -1,6 +1,7 @@
 """Project-only login service and verifiable local SQLite backups."""
 from datetime import datetime,timezone
 import hashlib
+import http.client
 import json
 import os
 from pathlib import Path
@@ -10,10 +11,10 @@ import sqlite3
 import subprocess
 import time
 import uuid
+import psutil
 
 from .store import ROOT,Store,canonical,prepare,utc
 from .engine import ENGINE_DB
-from .web import console_link
 from .service import stop_owned
 
 LABEL="ai.william.local-trading-lab"
@@ -32,7 +33,7 @@ def service_status():
 
 
 def install():
-    prepare();console_link()
+    prepare()
     payload={"Label":LABEL,"ProgramArguments":[str(ROOT/".venv/bin/python"),"-m","trading_lab.service","--launchd"],
              "WorkingDirectory":str(ROOT),"RunAtLoad":True,"KeepAlive":True,
              "ThrottleInterval":10,"ProcessType":"Standard",
@@ -72,6 +73,57 @@ def stop(keep_positions=False):
     for kind,module in (("research","trading_lab.worker"),("trader","trading_lab.ft_runner"),("service","trading_lab.service")):
         stop_owned(store.get("process:"+kind),module)
     return {"stopped":True,"positions_preserved":bool(account.get("positions"))}
+
+
+def open_console(timeout=120):
+    from filelock import FileLock
+    from .endpoint import validated,origin
+    from .web import ensure_authkey,issue_token
+    with FileLock(ROOT/"state/open.lock",timeout=timeout+5):
+        if not PLIST.is_file():
+            raise RuntimeError("本项目登录启动项缺失，请运行 lab service install")
+        payload=plistlib.loads(PLIST.read_bytes())
+        expected=[str(ROOT/".venv/bin/python"),"-m","trading_lab.service","--launchd"]
+        if (payload.get("Label")!=LABEL or payload.get("WorkingDirectory")!=str(ROOT) or
+            payload.get("ProgramArguments")!=expected):
+            raise PermissionError("Refusing an unrelated LaunchAgent")
+        status=service_status()
+        if not status["loaded"] or not status["pid"]:
+            start()
+        deadline=time.monotonic()+timeout
+        while True:
+            try:
+                address=validated()
+                break
+            except (OSError,ValueError,PermissionError,psutil.Error,KeyError,http.client.HTTPException):
+                if time.monotonic()>=deadline:
+                    raise RuntimeError("无法确认本项目工作台端点；后台未被重启，请查看 .local/service-error.log") from None
+                time.sleep(.2)
+        url=origin(address)
+        pairing=issue_token(ensure_authkey(),url,address["instance"])
+        subprocess.run(["/usr/bin/open",url+"/#pair="+pairing],check=True,timeout=10,
+                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    return {"opened":True,"url":url}
+
+
+def install_app():
+    import shlex
+    app=Path.home()/"Applications/Trading Lab.app"
+    info=app/"Contents/Info.plist"
+    identifier="ai.william.local-trading-lab.launcher"
+    if app.exists() and (not info.is_file() or plistlib.loads(info.read_bytes()).get("CFBundleIdentifier")!=identifier):
+        raise PermissionError("Refusing to replace an unrelated app")
+    binary=app/"Contents/MacOS/TradingLab"
+    binary.parent.mkdir(parents=True,exist_ok=True)
+    script="#!/bin/sh\ncd "+shlex.quote(str(ROOT))+" || exit 1\nexec "+shlex.quote(str(ROOT/".venv/bin/python"))+" -B -m trading_lab.cli service open --app\n"
+    binary.write_text(script);binary.chmod(0o755)
+    payload={"CFBundleIdentifier":identifier,"CFBundleName":"Trading Lab",
+             "CFBundleDisplayName":"Trading Lab","CFBundleExecutable":"TradingLab",
+             "CFBundlePackageType":"APPL","CFBundleVersion":"1","LSUIElement":True}
+    info.write_bytes(plistlib.dumps(payload))
+    if binary.read_text()!=script or plistlib.loads(info.read_bytes())!=payload:
+        raise ValueError("App readback mismatch")
+    return {"app":str(app),"project":str(ROOT)}
 
 
 def file_hash(path):

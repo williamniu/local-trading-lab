@@ -33,7 +33,7 @@ def test_probe_cannot_use_primary_account():
     config = paper_config()
     config["lab_probe"] = True
     with pytest.raises(PermissionError, match="isolated"):
-        hard_entry_gate(config, "BTC/USD", 0.001, 10000)
+        hard_entry_gate(config, "BTC/USDT", 0.001, 10000)
 
 
 def test_strategy_uses_only_past_data():

@@ -6,7 +6,7 @@ import time
 
 from freqtrade.strategy import IStrategy, IntParameter
 from trading_lab.models import Spec
-from trading_lab.store import Store
+from trading_lab.store import PAIRS, Store
 
 
 class LabStrategy(IStrategy):
@@ -82,7 +82,7 @@ class LabStrategy(IStrategy):
             exposure = sum(t.amount * quotes[t.pair]["ask"] for t in positions)
             allowed = (not store.entry_block() and
                 store.get("active_version") == self.config.get("lab_version") and
-                side == "long" and pair in ("BTC/USD", "ETH/USD") and
+                side == "long" and pair in PAIRS and
                 300 <= time.time() - candle_at <= 720 and
                 amount * rate <= 500.001 and len(positions) < 2 and
                 exposure + amount * rate * 1.05 <= 1000.001)

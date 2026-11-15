@@ -134,7 +134,7 @@ def test_stale_and_unhealthy_latest_cannot_pass(tmp_path,monkeypatch):
 
 def test_binding_idempotence_retains_jobs_budget_loss_and_history(tmp_path,monkeypatch):
     s,identity,base=setup(tmp_path,monkeypatch,seconds=3600)
-    s.enqueue("preserved","research",{});s.reserve_budget();s.latch_loss(4500)
+    s.enqueue("preserved","research",{});s.reserve_budget();s.latch_loss(4000)
     tables={t:s.rows("SELECT * FROM "+t) for t in ("samples","jobs","budgets","approvals","order_intents")}
     ref=s.get("acceptance_v4");content=(tmp_path/ref["path"]).read_bytes()
     a.bind(s,identity);a.bind(s,identity)

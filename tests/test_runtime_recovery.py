@@ -54,17 +54,17 @@ def test_unknown_exit_is_not_blindly_repeated(tmp_path):
     store=Store(tmp_path/"db")
     with store.transaction() as db:
         db.execute("INSERT INTO order_intents(id,created,pair,side,status) VALUES (?,?,?,?,?)",
-            ("unknown",time.time(),"BTC/USD","sell","UNKNOWN"))
+            ("unknown",time.time(),"BTC/USDT","sell","UNKNOWN"))
     with pytest.raises(DependencyException,match="Unknown exit"):
-        ensure_exit_known(store,"BTC/USD")
-    ensure_exit_known(store,"ETH/USD")
+        ensure_exit_known(store,"BTC/USDT")
+    ensure_exit_known(store,"ETH/USDT")
     assert len(store.rows("SELECT * FROM order_intents"))==1
 
 
 def test_liquidation_error_keeps_pause_and_records_pending(tmp_path,monkeypatch):
     from freqtrade.rpc.rpc import RPC
     from freqtrade.persistence import Trade
-    store=Store(tmp_path/"db");store.latch_loss(4500)
+    store=Store(tmp_path/"db");store.latch_loss(4000)
     monkeypatch.setattr(Trade,"get_open_trades",lambda:[object()])
     def unavailable(self,*args,**kwargs):
         raise RuntimeError("injected public-data outage")
@@ -75,20 +75,22 @@ def test_liquidation_error_keeps_pause_and_records_pending(tmp_path,monkeypatch)
 
 
 def test_resume_cannot_interrupt_incomplete_liquidation(tmp_path):
-    store=Store(tmp_path/"db");store.latch_loss(4500)
+    store=Store(tmp_path/"db");store.latch_loss(4000)
     store.set("account",{"at":time.time(),"equity":4510,"reconciled":True,
-        "positions":[{"pair":"BTC/USD"}],"pending_orders":[]})
+        "positions":[{"pair":"BTC/USDT"}],"pending_orders":[]})
     with pytest.raises(ValueError,match="Liquidation"):
         store.control("resume")
     assert store.get("loss_pause")
 
 
-def test_daily_brief_explains_rejection_budget_and_pending_reboot():
+def test_daily_brief_explains_rejection_wait_reason_and_pending_reboot():
     from trading_lab.reports import report_brief
     brief=report_brief({"account":{"equity":5000,"reconciled":True},
         "experiments":[{"status":"REJECTED"}],"versions":[],
-        "jobs":[{"status":"DEFERRED"}],"ml":{"active":False}})
+        "jobs":[{"status":"DEFERRED","result":{"status":"WAITING_DATA","reason":"65 < 90"}}],
+        "trial_budget":{"day":"2026-11-06","used":0,"limit":20,"recorded":False},"ml":{"active":False}})
     text=" ".join(brief)
     assert "$5,000.00" in text and "1" in text
     assert "UTC" in text and "Mac" in text
+    assert "等待数据" in text and "无消耗记录" in text and "预算延期" not in text
     assert "待批准候选" in text

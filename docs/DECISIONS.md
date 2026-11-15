@@ -45,3 +45,27 @@
 Preserve the original 120-second, 24-hour, >=1,000 sample, <=5% unhealthy, and fresh healthy latest-sample gates. Exclude every transient unready interval. A <=90-second bounded transient does not erase previous healthy intervals; >90-second unhealthy periods, sleep/clock discrepancies, boot changes, missing samples or unknown source interrupt the current window. Historical records and independent recovery stay retained. Source compatibility is explicit and frozen, with every binding kept; it is not a blanket exemption for future runtime changes.
 
 The actual deployment initially exposed that resetting on every unready sample discarded valid earlier work. The correction was tested and reloaded within the approved scope: subtract the raw unhealthy spans and retain the original window start. All intermediate binding receipts and raw transition samples are retained. No new service, dependency, scheduler, fee or global setting was introduced.
+
+2026-10-25 — User explicitly approved LTL-001 v6.1 cards33/34 and adversarial review.
+- Preserve all observations, ledgers, versions, approvals and the USD4500 durable loss latch; no Mac reboot or new 24-hour wait.
+- A separate experimental-paper purpose and approval action do not relabel REJECTED research as profitability PASSED. Prepare an immutable reviewed package; never activate it without specific human approval.
+- macOS mach_absolute_time-backed monotonic time is used for experiment awake-time budgets. Recovery blocks entry until fresh reconciliation; old closed-candle signals are not backfilled.
+- User requested broad public strategy research for 15-minute/daily BTC/ETH spot; future personal-account jurisdiction is Chicago, Illinois. Research report is docs/research/2026-10-25-public-strategies.md. New strategy/timeframe/venue/cost implementations remain proposals, not part of v6.1.
+
+2026-10-25 v6.2：已按明确批准完成Binance.US工程适配、215测试和38真实检查，原始数据/账本/风险锁保持。每边0.0002原生费用与每边0.0015事后压力分列。7日原生工程回测占共享预算1单位，不给盈利资格或审批。最新同源连续54日不足原90日，任务持久WAITING_DATA；不降门槛或把空档洗成数据。先前原生结束时间异常下载失败保留；仅从缺口后发布完整后缀。改用较早125个完整日会影响研究数据选择，单独补入v6.3待确认，不擅自执行。
+
+2026-10-25 Chicago — 用户明确批准LTL-001 v6.3.1卡39。先保存原资产，再预登记同源较早125日，完成卡36四窗后实现独立StagedStrategy。保留原生5分钟执行层，以收盘可用时间映射15分钟信号；固定信号边沿/消费与资金检查分离，10美元预算含模型费用与额外执行预留，订单意图/资金/名额同事务。亏损线、人工升级/恢复、20单位UTC日预算不放宽。
+原生5次训练搜索均为HYPEROPT_TRAIN_ONLY且压力后为负；仅诊断预先固定基线，独立验证96笔压力后-177.92997001625美元、0/3为正，REJECTED且封存关闭。具体实验包4ecd56b231c59f3f3a850e3e22240188872310e94a25929785b2f7be8c2dd87e交用户审阅，未审批未启用；研究完成和主账户自然交易分开验收。
+
+2026-11-13 Chicago — LTL-002 卡46（用户批准修订版 R0—R5）。
+- 只用 Binance.US；运行交易对改为 BTC/USDT、ETH/USDT。原因：Binance.US 的 BTCUSD 在 2023-07 至 2025-02 无 K 线，USDT 交易对自 2019-09 起连续。
+- 旧 USD 数据清单、版本包和已平仓交易保持原样可读；`execution_context(manifest)` 对旧 USD 清单返回与改动前完全相同的上下文，旧 data_id 不变。
+- 对账接受旧 USD 交易对仅限已平仓记录，任何旧交易对持仓都判为未核对。同一 trades.sqlite 延续，Freqtrade 模拟钱包与独立对账均得 ≈4,986.16。
+- 持久亏损线 4500 → 4000（用户 2026-11-13 明确要求）。与交易对改动同批进入支持代码，避免新包再次因支持代码哈希变化而失效。
+- 新增可复用重建路径 `src/trading_lab/rebuild.py`：预登记不可变计划 → 原有 evaluate 四窗原生回测 → lookahead → 仅 REJECTED 可生成实验待审包；不打开封存、不批准、不启用。卡48 的 v7 复用此路径。
+- 第一处代码改动前已用本地控制设人工暂停（事件 3102）。旧 USD 实验包因支持代码哈希变化不再可验证，按设计停止使用。
+- 不做 USDT/USD 价差核对（用户 2026-11-13 决定）：1 USDT 一律按 1 USD 计，卡45 T5 删除，T3 不再下载 USD 与 USDTUSD 行情。脱锚风险由 4000 持久亏损线兜底，不另设告警。
+- 研究标的池扩大（用户 2026-11-14 决定，“在100只里选看好的，而不是在2只里择时”）：只用 Binance.US 的 USDT 交易对，按 docs/research/DATA_CONTRACT.md 的时点流动性规则每月入池。50—100 个目标在 Binance.US 不可成交（30 天日成交额中位数 ≥ 5 万 USDT 的仅 12 个），用户确认推荐默认：保留单一场所、门槛 5 万、每月更新、只下 15m、不引入其他交易所数据。证据 reports/research/universe-scan-20261114/summary.json。
+- 持仓周期以天为标准（用户 2026-11-14）：压力成本下往返需 > 0.34% 优势，已发表信号多为日级。
+- 网络白名单改为冻结清单：2026-11-14 exchangeInfo 快照中全部 243 个 USDT 交易对（含 41 个 BREAK）写入 net.py，周期允许 5m、15m、1d；USDTUSD 随基差核对一并移除。1d 只用于入池筛选；入池成员的日线另由 15m 派生并与 1d 互相核对。
+

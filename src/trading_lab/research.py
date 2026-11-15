@@ -9,36 +9,61 @@ from .store import ROOT,Store,canonical,digest,utc
 from .planner import generate_proposal
 from .evaluation import summarize,benchmarks,outcome
 from . import versions
+from .net import execution_context
 
 
-def protocol(manifest):
+def reviewed_code(spec=None):
+    return code_hash(spec) if Spec.model_validate(spec or {}).template=="staged" else code_hash()
+
+
+def protocol(manifest,spec=None):
     folder=ROOT/"state/protocols";folder.mkdir(parents=True,exist_ok=True)
-    path=folder/(manifest["data_id"]+".json")
+    staged=Spec.model_validate(spec or {}).template=="staged"
+    if staged:
+        from .engine import support_hashes
+        name=versions.staged_protocol_name(manifest["data_id"],reviewed_code(spec),support_hashes())
+    else:
+        name=manifest["data_id"]+".json"
+    path=folder/name
     if path.is_file():
         p=json.loads(path.read_text());check=dict(p);identity=check.pop("protocol_id")
         if digest(check)!=identity:
             raise ValueError("Protocol hash mismatch")
+        context=execution_context(manifest)
+        if (p.get("data_id")!=manifest["data_id"] or p.get("code_hash")!=reviewed_code(spec) or
+            p["fee_per_side"]!=context["fee_per_side"] or ("execution" in p and p["execution"]!=context)):
+            raise ValueError("Protocol venue/fee mismatch")
+        if Spec.model_validate(spec or {}).template=="staged":
+            from .engine import support_hashes
+            if p.get("support_code_hashes")!=support_hashes():raise ValueError("Staged protocol support code changed")
         return p
     start,end=manifest["start"],manifest["end"];days=(end-start)//86400
     if days<90:
         raise ValueError("INSUFFICIENT: fewer than 90 complete historical days")
     training=max(30,min(60,days-60));v=start+training*86400;test=end-30*86400
     step=(test-v)//(3*86400)*86400
-    p={"data_id":manifest["data_id"],"code_hash":code_hash(),"created_at":utc(),
+    p={"data_id":manifest["data_id"],"code_hash":reviewed_code(spec),"created_at":utc(),
        "train":[start,v],"validation_folds":[[v,v+step],[v+step,v+2*step],[v+2*step,test]],
        "sealed_test":[test,end],"label_purge_seconds":3600,"search_limit_per_day":20,
-       "fee_per_side":.006,
+       "fee_per_side":execution_context(manifest)["fee_per_side"],
        "selection":"validation net profit positive, >=30 trades, max drawdown <=10%; sealed test opened once per campaign for one selected candidate",
        "promotion":"human only; insufficient/rejected cannot enter active account"}
+    if manifest.get("exchange")=="binanceus":p["execution"]=execution_context(manifest)
+    if Spec.model_validate(spec or {}).template=="staged":
+        from .engine import support_hashes
+        p.update(signal_timeframe="15m",aggregation="3 native closed 5m bars",support_code_hashes=support_hashes(),warmup_seconds=1440*300)
+        older=sorted(set(folder.glob(manifest["data_id"]+"-staged-"+reviewed_code(spec)+"-*.json"))|
+                     {folder/(manifest["data_id"]+"-staged-"+reviewed_code(spec)+".json")})
+        p["supersedes"]=sorted(json.loads(f.read_text())["protocol_id"] for f in older if f.is_file() and f!=path)
     p["protocol_id"]=digest(p);path.write_text(canonical(p));return p
 
 
 def experiment_identity(spec,manifest,p):
-    return digest({"spec":effective_spec(spec),"data":manifest["data_id"],"protocol":p["protocol_id"],"code":code_hash()})
+    return digest({"spec":effective_spec(spec),"data":manifest["data_id"],"protocol":p["protocol_id"],"code":reviewed_code(spec)})
 
 
 def find_experiment(store,spec,manifest,p):
-    target=effective_spec(spec);code=code_hash()
+    target=effective_spec(spec);code=reviewed_code(spec)
     rows=store.rows("SELECT * FROM experiments WHERE template=? AND data_id=? AND code_hash=? "
                     "ORDER BY CASE WHEN status IN ('RUNNING','FAILED') THEN 1 ELSE 0 END,created",
                     (target["template"],manifest["data_id"],code))
@@ -56,7 +81,7 @@ def find_experiment(store,spec,manifest,p):
 
 def evaluate(spec,store=None,manifest=None,idea_id=None):
     store=store or Store();manifest=manifest or load_manifest()
-    spec=Spec.model_validate(spec).model_dump();p=protocol(manifest)
+    spec=Spec.model_validate(spec).model_dump();p=protocol(manifest,spec) if Spec.model_validate(spec).template=="staged" else protocol(manifest)
     old=find_experiment(store,spec,manifest,p)
     identity=old["id"] if old else experiment_identity(spec,manifest,p)
     if old and old["status"] not in {"RUNNING","FAILED"}:
@@ -66,7 +91,7 @@ def evaluate(spec,store=None,manifest=None,idea_id=None):
         spec={"template":old["template"],"params":json.loads(old["params"])}
     with store.transaction() as db:
         db.execute("INSERT OR IGNORE INTO experiments(id,created,template,params,data_id,code_hash,status,idea_id) VALUES (?,?,?,?,?,?,?,?)",
-                   (identity,time.time(),spec["template"],canonical(spec["params"]),manifest["data_id"],code_hash(),"RUNNING",idea_id))
+                   (identity,time.time(),spec["template"],canonical(spec["params"]),manifest["data_id"],reviewed_code(spec),"RUNNING",idea_id))
     folder=ROOT/"state/experiments"/identity;folder.mkdir(parents=True,exist_ok=True)
     folds=[]
     try:
@@ -79,11 +104,12 @@ def evaluate(spec,store=None,manifest=None,idea_id=None):
                 folds.append(saved);continue
             if not store.reserve_budget():
                 raise RuntimeError("Daily trial budget exhausted; completed windows are retained")
-            start+=86400 if index==0 else p["label_purge_seconds"]
+            start+=p.get("warmup_seconds",86400) if index==0 else p["label_purge_seconds"]
             result=backtest(spec,manifest,start,end,folder=folder/f"window-{index}")
-            saved={"metrics":summarize(result["report"],start,end),
+            saved={"metrics":summarize(result["report"],start,end,p["fee_per_side"]),
                    "artifact":result["artifact"],"receipt":result["receipt"],
-                   "artifact_sha256":result["artifact_sha256"],"code_hash":result["code_hash"]}
+                   "artifact_sha256":result["artifact_sha256"],"code_hash":result["code_hash"],
+                   **{k:result[k] for k in ("gate_trace","gate_trace_sha256") if k in result}}
             checkpoint.write_text(canonical(saved));folds.append(saved)
         report={"experiment":identity,"spec":spec,"folds":folds,"sealed_test_opened":False,
                 **outcome([f["metrics"] for f in folds[1:]]),
@@ -195,7 +221,7 @@ def hyperopt_cycle(store=None,epochs=3,manifest=None):
         params["params"].update({"fast":int(trial["params_dict"]["buy_fast"]),
                                  "slow":int(trial["params_dict"]["buy_slow"])})
         identity=digest({"hyperopt":str(paths[0].relative_to(ROOT)),"epoch":index})
-        metrics=summarize(trial["results_metrics"],p["train"][0]+86400,p["train"][1])
+        metrics=summarize(trial["results_metrics"],p["train"][0]+86400,p["train"][1],p["fee_per_side"])
         report={"status":"HYPEROPT_TRAIN_ONLY","spec":params,"metrics":metrics,
                 "reason":"仅训练搜索结果，不能直接批准上线","raw_archive":str(paths[0].relative_to(ROOT)),
                 "source_hash":config["lab_code_hash"],"epoch":index,"native_loss":trial["loss"]}
@@ -226,3 +252,252 @@ def next_untried(store,manifest,p,preferred):
         if not find_experiment(store,spec,manifest,p):
             return spec
     return None
+
+
+def _study_snapshot(path,value):
+    import os
+    temporary=path.with_name(path.name+"."+uuid.uuid4().hex+".tmp")
+    with temporary.open("x") as file:
+        file.write(canonical(value));file.flush();os.fsync(file.fileno())
+    temporary.chmod(0o444)
+    try:
+        os.link(temporary,path)
+    finally:
+        temporary.unlink()
+
+
+def register_turnover_study(store=None):
+    """One preregistered comparison, using a future fresh dataset for both arms."""
+    from .costs import measurement_hash
+    store=store or Store();folder=ROOT/"state/studies/low-turnover";folder.mkdir(parents=True,exist_ok=True)
+    path=folder/"plan.json"
+    if path.exists():
+        plan=json.loads(path.read_text());body={k:v for k,v in plan.items() if k!="id"}
+        if digest(body)!=plan["id"]:raise ValueError("Study registration checksum failed")
+    else:
+        m=load_manifest()
+        plan={"registered_at":utc(),"hypothesis":"EMA32/200相对EMA25/130能否减少换手，并改善相同固定成交成本下的样本外结果",
+            "baseline_data_id":m["data_id"],"baseline_data_end":m["end"],
+            "data_selection":"First future validated dataset with end > baseline and neither arm already evaluated; bind once before either run",
+            "strategy_code_hash":code_hash(),"measurement_code_sha256":measurement_hash(),
+            "variants":[Spec.model_validate({"template":"trend","params":{"fast":32,"slow":200}}).model_dump(),
+                        Spec.model_validate({"template":"trend","params":{"fast":25,"slow":130}}).model_dump()],
+            "timeframe":"5m","fee_per_side":.006,"extra_stress_per_side":.0015,
+            "qualification":"Original multi-window and sealed rules; less loss/training best cannot promote; human approval remains required"}
+        plan["id"]=digest(plan)
+        _study_snapshot(path,plan)
+    job="low-turnover:"+plan["id"]
+    store.enqueue(job,"paired-study",{"study_id":plan["id"]})
+    return {"study_id":plan["id"],"job_id":job,"registration":str(path.relative_to(ROOT))}
+
+
+def run_turnover_study(store,study_id):
+    from .costs import describe,measurement_hash
+    folder=ROOT/"state/studies/low-turnover"
+    plan=json.loads((folder/"plan.json").read_text())
+    if plan["id"]!=study_id or digest({k:v for k,v in plan.items() if k!="id"})!=study_id:
+        raise ValueError("Study registration identity failed")
+    if plan["strategy_code_hash"]!=code_hash() or plan["measurement_code_sha256"]!=measurement_hash():
+        raise ValueError("Registered strategy or accounting code changed")
+    path=ROOT/"reports/low-turnover-study.json"
+    path.parent.mkdir(parents=True,exist_ok=True)
+    def save(value):
+        value={"study_id":study_id,"at":utc(),"registration":"state/studies/low-turnover/plan.json",**value}
+        temporary=path.with_suffix(".tmp");temporary.write_text(canonical(value));temporary.replace(path)
+        return value
+    binding=folder/"binding.json"
+    if not binding.exists():
+        m=load_manifest()
+        if m["end"]<=plan["baseline_data_end"]:
+            retry=max(time.time()+60,plan["baseline_data_end"]+86400+2)
+            return save({"status":"WAITING_DATA","reason":"等下一份完整新数据，两组都会重新运行；不拿历史25/130当对照", "retry_at":retry})
+        p=protocol(m)
+        if any(find_experiment(store,v,m,p) for v in plan["variants"]):
+            return save({"status":"WAITING_DATA","reason":"新数据已有一组历史实验，等待下一份共同新数据，防止复用先验结果", "retry_at":(int(time.time()//86400)+1)*86400+2})
+        bound={"study_id":study_id,"bound_at":utc(),"data_id":m["data_id"],"data_end":m["end"],
+               "data_files":{k:{n:v[n] for n in ("file","sha256")} for k,v in m["pairs"].items()},
+               "protocol":p,"strategy_code_hash":code_hash(),"measurement_code_sha256":measurement_hash()}
+        bound["id"]=digest(bound)
+        _study_snapshot(binding,bound)
+    bound=json.loads(binding.read_text())
+    if digest({k:v for k,v in bound.items() if k!="id"})!=bound["id"] or bound["study_id"]!=study_id:
+        raise ValueError("Study binding checksum failed")
+    m=load_manifest(bound["data_id"]);p=protocol(m)
+    if (p!=bound["protocol"] or code_hash()!=bound["strategy_code_hash"] or
+        m["data_id"]!=bound["data_id"] or m["end"]!=bound["data_end"] or
+        {k:{n:v[n] for n in ("file","sha256")} for k,v in m["pairs"].items()}!=bound["data_files"]):
+        raise ValueError("Bound comparison protocol/code changed")
+    needed=0
+    for variant in plan["variants"]:
+        prior=find_experiment(store,variant,m,p)
+        if prior and prior["status"] not in {"RUNNING","FAILED"}:continue
+        identity=prior["id"] if prior else experiment_identity(variant,m,p)
+        completed=0
+        for index in range(4):
+            checkpoint=ROOT/"state/experiments"/identity/("window-"+str(index)+".json")
+            if checkpoint.exists():
+                saved=json.loads(checkpoint.read_text());versions.verify_evidence(saved);completed+=1
+        needed+=4-completed
+    day=time.strftime("%Y-%m-%d",time.gmtime());rows=store.rows("SELECT used FROM budgets WHERE day=?",(day,));used=rows[0]["used"] if rows else 0
+    if used+needed>20:
+        return save({"status":"WAITING_BUDGET","reason":f"同一固定数据两组共需剩余{needed}试验单位，今日已用{used}/20；保留绑定等待正常额度", "retry_at":(int(time.time()//86400)+1)*86400+2,"binding_id":bound["id"],"data_id":m["data_id"]})
+    results=[]
+    for variant in plan["variants"]:
+        result=evaluate(variant,store,m)
+        results.append({"spec":variant,"experiment_id":result["experiment"],"status":result["status"],
+                        "reason":result["reason"],"cost_attribution":describe(result,False)})
+        save({"status":"RUNNING","reason":"按原预算与持久窗口检查点执行同数据两组", "binding_id":bound["id"],"data_id":m["data_id"],"results":results})
+    verified=all(r["cost_attribution"]["status"]=="VERIFIED" for r in results)
+    if verified:
+        low,base=[r["cost_attribution"]["validation_totals"] for r in results]
+        conclusion=(f"32/200交易{low['trade_count']}笔，25/130交易{base['trade_count']}笔；32/200成本后较25/130差额{low['net_usd']-base['net_usd']:+.2f}美元。"
+                    "两组资格以原规则为准，少亏不能晋级，活动版本仍需用户批准。")
+    else:conclusion="对照回测已结束，但成本证据不完整；不能将其标成归因完成或策略通过。"
+    return save({"status":"COMPLETED" if verified else "PARTIAL","reason":conclusion,
+                 "binding_id":bound["id"],"data_id":m["data_id"],"protocol_id":p["protocol_id"],"results":results})
+
+
+def register_venue_study(store=None):
+    """One approved engineering control, using only complete native venue evidence."""
+    store=store or Store();folder=ROOT/"state/studies/binanceus";folder.mkdir(parents=True,exist_ok=True)
+    path=folder/"plan.json"
+    if path.exists():
+        plan=json.loads(path.read_text())
+        if digest({k:v for k,v in plan.items() if k!="id"})!=plan["id"]:
+            raise ValueError("Venue study registration changed")
+    else:
+        plan={"registered_at":utc(),"execution":execution_context(),"strategy_code_hash":code_hash(),
+              "spec":Spec.model_validate({"template":"trend","params":{"fast":25,"slow":130}}).model_dump(),
+              "data_selection":"First current-venue native common gap-free suffix with at least 90 complete days; bind once before evaluating",
+              "purpose":"ENGINEERING_CONTROL_NOT_A_PROFITABILITY_RECOMMENDATION",
+              "budget":"Original shared 20 trial units per UTC day; no reset or extra allowance",
+              "approval":"Prepare evidence only; specific immutable package still needs local human approval"}
+        plan["id"]=digest(plan);_study_snapshot(path,plan)
+    job="binanceus-control:"+plan["id"]
+    store.enqueue(job,"venue-study",{"study_id":plan["id"]})
+    return {"job":job,"plan":str(path.relative_to(ROOT)),"study_id":plan["id"]}
+
+
+def run_venue_study(store,identity,folder=None,report_path=None):
+    folder=folder or ROOT/"state/studies/binanceus";plan=json.loads((folder/"plan.json").read_text())
+    if (plan["id"]!=identity or digest({k:v for k,v in plan.items() if k!="id"})!=identity or
+        plan["execution"]!=execution_context() or plan["strategy_code_hash"]!=code_hash()):
+        raise ValueError("Venue study source/context changed")
+    retry=(int(time.time()//86400)+1)*86400+2
+    binding=folder/"binding.json"
+    if binding.exists():
+        manifest=load_manifest(json.loads(binding.read_text())["data_id"])
+    elif plan.get("approval_plan")=="LTL-001 v6.3.1":
+        from .data import select_registered_segment
+        manifest=select_registered_segment(plan)
+    else:
+        manifest=load_manifest()
+    days=(manifest["end"]-manifest["start"])//86400
+    if execution_context(manifest)!=plan["execution"]:
+        raise ValueError("Venue study cannot use a historical foreign source")
+    if days<90:
+        result={"status":"WAITING_DATA","study_id":identity,"reason":"Only "+str(days)+" native common contiguous days; original requirement is 90",
+                "data_id":manifest["data_id"],"complete_days":days,"retry_at":retry,"specific_version":None}
+    else:
+        p=protocol(manifest)
+        bound={"data_id":manifest["data_id"],"protocol_id":p["protocol_id"],"strategy_code_hash":code_hash(),"execution":plan["execution"]}
+        if binding.exists():
+            if json.loads(binding.read_text())!=bound:raise ValueError("Venue study binding changed")
+        else:_study_snapshot(binding,bound)
+        prior=find_experiment(store,plan["spec"],manifest,p)
+        checkpoint=ROOT/"state/experiments"/(prior["id"] if prior else experiment_identity(plan["spec"],manifest,p))
+        needed=sum(not (checkpoint/("window-"+str(i)+".json")).exists() for i in range(4))
+        day=time.strftime("%Y-%m-%d",time.gmtime());rows=store.rows("SELECT used FROM budgets WHERE day=?",(day,))
+        used=rows[0]["used"] if rows else 0
+        if used+needed>20:
+            result={"status":"WAITING_BUDGET","study_id":identity,"retry_at":retry,"used":used,"needed":needed,"specific_version":None}
+        else:
+            report=evaluate(plan["spec"],store,manifest)
+            from .costs import describe
+            attribution=describe(report,False)
+            if attribution["status"]!="VERIFIED":raise ValueError("Native venue control export did not verify")
+            package=versions.register_experimental(report["version_id"],store) if report["status"]=="REJECTED" else report.get("version_id")
+            result={"status":"DONE","study_id":identity,"data_id":manifest["data_id"],"protocol_id":p["protocol_id"],
+                    "experiment":report["experiment"],"research_status":report["status"],"specific_version":package,
+                    "attribution":attribution,"approval_created":False,"main_account_orders_created":False,
+                    "scope":"Engineering control only; profitable qualification and main natural trading remain separate"}
+    result.update(at=utc(),execution=plan["execution"])
+    path=report_path or ROOT/"reports/binanceus-engineering-study.json";temporary=path.with_suffix(".tmp")
+    temporary.write_text(canonical(result));temporary.replace(path)
+    return result
+
+
+def venue_engineering_backtest(store,payload):
+    """One budgeted native engine check; never creates a research-qualified version."""
+    plan=json.loads((ROOT/"state/studies/binanceus/plan.json").read_text())
+    if (digest({k:v for k,v in plan.items() if k!="id"})!=plan["id"] or plan["strategy_code_hash"]!=code_hash() or
+        payload.get("engineering_only") is not True or payload.get("execution")!=execution_context() or
+        payload.get("code_hash")!=code_hash() or payload.get("spec")!=plan["spec"]):
+        raise PermissionError("Engineering backtest differs from the preregistered control")
+    manifest=load_manifest(payload["data_id"])
+    if execution_context(manifest)!=plan["execution"]:
+        raise PermissionError("Engineering data venue mismatch")
+    path=ROOT/"state/studies/binanceus/engineering-backtest.json"
+    if path.exists():
+        report=json.loads(path.read_text());versions.verify_evidence(report)
+        if report["data_id"]!=payload["data_id"] or report["code_hash"]!=code_hash():
+            raise ValueError("Engineering checkpoint source changed")
+        return report
+    end=manifest["end"];start=end-7*86400
+    if start<manifest["start"]:raise ValueError("INSUFFICIENT: seven native engineering days required")
+    if not store.reserve_budget():
+        raise RuntimeError("Daily trial budget exhausted")
+    native=backtest(plan["spec"],manifest,start,end,folder=ROOT/"state/studies/binanceus/engine-check")
+    from .costs import attribute
+    accounting=attribute(native["report"])
+    if any(t[k]!=execution_context()["fee_per_side"] for t in accounting["trade_trace"] for k in ("fee_open","fee_close")):
+        raise ValueError("Native backtest fee differs from the selected venue")
+    report={"status":"ENGINEERING_ONLY","at":utc(),"data_id":manifest["data_id"],"spec":plan["spec"],
+            "code_hash":native["code_hash"],"execution":execution_context(),"metrics":summarize(native["report"],start,end,execution_context()["fee_per_side"]),
+            "artifact":native["artifact"],"artifact_sha256":native["artifact_sha256"],"receipt":native["receipt"],
+            "accounting":accounting,"specific_version":None,"approval_created":False,
+            "qualification":"Single seven-day engine check only; not four-window research, sealed validation or natural main-account trading"}
+    _study_snapshot(path,report)
+    (ROOT/"reports/binanceus-backtest-engineering.json").write_text(canonical(report))
+    return report
+
+
+def register_fixed_control(store=None):
+    """User-approved superseding study. Old native registration and result stay immutable."""
+    store=store or Store();folder=ROOT/"state/studies/card39-control";folder.mkdir(parents=True,exist_ok=True)
+    path=folder/"plan.json"
+    if path.exists():
+        plan=json.loads(path.read_text())
+        if digest({k:v for k,v in plan.items() if k!="id"})!=plan["id"]:
+            raise ValueError("Fixed control registration changed")
+    else:
+        original=json.loads((ROOT/"state/studies/binanceus/plan.json").read_text())
+        source=load_manifest()
+        plan={"registered_at":utc(),"approval_plan":"LTL-001 v6.3.1",
+              "authorization":"User explicitly approved card39; prepare only, never activate",
+              "source_data_id":source["data_id"],"window":[1777334400,1788134400],
+              "execution":execution_context(),"strategy_code_hash":code_hash(),"spec":original["spec"],
+              "supersedes":"binanceus-control:"+original["id"],
+              "purpose":"ENGINEERING_CONTROL_NOT_A_PROFITABILITY_RECOMMENDATION",
+              "budget":"Original shared 20 units per UTC day; no reset"}
+        plan["id"]=digest(plan);_study_snapshot(path,plan)
+    from .data import select_registered_segment
+    manifest=select_registered_segment(plan)
+    job="card39-control:"+plan["id"]
+    # Keep the complete old job before writing an explicit supersession, never a false DONE.
+    old=store.rows("SELECT * FROM jobs WHERE id=?",(plan["supersedes"],))
+    old_snapshot=folder/"superseded-job.json"
+    if old and not old_snapshot.exists():_study_snapshot(old_snapshot,old[0])
+    with store.transaction() as db:
+        row=db.execute("SELECT status FROM jobs WHERE id=?",(plan["supersedes"],)).fetchone()
+        if row and row["status"] in {"PENDING","DEFERRED"}:
+            db.execute("UPDATE jobs SET status='SUPERSEDED',updated=? WHERE id=?",(time.time(),plan["supersedes"]))
+            store.event_in(db,"STUDY_SUPERSEDED",{"old":plan["supersedes"],"new":job,"approval_plan":"LTL-001 v6.3.1"})
+    from .reports import source_hash
+    waiting = store.get("process:research",{}).get("source_hash") != source_hash()
+    with store.transaction() as db:
+        db.execute("INSERT OR IGNORE INTO jobs(id,kind,payload,status,lease_until,created,updated,result) VALUES (?,?,?,?,?,?,?,?)",
+            (job,"fixed-control",canonical({"study_id":plan["id"]}),"DEFERRED" if waiting else "PENDING",
+             time.time()+60 if waiting else 0,time.time(),time.time(),
+             canonical({"status":"WAITING_WORKER_UPGRADE"}) if waiting else None))
+    return {"job":job,"study_id":plan["id"],"data_id":manifest["data_id"],"days":125,"plan":str(path.relative_to(ROOT))}

@@ -1,5 +1,4 @@
-"""Loopback UI with local pairing, signed HttpOnly sessions and per-session CSRF."""
-import base64
+"""Loopback UI with one-use pairing and instance-bound header sessions."""
 import hashlib
 import hmac
 import json
@@ -8,18 +7,17 @@ from pathlib import Path
 import re
 import secrets
 import time
+import threading
 
 from fastapi import FastAPI,HTTPException,Request
 from fastapi.responses import FileResponse,JSONResponse
 from pydantic import BaseModel,ConfigDict,Field
-from starlette.middleware.base import BaseHTTPMiddleware
 
 from .store import ROOT,Store,canonical
 from .reports import state_view
 from .evaluation import explain
 from . import versions
 
-ORIGIN="http://127.0.0.1:8795"
 AUTH_FILE=ROOT/"state/auth.key"
 
 
@@ -37,13 +35,34 @@ def ensure_authkey(path=AUTH_FILE):
     return key
 
 
-def console_link():
+def console_link(origin):
     import plistlib
-    key=ensure_authkey()
     target=ROOT/"打开工作台.webloc"
-    target.write_bytes(plistlib.dumps({"URL":ORIGIN+"/#"+key}))
+    target.write_bytes(plistlib.dumps({"URL":origin+"/"}))
     target.chmod(0o600)
     return target
+
+
+def signature(key,origin,instance,kind,value):
+    body=kind+":"+origin+":"+instance+":"+value
+    return hmac.new(key.encode(),body.encode(),hashlib.sha256).hexdigest()
+
+
+def issue_token(key,origin,instance,kind="pair"):
+    body=str(int(time.time()))+":"+secrets.token_urlsafe(18)
+    return body+":"+signature(key,origin,instance,kind,body)
+
+
+def valid_token(token,key,origin,instance,kind,seconds):
+    try:
+        if not isinstance(token,str) or len(token)>200:
+            return False
+        body,sig=token.rsplit(":",1)
+        issued=int(body.split(":",1)[0])
+        return (-5<=time.time()-issued<=seconds and
+                hmac.compare_digest(signature(key,origin,instance,kind,body),sig))
+    except (ValueError,TypeError):
+        return False
 
 
 class Control(BaseModel):
@@ -61,46 +80,38 @@ class Decision(BaseModel):
     action:str
 
 
-def create_app(store=None,auth_path=AUTH_FILE):
+def create_app(store=None,auth_path=AUTH_FILE,*,origin,instance):
     store=store or Store()
     key=ensure_authkey(auth_path)
     app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+    app.state.origin=origin;app.state.instance=instance
+    used_pairings={};pairing_lock=threading.Lock()
 
-    def signature(value):
-        return hmac.new(key.encode(),value.encode(),hashlib.sha256).hexdigest()
-
-    def session_value():
-        value=str(int(time.time()))+":"+secrets.token_urlsafe(18)
-        return value+":"+signature(value)
+    def csrf(token):
+        return signature(key,origin,instance,"csrf",token)
 
     def authenticated(request):
-        cookie=request.cookies.get("lab_session","")
-        try:
-            body,sig=cookie.rsplit(":",1)
-            issued=int(body.split(":",1)[0])
-            valid=(hmac.compare_digest(signature(body),sig) and
-                   -5<=time.time()-issued<=30*86400)
-        except (ValueError,TypeError):
-            valid=False
-        if not valid:
-            raise HTTPException(401,"请通过本机“打开工作台.webloc”完成验证")
-        return cookie
+        header=request.headers.get("authorization","")
+        token=header.removeprefix("Bearer ") if header.startswith("Bearer ") else ""
+        if not valid_token(token,key,origin,instance,"session",8*3600):
+            raise HTTPException(401,"请双击本机 Trading Lab.app 安全连接工作台")
+        return token
 
     def mutation(request):
-        cookie=authenticated(request)
-        if request.headers.get("origin")!=ORIGIN:
+        token=authenticated(request)
+        if request.headers.get("origin")!=origin:
             raise HTTPException(403,"Origin rejected")
-        if not hmac.compare_digest(request.headers.get("x-csrf-token",""),signature("csrf:"+cookie)):
+        if not hmac.compare_digest(request.headers.get("x-csrf-token",""),csrf(token)):
             raise HTTPException(403,"CSRF rejected")
 
     @app.middleware("http")
     async def boundary(request,call_next):
-        if request.headers.get("host")!="127.0.0.1:8795":
+        if request.headers.get("host")!=origin.removeprefix("http://"):
             return JSONResponse({"detail":"Host rejected"},status_code=403)
         if request.headers.get("content-length","").isdigit() and int(request.headers["content-length"])>10000:
             return JSONResponse({"detail":"Request too large"},status_code=413)
         if request.method == "POST":
-            if request.headers.get("origin") != ORIGIN:
+            if request.headers.get("origin") != origin:
                 return JSONResponse({"detail":"Origin rejected"},status_code=403)
             if request.url.path != "/api/session":
                 try:
@@ -114,7 +125,16 @@ def create_app(store=None,auth_path=AUTH_FILE):
                     return JSONResponse({"detail":"JSON required"},status_code=415)
         response=await call_next(request)
         response.headers["Cache-Control"]="no-store"
-        response.headers["X-Lab-Startup"]=store.get("startup_current",{}).get("id","")
+        response.headers["X-Lab-Startup"]=instance
+        # Retire only our own legacy cookie; cookies are not isolated by port.
+        legacy=request.cookies.get("lab_session","")
+        try:
+            body,sig=legacy.rsplit(":",1)
+            expected=hmac.new(key.encode(),body.encode(),hashlib.sha256).hexdigest()
+            if hmac.compare_digest(expected,sig):
+                response.delete_cookie("lab_session",path="/",httponly=True,samesite="strict")
+        except ValueError:
+            pass
         response.headers["X-Content-Type-Options"]="nosniff"
         response.headers["Referrer-Policy"]="no-referrer"
         response.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
@@ -134,22 +154,49 @@ def create_app(store=None,auth_path=AUTH_FILE):
 
     @app.get("/health")
     def health():
-        return {"app":"local-trading-lab","paper_only":True,"monitor":store.get("monitor_heartbeat",{})}
+        return {"app":"local-trading-lab","paper_only":True,"instance":instance,"monitor":store.get("monitor_heartbeat",{})}
 
     @app.post("/api/session")
     def pair(request:Request):
-        if request.headers.get("origin")!=ORIGIN or not hmac.compare_digest(request.headers.get("x-lab-token",""),key):
+        token=request.headers.get("x-lab-token","")
+        if request.headers.get("origin")!=origin or not valid_token(token,key,origin,instance,"pair",60):
             raise HTTPException(403,"Local pairing rejected")
-        response=JSONResponse({"ok":True})
-        response.set_cookie("lab_session",session_value(),httponly=True,samesite="strict",max_age=30*86400,path="/")
-        return response
+        with pairing_lock:
+            for old in list(used_pairings):
+                if used_pairings[old]<time.time()-65:
+                    used_pairings.pop(old)
+            if token in used_pairings or len(used_pairings)>=100:
+                raise HTTPException(403,"Pairing already used or rate limited")
+            used_pairings[token]=time.time()
+        return {"ok":True,"session":issue_token(key,origin,instance,"session")}
 
     @app.get("/api/state")
     def state(request:Request):
-        cookie=authenticated(request)
+        token=authenticated(request)
         value=state_view(store)
-        value["csrf"]=signature("csrf:"+cookie)
+        value["csrf"]=csrf(token)
         return value
+
+    @app.get("/api/costs")
+    def cost_review(request:Request):
+        authenticated(request)
+        from .costs import REPORT
+        path=ROOT/"reports"/REPORT
+        if not path.is_file():
+            return {"status":"NOT_STARTED","reason":"成本报告尚未生成"}
+        return json.loads(path.read_text())
+
+    @app.get("/api/staged")
+    def staged_review(request:Request):
+        authenticated(request)
+        path=ROOT/"reports/staged-strategy-study.json"
+        result=json.loads(path.read_text()) if path.is_file() else {"status":"NOT_STARTED"}
+        return dict(result,kind="STAGED_STUDY")
+
+    @app.get("/api/tasks")
+    def tasks(request:Request):
+        authenticated(request)
+        return {"markdown":(ROOT/"TASKS.md").read_text()}
 
     @app.get("/api/observations/{run_id}")
     def past_observation(run_id:str,request:Request):
@@ -219,7 +266,9 @@ def create_app(store=None,auth_path=AUTH_FILE):
         value=rows[0];result=json.loads(value["metrics"] or "{}")
         traces=[json.loads(r["detail"]) for r in store.rows(
             "SELECT detail FROM events WHERE kind='EXPERIMENT_PLANNED' AND json_extract(detail,'$.experiment_id')=? ORDER BY id",(identity,))]
+        from .costs import describe
         return {**result,"status":value["status"],"original_record":value,"research_summary":explain(result),
+                "cost_attribution":describe(result),
                 "research_traces":traces,"trace_status":"LINKED" if traces else "MISSING_PRE_V3",
                 "note":"历史原始记录不改写；没有提案关联时不反推假设"}
 

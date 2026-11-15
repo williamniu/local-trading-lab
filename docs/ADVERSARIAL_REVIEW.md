@@ -99,3 +99,25 @@ Resolved and verified:
 - All 143 tests and current real authenticated browser checks passed. v4 readback confirms original samples, all round metadata, 49 immutable assets, ledger, jobs, budget and original isolated positive risk latch survived. No new orders, approvals, live access, fees or model trials were created by this work.
 
 Remaining boundary: 24 actual healthy hours in an awake window have not yet been observed. Tiny clock differences within the existing 2-second sampling tolerance cannot be distinguished from measurement jitter; no finer power-state telemetry or global power change was added. Original source receipts and local hashes provide accidental-change evidence, not protection against an owner who rewrites code and all evidence. Strategy performance and natural main-account execution still need their separate research/approval evidence.
+
+## 2026-10-25 v6.1
+
+185 tests and 27 live delivery checks passed. Awake-time versus online timeouts, old execution-source health, pre-resume closed candles, single-use permits, unknown intents, quote failures and in-transaction risk changes were tested. Experimental status/purpose, source/report/artifact hashes and approval actions are independent from profitability qualification; live generic/wrong-purpose approvals returned409 without writing an approval. Original state/source evidence remained intact. The isolated real-orderbook lifecycle used an injected engineering trigger/threshold and did not touch the main account. New physical lid-close recovery, new cold login and main-account natural trading remain unobserved. Evidence: reports/v61-final-20261025T165952Z/receipt.json.
+
+## 2026-10-25 v6.2 Binance.US
+
+Final source 2d4aa58027ab67d8f28b1de655369c85a223a727ee749f3e8800ac13a960db70: 215 tests and 38 actual delivery checks passed, including private/international/API-key requests, fee units and taker assumptions, explicit exchange identity, cross-data protocol substitution, immutable engineering plan tampering, raw zero-volume candle verification, legacy cross-venue approval rejection, original data/sample/ledger/loss-lock retention, real authenticated API and desktop/mobile readback. Source-aligned receipt: reports/v62-final-20261025T214238Z/receipt.json (b42d1352cd5b03854a5b089d48e8bdb7076797f92fd0bb6275ce6d977833237d). Native isolated buy/liquidation reconciled at0.0002 fees; one shared-budget seven-day backtest exported19 real simulated fills. It does not establish strategy profitability or natural main trading.
+
+The first strict native-candle download failed and remains preserved. Two symbols each have109 missing/invalid observations in the180-day range. The latest shared contiguous suffix has54 days, so original90-day qualification blocks the full control study and no new strategy package was created. The125-day earlier source segment is a proposed v6.3 preregistered alternative, not silently selected. Existing evidence, old failed rounds and persistent risk flags remain unchanged; no Mac reboot or global setting change.
+
+## v6.3.1卡39：已实施并实际验收
+
+- 保留原基线、10305条原观察前缀、1850份数据/协议/研究资产及全部原审批/版本；原隔离亏损锁全KV和70.394秒凭证逐项读回一致。
+- 未来/未收盘数据、原生缺口与重复、当前成交量混入均值、Pandas微秒/纳秒差异均有针对验证；原生5分钟边界聚合至15分钟，初始/恢复持续true不能冒充新触发。
+- 被资金/恢复/冷却拦截的信号不补买；原子事务同时消耗信号、预留资金/名额并登记意图，未知结果先核对。并发/最小量/非有限数/费用与步长对抗用例通过。
+- 旧模板4% ROI不继承，新策略无固定/移动止盈；实际原生交易逐笔核对首次成交至退出≤8小时、含成本模型风险≤10美元、500/1000/2不放宽及4完整周期冷却。首次部分成交时间不可证实则持久保护/退出，绝不改用提交时间或重启时间。
+- 不可变包包含实际策略与支持源码，篡改/跨协议/未批准均拒绝；原生ZIP、闸门JSONL、全部5训练记录及冻结选择可回查，未把原REJECTED改成PASSED。
+- 229后端测试与真实认证只读API/桌面手机12检查通过；两次独立Python进程验证真实Freqtrade SQLite元数据、已消费信号、冷却和隔离合成亏损锁。隔离历史重放不当作主账户自然成交或Mac重启。
+- 首次新类型任务在旧worker更新前被误领并失败，无预算/订单消耗；reports/card39-control-first-enqueue-failure.json原样保留。登记已增加等待匹配worker来源的保护，受控升级后重试同一任务，未新建重复任务或洗掉失败。
+- 最终抽查曾在旧工程模板正常K线分析期间触发保守恢复，BTC/ETH健康发布时刻跨越恢复屏障，等待下一次原生刷新；303.482814秒后自然恢复。原未就绪凭证及时间保留，未重启/解除保护/改阈值。本轮未修改既有恢复规则，不宣称始终无中断。
+- 三个独立验证窗96笔、费用后-40.87美元、额外压力137.06美元、压力后-177.93美元、0/3为正；封存/原生前视/递归未因拒绝而开启，不宣称盈利或已完成主账户自然交易闭环。

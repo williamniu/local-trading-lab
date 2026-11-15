@@ -49,7 +49,7 @@ def benchmark():
         report["trained_model_count"]=len(models)
         report["trained_models"]=[{"file":str(path.relative_to(ROOT)),"sha256":hashlib.sha256(path.read_bytes()).hexdigest()} for path in models]
         result,artifact=read_backtest(folder)
-        metrics=summarize(result,start,end)
+        metrics=summarize(result,start,end,p["fee_per_side"])
         baseline_rows=store.rows("SELECT metrics FROM experiments WHERE template='trend' AND status!='RUNNING' ORDER BY created LIMIT 1")
         baseline=json.loads(baseline_rows[0]["metrics"])["folds"][1]["metrics"] if baseline_rows else None
         enough=metrics["trade_count"]>=30

@@ -13,17 +13,48 @@ def main():
     sub.add_parser("doctor")
     data=sub.add_parser("data");data.add_argument("action",choices=["sync","check"]);data.add_argument("--days",type=int,default=180)
     bt=sub.add_parser("backtest");bt.add_argument("--smoke",action="store_true")
-    research=sub.add_parser("research");research.add_argument("--cycle",action="store_true");research.add_argument("--hyperopt",type=int)
+    research=sub.add_parser("research");research.add_argument("--cycle",action="store_true");research.add_argument("--hyperopt",type=int);research.add_argument("--turnover-study",action="store_true")
     ml=sub.add_parser("ml");ml.add_argument("action",choices=["benchmark"])
     sub.add_parser("status")
     sub.add_parser("report")
     sub.add_parser("verify-lifecycle")
     control=sub.add_parser("control");control.add_argument("action",choices=["pause","resume","liquidate"])
-    svc=sub.add_parser("service");svc.add_argument("action",choices=["install","start","stop","status","open","foreground"]);svc.add_argument("--keep-positions",action="store_true")
+    svc=sub.add_parser("service");svc.add_argument("action",choices=["install","start","stop","status","open","install-app","foreground"]);svc.add_argument("--keep-positions",action="store_true");svc.add_argument("--app",action="store_true")
     backup=sub.add_parser("backup");backup.add_argument("action",choices=["create","verify","restore"],default="create",nargs="?");backup.add_argument("id",nargs="?")
     acceptance=sub.add_parser("acceptance");acceptance.add_argument("action",choices=["start","report","bind"]);acceptance.add_argument("--new-round",action="store_true");acceptance.add_argument("--round")
+    rb=sub.add_parser("rebuild");rb.add_argument("action",choices=["plan","run"]);rb.add_argument("--data-id");rb.add_argument("--template",default="staged",choices=["trend","mean_reversion","staged"]);rb.add_argument("--reason");rb.add_argument("--plan-id")
+    uv=sub.add_parser("universe");uv.add_argument("action",choices=["screen","download","report"]);uv.add_argument("--screen-id");uv.add_argument("--data-id")
     args=parser.parse_args();prepare()
-    if args.command=="doctor":
+    if args.command=="universe":
+        from . import research_data
+        from filelock import FileLock
+        if args.action=="download" and not args.screen_id:
+            parser.error("universe download needs --screen-id")
+        if args.action=="report" and not args.data_id:
+            parser.error("universe report needs --data-id")
+        def progress(i,n,symbol):print(f"{i}/{n} {symbol}",file=sys.stderr,flush=True)
+        with FileLock(ROOT/"state/research-data.lock",timeout=0):
+            if args.action=="screen":
+                body=research_data.screen(progress=progress)
+                result={"screen_id":body["screen_id"],"cutoff_utc":body["cutoff_utc"],"ever_members":body["ever_members"],
+                        "latest_month":dict([list(body["membership"].items())[-1]]),"not_in_allow_list":body["universe"]["not_in_allow_list"],
+                        "trading_pairs_ending_before_cutoff":sorted(s for s,v in body["daily_sources"].items() if v.get("ends_before_cutoff"))}
+            elif args.action=="download":
+                m=research_data.download(args.screen_id,progress=progress)
+                result={"data_id":m["data_id"],"symbols":{s:r["rows"] for s,r in m["symbols"].items()}}
+            else:
+                from .universe_report import build
+                result=build(args.data_id)
+    elif args.command=="rebuild":
+        from . import rebuild
+        from filelock import FileLock
+        if args.action=="plan" and not (args.data_id and args.reason):
+            parser.error("rebuild plan needs --data-id and --reason")
+        if args.action=="run" and not args.plan_id:
+            parser.error("rebuild run needs --plan-id")
+        with FileLock(ROOT/"state/research.lock",timeout=0):
+            result=rebuild.plan({"template":args.template},args.data_id,args.reason) if args.action=="plan" else rebuild.run(args.plan_id)
+    elif args.command=="doctor":
         import platform,importlib.metadata,psutil
         result={"project":str(ROOT),"python":sys.version,"machine":platform.machine(),
                 "freqtrade":importlib.metadata.version("freqtrade"),"mode":"SPOT_PAPER_ONLY",
@@ -40,10 +71,15 @@ def main():
                         min(p["train"][1],p["train"][0]+8*86400) if args.smoke else p["train"][1])
         result={"artifact":result["artifact"],"receipt":result["receipt"],"strategy_performance":"training_only"}
     elif args.command=="research":
-        from .research import research_cycle,hyperopt_smoke
+        from .research import research_cycle,hyperopt_smoke,register_turnover_study
         from filelock import FileLock
-        with FileLock(ROOT/"state/research.lock",timeout=0):
-            result=hyperopt_smoke(args.hyperopt) if args.hyperopt else research_cycle()
+        if args.turnover_study:
+            if args.cycle or args.hyperopt:
+                parser.error("turnover-study cannot combine with cycle/hyperopt")
+            result=register_turnover_study()
+        else:
+            with FileLock(ROOT/"state/research.lock",timeout=0):
+                result=hyperopt_smoke(args.hyperopt) if args.hyperopt else research_cycle()
     elif args.command=="ml":
         from .ml import benchmark
         result=benchmark()
@@ -65,9 +101,15 @@ def main():
             run();return
         if args.action=="open":
             import subprocess
-            path=ops.console_link()
-            subprocess.run(["/usr/bin/open",str(path)],check=True)
-            result={"opened":True,"url":"http://127.0.0.1:8795"}
+            try:
+                result=ops.open_console()
+            except Exception:
+                if args.app:
+                    subprocess.run(["/usr/bin/osascript","-e",'display alert "Trading Lab 暂未就绪" message "无法安全确认本项目工作台。请查看项目 .local/service-error.log；现有账本和风险状态保留。" as critical'],check=False,timeout=30)
+                    raise SystemExit(1)
+                raise
+        elif args.action=="install-app":
+            result=ops.install_app()
         elif args.action=="stop":
             result=ops.stop(args.keep_positions)
         else:

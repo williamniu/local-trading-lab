@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from trading_lab import engine,ops,research,web
 from trading_lab.models import effective_spec
 from trading_lab.reports import source_hash
-from trading_lab.store import ROOT,Store,canonical,utc
+from trading_lab.store import LOSS_FLOOR,ROOT,Store,canonical,utc
 
 main=Store();baseline=json.loads((ROOT/"reports/ltl-v3-baseline.json").read_text())
 folder=ROOT/"state/verification"/("research-v3-"+uuid.uuid4().hex[:12]);folder.mkdir(parents=True)
@@ -33,12 +33,13 @@ try:
     source=ROOT/"state/versions"/version_id/"LabStrategy.py"
     assert hashlib.sha256(source.read_bytes()).hexdigest()==row["code_hash"]
     engine.STRATEGY=source
-    store.latch_loss(4500)  # Positive loss-lock fixture only in this isolated ledger.
-    app=web.create_app(store,folder/"auth.key");client=TestClient(app,base_url=web.ORIGIN)
-    client.post("/api/session",headers={"Origin":web.ORIGIN,"X-Lab-Token":(folder/"auth.key").read_text()}).raise_for_status()
+    store.latch_loss(LOSS_FLOOR)  # Positive loss-lock fixture only in this isolated ledger.
+    app=web.create_app(store,folder/"auth.key",origin="http://127.0.0.1:54231",instance="2"*32);client=TestClient(app,base_url=app.state.origin)
+    session=client.post("/api/session",headers={"Origin":app.state.origin,"X-Lab-Token":web.issue_token((folder/"auth.key").read_text(),app.state.origin,app.state.instance)})
+    session.raise_for_status();client.headers["Authorization"]="Bearer "+session.json()["session"]
     csrf=client.get("/api/state").json()["csrf"]
-    response=client.post("/api/ideas",headers={"Origin":web.ORIGIN,"X-CSRF-Token":csrf},json={
-        "text":"工程验证示例：请严格检验BTC/USD与ETH/USD共同现货研究，5分钟K线，仅RSI(14)向下穿过30买入、高于55退出，3%止损；不加均线过滤，不新增其他因子。"})
+    response=client.post("/api/ideas",headers={"Origin":app.state.origin,"X-CSRF-Token":csrf},json={
+        "text":"工程验证示例：请严格检验BTC/USDT与ETH/USDT共同现货研究，5分钟K线，仅RSI(14)向下穿过30买入、高于55退出，3%止损；不加均线过滤，不新增其他因子。"})
     response.raise_for_status();idea_id=response.json()["id"]
     result=research.research_cycle(store,idea_id=idea_id)
     assert result["status"]=="REJECTED",result

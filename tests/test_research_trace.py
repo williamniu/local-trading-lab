@@ -1,3 +1,5 @@
+ORIGIN="http://127.0.0.1:54231"
+INSTANCE="1"*32
 
 """v3 negative cases use isolated ledgers, never the main paper account."""
 import json
@@ -27,7 +29,7 @@ def lab(tmp_path,monkeypatch):
 
 def proposed(template="mean_reversion"):
     return Proposal(hypothesis="检验RSI均值回归是否能覆盖交易成本",invalidation="成本后净收益非正则拒绝",
-        evidence_ids=["fixture-data"],pair="BTC/USD+ETH/USD",
+        evidence_ids=["fixture-data"],pair="BTC/USDT+ETH/USDT",
         valid_until=(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat(),
         spec=Spec(template=template),idea_support="SUPPORTED")
 
@@ -89,7 +91,7 @@ def test_personal_idea_reuse_has_link_and_cannot_promote(lab,monkeypatch):
     with store.transaction() as db:
         db.execute("INSERT INTO ideas(created,text) VALUES (?,?)",(time.time(),"fixture: RSI30/55, both pairs"))
     monkeypatch.setattr(research,"generate_proposal",lambda *a:(proposed(),{"status":"VALIDATED"}))
-    store.latch_loss(4500)
+    store.latch_loss(4000)
     result=research.research_cycle(store,idea_id=1)
     assert result["research_trace"]["reused"] and result["research_trace"]["experiment_id"]==identity
     row=store.rows("SELECT * FROM ideas")[0]
@@ -120,7 +122,7 @@ def test_unsupported_or_invalid_personal_mapping_does_not_run(lab,monkeypatch,mo
     if mode=="unsupported":
         item.update(idea_support="NEEDS_CLARIFICATION",unsupported_conditions=["EMA filter combined with RSI"])
     elif mode=="missing_support":item.pop("idea_support")
-    elif mode=="single_pair":item["pair"]="BTC/USD"
+    elif mode=="single_pair":item["pair"]="BTC/USDT"
     elif mode=="injection":item["shell"]="fixture forbidden command"
     class Response:
         def __enter__(self):
@@ -168,12 +170,13 @@ def test_detail_read_requires_auth_and_preserves_risk(lab,tmp_path,monkeypatch):
     with store.transaction() as db:
         db.execute("INSERT INTO ideas(created,text,status,result) VALUES (?,?,?,?)",
                    (time.time(),"<script>fixture</script>","DONE",canonical({"status":"REJECTED"})))
-    store.latch_loss(4500);auth=tmp_path/"auth.key"
+    store.latch_loss(4000);auth=tmp_path/"auth.key"
     monkeypatch.setattr(web,"state_view",lambda s:{})
-    client=TestClient(web.create_app(store,auth),base_url=web.ORIGIN)
+    client=TestClient(web.create_app(store,auth,origin=ORIGIN,instance=INSTANCE),base_url=ORIGIN)
     assert client.get("/api/ideas/1").status_code==401
     assert client.get("/api/experiments/"+identity).status_code==401
-    client.post("/api/session",headers={"Origin":web.ORIGIN,"X-Lab-Token":auth.read_text()})
+    session=client.post("/api/session",headers={"Origin":ORIGIN,"X-Lab-Token":web.issue_token(auth.read_text(),ORIGIN,INSTANCE)}).json()["session"]
+    client.headers["Authorization"]="Bearer "+session
     assert client.get("/api/ideas/1").json()["text"]=="<script>fixture</script>"
     assert client.get("/api/ideas/999").status_code==404
     r=client.get("/api/experiments/"+identity).json()

@@ -2,7 +2,7 @@
 from .data import load_frame
 
 
-def summarize(report,start,end):
+def summarize(report,start,end,fee=.006):
     trades=report.get("trades",[])
     turnover=sum(float(t.get("stake_amount",0))+float(t.get("amount",0))*float(t.get("close_rate",0)) for t in trades)
     profit=float(report.get("profit_total_abs",0))
@@ -13,12 +13,14 @@ def summarize(report,start,end):
             "net_after_execution_stress_usd":profit-stress,"spread_slippage_stress_usd":stress,
             "max_drawdown":float(report.get("max_drawdown_account",0)),
             "turnover_usd":turnover,"average_exposure":exposure,
-            "start":start,"end":end,"fee_per_side":.006,"spread_slippage_per_side":.0015,
+            "start":start,"end":end,"fee_per_side":fee,"spread_slippage_per_side":.0015,
             "fill_basis":"Freqtrade candle backtest; extra spread/slippage are post-hoc stress"}
 
 
-def benchmarks(manifest,start,end,fee=.006):
+def benchmarks(manifest,start,end,fee=None):
     import pandas as pd
+    from .net import execution_context
+    fee=execution_context(manifest)["fee_per_side"] if fee is None else fee
     ratio=0
     for pair in manifest["pairs"]:
         df=load_frame(pair,manifest)
