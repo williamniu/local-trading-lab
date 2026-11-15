@@ -1,0 +1,18 @@
+{
+  "name": "H1 cross-sectional momentum",
+  "source": {
+    "authors": "Yukun Liu, Aleh Tsyvinski, Xi Wu",
+    "year": 2022,
+    "title": "Common Risk Factors in Cryptocurrency",
+    "venue": "Journal of Finance 77(2):1133-1177, doi 10.1111/jofi.13119; text read: NBER Working Paper 25882 (May 2019)",
+    "url": "https://www.nber.org/papers/w25882",
+    "access": "preprint",
+    "finding": "Working-paper text, section 3.2 and Table 4: weekly quintile sorts on past one- to four-week returns; the top-minus-bottom quintile earns about 2.5-4.1% per week, significant at 5% (1% for three weeks). Value-weighted, long-short, before trading costs, coins over 1 million USD market cap, CoinMarketCap data 2014-2018. Eight- to one-hundred-week momentum is not significant."
+  },
+  "claim": "Among liquid Binance.US USDT pairs, coins with higher returns over the past one to four weeks earn higher returns over the next days, enough that a long-only top third beats the equal-weight pool after 0.17% per side costs.",
+  "template": "momentum",
+  "grid": {"lookback": [7, 14, 28], "skip": [0]},
+  "horizons": [1, 3, 5, 10],
+  "expected_sign": 1,
+  "invalidation": "REJECTED if the gate fails: signed validation IC not positive in 2 of 3 folds, NW t below max(2.5, Bonferroni), or net excess over the pool not positive overall and in 2 of 3 folds."
+}

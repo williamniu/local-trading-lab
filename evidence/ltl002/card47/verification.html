@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card 47 Verification</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#6b6a66;--line:#e2dfd8;--ok:#1f7a4d;--warn:#a15c00;--bad:#b3261e;--card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--mut:#a3a19b;--line:#33322f;--ok:#5cc28f;--warn:#e0a24a;--bad:#ef7a72;--card:#1f1f1d}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--mut:#a3a19b;--line:#33322f;--ok:#5cc28f;--warn:#e0a24a;--bad:#ef7a72;--card:#1f1f1d}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif;padding:24px 16px;max-width:980px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.mut{color:var(--mut)}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}.bad{color:var(--bad);font-weight:600}
+code{font-size:12.5px;word-break:break-all}.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0}
+.wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.flow span{border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--card)}
+</style></head><body>
+<h1>Card 47 · Signal lab: paper → hypothesis card → gate</h1>
+<p class="mut">Local Trading Lab · 2026-11-14/15 UTC · backtests on real public market data · not paper or live · status: S0–S5, S7 done; H1, H2 gated; H3 waits for you</p>
+
+<div class="box"><b>Bottom line.</b> The lab works and caught its own bugs before spending trials. Both paper hypotheses are <span class="bad">REJECTED</span>.
+Momentum (H1) is reversed in this liquid pool. Short-term reversal (H2) is statistically real (IC positive in all 3 validation folds, t = 2.46), but a long-only top third loses even before costs, and daily turnover makes it much worse. As a buy-filter on the staged BTC/ETH strategy (H4) it halves validation losses but the strategy stays negative, so H4 is also rejected. <b>Card 48 closes as NO_CANDIDATE</b>: no sealed test opened (0 holdout claims), no new package. Global trials N = 19.</div>
+
+<h2>Flow</h2>
+<div class="flow"><span>paper (verified)</span>→<span>immutable card</span>→<span>protocol written first</span>→<span>research grid (every combo = 1 trial)</span>→<span>select 1</span>→<span>1 validation trial (3 folds)</span>→<span>gate</span>→<span>report + recheck</span></div>
+
+<h2>Results</h2>
+<div class="wrap"><table>
+<tr><th>Card</th><th>Research (signed IC t)</th><th>Selected</th><th>Validation IC by fold</th><th>Pooled t / required</th><th>Net excess by fold (overall)</th><th>Verdict</th></tr>
+<tr><td>H1 momentum<br><span class="mut">Liu, Tsyvinski, Wu, JF 2022</span></td><td>11 of 12 negative; 7d/1d −4.39, 14d/1d −4.56</td><td>28d, hold 10d (t +0.20)</td><td>−0.028 / +0.046 / +0.010</td><td>0.36 / 2.89 (N=13)</td><td>+0.6% / +25.9% / −9.4% (+10.9%)</td><td class="bad">REJECTED (t)</td></tr>
+<tr><td>H2 reversal<br><span class="mut">Zaremba et al., IRFA 2021</span></td><td>5.06 / 3.32 / 5.71 / 2.81</td><td>3d, hold 1d (t 5.71)</td><td>+0.029 / +0.033 / +0.039</td><td>2.46 / 2.99 (N=18)</td><td>−27% / −36% / −23% (top −70.2% vs pool −14.5%)</td><td class="bad">REJECTED (t, net)</td></tr>
+<tr><td>H3 volume</td><td colspan="5">Planned source did not support the planned signal. Dropped by your decision (2026-11-15); no trial spent.</td><td class="mut">dropped</td></tr>
+<tr><td>H4 reversal buy-filter<br><span class="mut">time-series, BTC/ETH staged trades</span></td><td colspan="2">Rule fixed on the card (skip if 3-day return &gt; 2/3 quantile of trailing 45 days); no tuning</td><td>Kept net by fold: −39.27 / +3.48 / −60.99</td><td>51 kept trades (≥ 30)</td><td>Kept −96.79 vs all −191.72; skipped trades lost −94.92</td><td class="bad">REJECTED (net overall, net folds)</td></tr>
+</table></div>
+<p class="mut">H2 gross excess (before costs) is also negative: −7.5% / −13.9% / −8.0%. The H2 card was stored at 23:30:28 UTC, before H1 ran, so H1's reversed sign could not shape it. Per-card reports: <code>reports/research/signal-lab-20261114-37e8af04/</code>, <code>reports/research/signal-lab-20261114-641b0587/</code>.</p>
+
+<h2>Steps and evidence</h2>
+<div class="wrap"><table>
+<tr><th>Step</th><th>What changed</th><th>How verified</th><th>Result</th></tr>
+<tr><td>Decisions</td><td>t floor 2.5; card 48 sealed test judged on economic net results (net &gt; 0 after stress, max DD ≤ 10%, 4,000 floor untouched; t reported only)</td><td>Written in PROTOCOL, DECISIONS.md, SIGNAL_LAB.md, KANBAN directions before any trial</td><td class="ok">done</td></tr>
+<tr><td>S0 protocol</td><td><code>signal_lab.PROTOCOL</code>, file <code>86d5cad4…</code> (read-only), <code>docs/research/SIGNAL_LAB.md</code></td><td>Tamper refused; forged body refused in run_card; written 23:30:27 UTC before any signal</td><td class="ok">pass</td></tr>
+<tr><td>S1 cards</td><td>Strict model, ≤ 12 combos, content-addressed, read-only</td><td>8 bad-input cases refused; edit = new card; tamper refused</td><td class="ok">pass</td></tr>
+<tr><td>S2 templates</td><td>momentum, reversal, abnormal_volume (reviewed code only)</td><td>Every param passes <code>assert_causal</code>; hand values; signal at D unaffected by any bar ≥ D but moved by the last bar before D</td><td class="ok">pass</td></tr>
+<tr><td>S3 evaluator</td><td>Rank IC, NW t, long-only top third vs pool, 0.17%/side × turnover</td><td>Hand cost cases (turnover 0, 2, stuck −100%); planted signal found, noise |t| &lt; 3; deterministic digest; sealed-period changes alter nothing</td><td class="ok">pass</td></tr>
+<tr><td>S4 ledger</td><td><code>state/signal-lab/trials.sqlite</code>; key includes sign + input fingerprint</td><td>Cache, new code, new protocol, failure retry, stale RUNNING, cap, 8-thread race, tampered result, lost write</td><td class="ok">pass</td></tr>
+<tr><td>S5 gate</td><td>max(2.5, Bonferroni at global N); 2 of 3 folds; INCONCLUSIVE</td><td>Every threshold edge; end-to-end PASS path on planted data</td><td class="ok">pass</td></tr>
+<tr><td>S6 papers</td><td>H1, H2 cards in <code>docs/research/hypotheses/</code></td><td>H1 read in full (NBER WP via local pdftotext, §3.2, Table 4); H2 abstract only; access level stored on each card</td><td class="warn">H3 open</td></tr>
+<tr><td>S7 reports</td><td>JSON + HTML per card</td><td><code>lab signal recheck</code>: 0 mismatches on both</td><td class="ok">pass</td></tr>
+<tr><td>H4 (close-out)</td><td><code>filter_study.py</code>, card <code>7924e1eb…</code> stored 02:41:38 UTC before computing</td><td>6 tests (fixed rule, tamper, numpy quantile, causal decision, hand edges, ledger once). Unfiltered column reproduces the package exactly: −261.43 / −80.11 / −15.69 / −95.92 (validation −191.72). Report equals ledger row 19</td><td class="ok">pass</td></tr>
+<tr><td>Card 48 G0</td><td>NO_CANDIDATE event in the lab ledger</td><td><code>claim_holdout</code> claims: 0; staged sealed 2026-08-01 → 08-31 and lab sealed 2025-11-01 → 2026-11-14 both unopened</td><td class="ok">done</td></tr>
+<tr><td>S8 readback</td><td>—</td><td>39 lab tests, 360 total; recovery READY 9/9; no pause; equity 4,986.16; active package verifies; 10 support files unchanged</td><td class="ok">pass</td></tr>
+</table></div>
+
+<h2>Adversarial review (before any real trial)</h2>
+<div class="wrap"><table>
+<tr><th>Severity</th><th>Finding</th><th>Fix</th><th>Re-review</th></tr>
+<tr><td class="bad">High</td><td>Trial key ignored the expected sign: an opposite-sign card reused cached results, uncounted (reproduced)</td><td>Key adds sign + input fingerprint</td><td class="ok">closed</td></tr>
+<tr><td class="warn">Medium</td><td>Overall excess compounded per-fold differences (−12% shown as +4%)</td><td><code>overall()</code> compounds each leg</td><td class="ok">closed</td></tr>
+<tr><td class="warn">Medium</td><td>Caller-supplied protocol body not re-hashed (API)</td><td>Hash check in run_card</td><td class="ok">closed</td></tr>
+<tr><td>Low</td><td><code>now</code> could bypass the daily cap</td><td>Wall clock in run_card</td><td class="ok">closed</td></tr>
+<tr><td>Low</td><td>Lost result write was silent</td><td>Raise on rowcount ≠ 1</td><td class="ok">closed</td></tr>
+<tr><td>Med-low</td><td>(re-review) fingerprint missed the <code>complete</code> column (API)</td><td>Hash every daily column with name/dtype/shape</td><td class="ok">fixed + test</td></tr>
+<tr><td>Low</td><td>(re-review) a self-consistent forged protocol still runs via API</td><td>Not fixed: it gets its own id and cannot touch the official cache; CLI uses only the code PROTOCOL</td><td class="mut">accepted</td></tr>
+</table></div>
+
+<h2>Risks and limits</h2>
+<table>
+<tr><th>Risk</th><th>Status</th></tr>
+<tr><td>Card 48 rule "max drawdown ≤ 10%" vs observed long-only drawdowns of 32–60% in every validation fold</td><td class="bad">likely unreachable for any fully invested long-only crypto basket; decide before card 48</td></tr>
+<tr><td>IC survivorship: coins that halt mid-hold drop out of the IC (portfolio counts them −100%)</td><td class="warn">documented</td></tr>
+<tr><td>Bonferroni N grows with every trial (N = 18 now → z ≈ 2.99)</td><td class="ok">intended</td></tr>
+<tr><td>Disk source hash now <code>b7ebf709…</code> (service <code>c469bc77…</code>)</td><td class="ok">no effect until next restart; support files unchanged</td></tr>
+<tr><td>Nothing committed or pushed</td><td class="mut">not requested</td></tr>
+</table>
+<p class="mut">Board: KANBAN.md card 47 (checklist lines 98–106, log from line 119).</p>
+</body></html>

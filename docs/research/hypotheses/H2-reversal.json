@@ -1,0 +1,18 @@
+{
+  "name": "H2 short-term reversal",
+  "source": {
+    "authors": "Adam Zaremba, Mehmet Huseyin Bilgin, Huaigang Long, Aleksander Mercik, Jan Jakub Szczygielski",
+    "year": 2021,
+    "title": "Up or down? Short-term reversal, momentum, and liquidity effects in cryptocurrency markets",
+    "venue": "International Review of Financial Analysis 78:101908, doi 10.1016/j.irfa.2021.101908",
+    "url": "https://doi.org/10.1016/j.irfa.2021.101908",
+    "access": "abstract",
+    "finding": "Abstract only: daily prices of over 3,600 coins; the previous day's return predicts the cross-section, with low prior-day returns beating high ones, attributed to illiquidity. The abstract also says the largest and most tradeable coins show daily momentum instead, so the effect may be weak or reversed in a liquid pool."
+  },
+  "claim": "Among liquid Binance.US USDT pairs, coins with the lowest returns over the past one to three days earn higher returns over the next one to three days than the pool, after 0.17% per side costs.",
+  "template": "reversal",
+  "grid": {"lookback": [1, 3]},
+  "horizons": [1, 3],
+  "expected_sign": -1,
+  "invalidation": "REJECTED if the gate fails: signed validation IC not positive in 2 of 3 folds, NW t below max(2.5, Bonferroni), or net excess over the pool not positive overall and in 2 of 3 folds. A positive (momentum) sign does not count as support."
+}

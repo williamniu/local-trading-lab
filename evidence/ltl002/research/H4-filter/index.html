@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H4 Filter Gate</title><style>:root{--bg:#fbfaf7;--fg:#1d1d1b;--m:#6b6a66;--l:#e2dfd8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--m:#a3a19b;--l:#33322f}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--m:#a3a19b;--l:#33322f}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif;padding:24px 16px;max-width:900px;margin:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--l);padding:6px 8px;text-align:left}.m{color:var(--m);font-size:12px}.w{overflow-x:auto}</style></head><body>
+<h1>H4 reversal buy-filter on BTC/ETH: REJECTED</h1>
+<p class="m">offline filter over Freqtrade backtest trades on real public market data; not paper or live. Card 7924e1ebcca9a87e… · package 859977166421faaa… · trial 19 · global trials N = 19</p>
+<p>Failed checks: kept_net_overall, kept_net_folds. Validation net after stress: all trades -191.72 USDT, kept -96.79 USDT (51 kept trades). A PASS would only justify a real rebuild in card 48.</p>
+<div class="w"><table><tr><th>Window</th><th>All trades</th><th>All net</th><th>Kept</th><th>Kept net</th><th>Skipped</th><th>Skipped net</th></tr><tr><td>Train (described only)<br><span class='m'>2026-05-03 → 2026-06-27</span></td><td>113</td><td>-261.43</td><td>95</td><td>-251.51</td><td>18</td><td>-9.91</td></tr><tr><td>Validation fold 1<br><span class='m'>2026-06-27 → 2026-07-08</span></td><td>37</td><td>-80.11</td><td>10</td><td>-39.27</td><td>27</td><td>-40.84</td></tr><tr><td>Validation fold 2<br><span class='m'>2026-07-08 → 2026-07-19</span></td><td>27</td><td>-15.69</td><td>17</td><td>+3.48</td><td>10</td><td>-19.16</td></tr><tr><td>Validation fold 3<br><span class='m'>2026-07-19 → 2026-08-01</span></td><td>35</td><td>-95.92</td><td>24</td><td>-60.99</td><td>11</td><td>-34.92</td></tr></table></div>
+<p class="m">Net = Freqtrade engine profit (0.02% fee per side) minus 0.15% per side stress. removing trades offline ignores path effects (cooldown, position limits).</p></body></html>

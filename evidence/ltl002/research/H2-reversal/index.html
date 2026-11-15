@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signal Lab Gate</title><style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#6b6a66;--line:#e2dfd8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--mut:#a3a19b;--line:#33322f}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--mut:#a3a19b;--line:#33322f}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif;padding:24px 16px;max-width:980px;margin:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+.mut{color:var(--mut)}.wrap{overflow-x:auto}code{font-size:12px}</style></head><body>
+<h1>H2 short-term reversal: REJECTED</h1>
+<p class="mut">backtest on real public market data; not paper or live. Card <code>641b0587ba7e6ea5…</code> · protocol <code>86d5cad4ce45569a…</code> ·
+code <code>7e918e273c42ec6d…</code> · global trials N = 18 · 2026-11-14T23:31:38.646452+00:00</p>
+<p>Gate: <b>REJECTED</b>. Failed checks: t, net_overall, net_folds.
+t required: 2.991316. A PASS only allows card 48 candidacy; it is not approval.</p>
+<ul><li>causal: pass</li><li>sign_overall: pass</li><li>sign_folds: pass</li><li>t: fail</li><li>net_overall: fail</li><li>net_folds: fail</li></ul>
+<h2>Research window: IC decay (signed mean rank IC by holding days)</h2><svg viewBox="0 0 640 210" width="100%" role="img" aria-label="IC decay"><line x1="30" y1="90.0" x2="610" y2="90.0" stroke="currentColor" stroke-width="0.5"/><text x="175.0" y="200" font-size="12" text-anchor="middle" fill="currentColor">1d</text><rect x="78.3" y="18.3" width="87.0" height="71.7" fill="#1d9e75"><title>{&quot;lookback&quot;:1} h=1: +0.0461</title></rect><rect x="175.0" y="10.0" width="87.0" height="80.0" fill="#378add"><title>{&quot;lookback&quot;:3} h=1: +0.0515</title></rect><text x="465.0" y="200" font-size="12" text-anchor="middle" fill="currentColor">3d</text><rect x="368.3" y="43.8" width="87.0" height="46.2" fill="#1d9e75"><title>{&quot;lookback&quot;:1} h=3: +0.0297</title></rect><rect x="465.0" y="41.9" width="87.0" height="48.1" fill="#378add"><title>{&quot;lookback&quot;:3} h=3: +0.0310</title></rect></svg><p class="mut"><span style="color:#1d9e75">■</span> {&quot;lookback&quot;:1} · <span style="color:#378add">■</span> {&quot;lookback&quot;:3} (scale ±0.051)</p>
+<div class="wrap"><table><tr><th>Trial</th><th>Params</th><th>Hold</th><th>Valid share</th><th>Signed IC</th><th>Signed NW t</th><th>Net excess</th></tr><tr><td>14</td><td><code>{&quot;lookback&quot;:1}</code></td><td>1d</td><td>0.97</td><td>+0.0461</td><td>+5.0552</td><td>-138.06%</td></tr><tr><td>15</td><td><code>{&quot;lookback&quot;:1}</code></td><td>3d</td><td>0.96</td><td>+0.0297</td><td>+3.3168</td><td>-153.34%</td></tr><tr><td>16</td><td><code>{&quot;lookback&quot;:3}</code></td><td>1d</td><td>0.97</td><td>+0.0515</td><td>+5.7143</td><td>-112.84%</td></tr><tr><td>17</td><td><code>{&quot;lookback&quot;:3}</code></td><td>3d</td><td>0.96</td><td>+0.0310</td><td>+2.8089</td><td>-151.19%</td></tr></table></div>
+<h2>Validation (selected: <code>{&quot;lookback&quot;:3}</code>,
+1d)</h2>
+<div class="wrap"><table><tr><th>Window</th><th>Valid share</th><th>Signed IC</th><th>Signed NW t</th><th>Top third net</th><th>Pool net</th><th>Net excess</th><th>Max DD</th></tr><tr><td>Fold 1 2024-01-01 → 2024-08-01</td><td>1.00</td><td>+0.0286</td><td>+1.3650</td><td>-28.45%</td><td>-1.45%</td><td>-27.00%</td><td>59.9%</td></tr><tr><td>Fold 2 2024-08-01 → 2025-03-01</td><td>1.00</td><td>+0.0330</td><td>+1.3858</td><td>-19.18%</td><td>+16.38%</td><td>-35.56%</td><td>47.2%</td></tr><tr><td>Fold 3 2025-03-01 → 2025-11-01</td><td>0.93</td><td>+0.0392</td><td>+1.5129</td><td>-48.41%</td><td>-25.42%</td><td>-23.00%</td><td>54.6%</td></tr><tr><td><b>Pooled validation</b></td><td></td><td>+0.0337</td><td>+2.4557</td><td></td><td></td><td>-55.71%</td><td></td></tr></table></div>
+<p class="mut">Net = after 0.17% per side (0.02% fee + 0.15% stress) on turnover. Long only. The sealed window (from 2025-11-01) was not read.</p>
+</body></html>

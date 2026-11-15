@@ -24,8 +24,41 @@ def main():
     acceptance=sub.add_parser("acceptance");acceptance.add_argument("action",choices=["start","report","bind"]);acceptance.add_argument("--new-round",action="store_true");acceptance.add_argument("--round")
     rb=sub.add_parser("rebuild");rb.add_argument("action",choices=["plan","run"]);rb.add_argument("--data-id");rb.add_argument("--template",default="staged",choices=["trend","mean_reversion","staged"]);rb.add_argument("--reason");rb.add_argument("--plan-id")
     uv=sub.add_parser("universe");uv.add_argument("action",choices=["screen","download","report"]);uv.add_argument("--screen-id");uv.add_argument("--data-id")
+    sig=sub.add_parser("signal");sig.add_argument("action",choices=["protocol","add","run","status","recheck","add-filter","filter"]);sig.add_argument("--file");sig.add_argument("--card");sig.add_argument("--report")
     args=parser.parse_args();prepare()
-    if args.command=="universe":
+    if args.command=="signal":
+        from . import signal_lab as sl
+        from filelock import FileLock
+        if args.action in ("add","add-filter") and not args.file:
+            parser.error("signal add needs --file")
+        if args.action in ("run","filter") and not args.card:
+            parser.error("signal run needs --card")
+        if args.action=="recheck" and not args.report:
+            parser.error("signal recheck needs --report")
+        with FileLock(ROOT/"state/signal-lab.lock",timeout=0):
+            if args.action=="protocol":
+                saved=sl.protocol();result={"protocol_id":saved["protocol_id"],"created_at":saved["created_at"],"code_hash":sl.code_hash()}
+            elif args.action=="add":
+                saved=sl.add_card(json.loads(Path(args.file).read_text()));result={"card_id":saved["card_id"],"created_at":saved["created_at"],"name":saved["body"]["name"]}
+            elif args.action=="run":
+                out=sl.run_card(args.card)
+                result={k:out[k] for k in ("card_id","name","selected","gate","n_trials_global","report")}
+            elif args.action=="add-filter":
+                from . import filter_study as fs
+                saved=fs.add_card(json.loads(Path(args.file).read_text()));result={"card_id":saved["card_id"],"created_at":saved["created_at"],"name":saved["body"]["name"]}
+            elif args.action=="filter":
+                from . import filter_study as fs
+                out=fs.run(args.card);out["report"]=fs.write_report(out)
+                result={k:out[k] for k in ("card_id","name","trial_id","gate","n_trials_global","report")}
+            elif args.action=="recheck":
+                from .signal_report import recheck
+                result={"mismatches":recheck(args.report,sl.Ledger())}
+            else:
+                led=sl.Ledger()
+                result={"trials":led.count(),"by_status":{r["status"]:r["n"] for r in led.rows("SELECT status,COUNT(*) n FROM trials GROUP BY status")},
+                        "today_utc":led.rows("SELECT COUNT(*) n FROM trials WHERE day=?",(utc()[:10],))[0]["n"],
+                        "cap":sl.PROTOCOL["daily_trial_cap"]}
+    elif args.command=="universe":
         from . import research_data
         from filelock import FileLock
         if args.action=="download" and not args.screen_id:

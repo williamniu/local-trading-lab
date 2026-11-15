@@ -1,0 +1,214 @@
+<title>Receipts for Agent Research</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: an audit ledger. A narrow reading column, one wide interactive pipeline, receipts set in mono. */
+:root{
+  --paper:#f5f7fa; --sheet:#ffffff; --ink:#15202e; --mute:#5b6676; --rule:#d8dee7;
+  --accent:#1f5fbf; --accent-soft:#e3ecfa; --pass:#1d7a4f; --pass-soft:#e2f3ea; --fail:#b3261e; --fail-soft:#fbe7e5; --hold:#9a5b00; --hold-soft:#fbf0dc;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif; --body:"IBM Plex Sans",system-ui,-apple-system,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0f1520; --sheet:#161e2b; --ink:#e6ebf2; --mute:#9aa6b6; --rule:#2a3546;
+  --accent:#7aa7ef; --accent-soft:#1c2a42; --pass:#5cc493; --pass-soft:#16302a; --fail:#f08a80; --fail-soft:#3a1d1c; --hold:#e5ad55; --hold-soft:#33281a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0f1520; --sheet:#161e2b; --ink:#e6ebf2; --mute:#9aa6b6; --rule:#2a3546;
+  --accent:#7aa7ef; --accent-soft:#1c2a42; --pass:#5cc493; --pass-soft:#16302a; --fail:#f08a80; --fail-soft:#3a1d1c; --hold:#e5ad55; --hold-soft:#33281a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 64px}
+.wrap{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:56px}
+.read{max-width:680px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.02;font-weight:800}
+h2{font-size:26px;font-weight:700}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lede{font-size:19px;color:var(--mute);max-width:640px}
+.stack{display:flex;flex-direction:column;gap:14px}
+code,.mono{font-family:var(--mono);font-size:13px}
+.hash{font-family:var(--mono);font-size:12.5px;color:var(--mute);word-break:break-all}
+/* stat strip */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.stat{background:var(--sheet);padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.stat b{font:800 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+/* pipeline */
+.pipe{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
+.steps{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.steps button{all:unset;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:center;padding:9px 10px;border-radius:8px;font-size:14.5px;color:var(--ink)}
+.steps button .n{font:500 12px var(--mono);color:var(--mute)}
+.steps button:hover{background:var(--accent-soft)}
+.steps button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.steps button[aria-selected="true"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.steps button[aria-selected="true"] .n{color:var(--accent)}
+.panel{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel .guard{font-size:14px;color:var(--mute)}
+.panel dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;margin:0;font-size:14.5px}
+.panel dt{color:var(--mute);font-size:13px;padding-top:2px}
+.panel dd{margin:0;min-width:0}
+pre{margin:0;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;overflow-x:auto;font:12.5px/1.55 var(--mono);color:var(--ink)}
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:640px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--rule)}
+th{font:500 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);background:var(--paper)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font:600 11.5px/1 var(--mono);letter-spacing:.04em;padding:5px 7px;border-radius:5px;white-space:nowrap}
+.pass{background:var(--pass-soft);color:var(--pass)}.fail{background:var(--fail-soft);color:var(--fail)}.hold{background:var(--hold-soft);color:var(--hold)}.info{background:var(--accent-soft);color:var(--accent)}
+/* principles */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.principle{border-top:2px solid var(--ink);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+.principle p{font-size:15px;color:var(--mute)}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.role{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.role ul{margin:0;padding-left:18px;font-size:14.5px;display:flex;flex-direction:column;gap:4px}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--rule);padding-top:16px;max-width:760px}
+@media (max-width:760px){.pipe{grid-template-columns:1fr}.steps{flex-direction:row;flex-wrap:wrap}.steps button{grid-template-columns:auto auto;padding:7px 9px;font-size:13.5px;border:1px solid var(--rule)}.panel dl{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.panel{transition:opacity .15s}}
+</style>
+
+<div class="wrap">
+
+<header class="stack read" style="max-width:760px">
+  <span class="eyebrow">Case study · agent evaluation and verification</span>
+  <h1>Receipts for agent research</h1>
+  <p class="lede">AI coding agents built and ran a quant research lab on my Mac. The trading is the test domain. The work is the verification layer: the rules that decide what an agent is allowed to claim, and the receipts that prove each claim.</p>
+</header>
+
+<section class="stats" aria-label="Key numbers">
+  <div class="stat"><b>19</b><span>research trials, every one counted</span></div>
+  <div class="stat"><b>6</b><span>code defects caught before any trial was spent</span></div>
+  <div class="stat"><b>0</b><span>sealed tests opened</span></div>
+  <div class="stat"><b>3 / 3</b><span>hypotheses rejected with evidence</span></div>
+  <div class="stat"><b>360</b><span>automated tests passing</span></div>
+</section>
+
+<section class="stack">
+  <div class="stack read">
+    <span class="eyebrow">The pipeline</span>
+    <h2>Every stage leaves an artifact you can check</h2>
+    <p>Select a stage. Each one names the failure it blocks, the intermediate output it writes, and how that output is checked. The values shown are real ones from the lab.</p>
+  </div>
+  <div class="pipe">
+    <ul class="steps" role="tablist" aria-label="Pipeline stages" id="steps"></ul>
+    <article class="panel" id="panel" role="tabpanel" aria-live="polite"></article>
+  </div>
+</section>
+
+<section class="stack">
+  <div class="stack read">
+    <span class="eyebrow">What the checks caught</span>
+    <h2>The useful output was the failures</h2>
+    <p>Each row is a point where the system stopped something wrong or unproven. In every case the default was to fail closed, then ask the human.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Caught</th><th>By</th><th>What would have happened</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td>A cached result reused across opposite hypotheses</td><td>Independent adversarial review, before any real trial</td><td>A "prices reverse" card would have received the "prices continue" card's numbers, uncounted, and could have passed for free</td><td><span class="pill pass">fixed + test</span></td></tr>
+      <tr><td>Wrong compounding of fold results</td><td>Same review</td><td>A −12% result reported as +4%, passing a profit check it should fail</td><td><span class="pill pass">fixed + test</span></td></tr>
+      <tr><td>Input fingerprint missed one column</td><td>Re-review of the fixes</td><td>Altered data could share a cached result through the API</td><td><span class="pill pass">fixed + test</span></td></tr>
+      <tr><td>Protocol pinned to old support code</td><td>Hash lock, at rebuild time</td><td>A rebuild on changed code would have run under stale rules</td><td><span class="pill pass">fixed after human OK</span></td></tr>
+      <tr><td>A cited paper did not support the planned signal</td><td>Source check before writing the card</td><td>An "attention" claim built on a volume signal the paper never tested</td><td><span class="pill hold">sent back to human</span></td></tr>
+      <tr><td>A planned test would read sealed data</td><td>Protocol rule check before writing code</td><td>The one-time final test set would have been spent quietly</td><td><span class="pill hold">redesigned, re-confirmed</span></td></tr>
+      <tr><td>Pressure to open the final test "to complete the loop"</td><td>Pre-registered rule</td><td>Spending the only sealed test on a strategy that already failed</td><td><span class="pill info">declined</span></td></tr>
+      <tr><td>A UI check that still looked for "$"</td><td>Screenshot readback</td><td>A false failure, or a check that no longer tests anything</td><td><span class="pill pass">fixed</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="stack">
+  <div class="stack read">
+    <span class="eyebrow">Results</span>
+    <h2>Three ideas, three honest rejections</h2>
+    <p>The data: 93 crypto pairs on one US exchange, 2021 to 2025, in 15-minute bars. Each idea came from a peer-reviewed paper and was written down, with its sign and its parameter grid, before any number was computed.</p>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Hypothesis</th><th>Source</th><th>Research window</th><th>Validation (3 folds)</th><th>Net after costs</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>H1 momentum</td><td>Liu, Tsyvinski, Wu, <i>Journal of Finance</i> 2022</td><td>11 of 12 settings point the wrong way (t down to −4.6)</td><td class="num">pooled t 0.36, needed 2.89</td><td class="num">+10.9%, but noise</td><td><span class="pill fail">rejected</span></td></tr>
+      <tr><td>H2 short-term reversal</td><td>Zaremba et al., <i>IRFA</i> 2021</td><td class="num">t up to 5.7</td><td class="num">signal positive 3 of 3; pooled t 2.46, needed 2.99</td><td class="num">−70% vs pool −14.5%</td><td><span class="pill fail">rejected</span></td></tr>
+      <tr><td>H4 reversal as a buy-filter on the BTC/ETH strategy</td><td>H2 + the same paper</td><td>rule fixed in advance, no tuning</td><td class="num">kept trades positive in 1 of 3 folds</td><td class="num">−96.79 vs −191.72 USDT unfiltered</td><td><span class="pill fail">rejected</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="read">The reversal effect is real in the statistics. A buy-only account cannot collect it, because the signal sits in the coins to avoid, and 0.34% per round trip makes daily trading worse. Used as a filter it halved the losses of the running strategy, but did not make it positive. Because nothing passed, the one-time final test was never opened and no new strategy was packaged. The lab exists to produce this kind of answer before money is involved.</p>
+</section>
+
+<section class="stack">
+  <div class="stack read">
+    <span class="eyebrow">Design principles</span>
+    <h2>What carries over to any agent that does research</h2>
+  </div>
+  <div class="grid2">
+    <div class="principle"><h3>Write the test before the result</h3><p>Rules, windows and thresholds are hashed into a read-only protocol before the first computation. A changed rule gets a new id; it cannot rewrite history.</p></div>
+    <div class="principle"><h3>Count every attempt</h3><p>Each trial is ledgered as RUNNING before it computes. Failures and retries count. The pass bar rises with the total, so more tries make passing harder.</p></div>
+    <div class="principle"><h3>Make leaks a test, not a promise</h3><p>Every signal must give the same value when all later data is cut off or corrupted. The final test window is removed at load time, not by convention.</p></div>
+    <div class="principle"><h3>Review before you spend</h3><p>An independent reviewer reads the code before any counted trial. Two of its findings would have produced wrong results; fixing them afterwards would have cost new trials.</p></div>
+    <div class="principle"><h3>Fail closed, then ask</h3><p>When code or data no longer matches its lock, the system stops and names the mismatch. Changing scope goes back to the human with a recommended default.</p></div>
+    <div class="principle"><h3>Separate kinds of claims</h3><p>Real market data, fixtures, backtests and simulated trades are labelled apart. Reports are rechecked field by field against the ledger they cite.</p></div>
+  </div>
+</section>
+
+<section class="stack">
+  <div class="stack read">
+    <span class="eyebrow">Who decides what</span>
+    <h2>The agent proposes; a person approves</h2>
+  </div>
+  <div class="roles">
+    <div class="role"><h3>Agents do</h3><ul><li>Break each request into testable checklist items on a kanban card</li><li>Write code, tests and the evidence readback</li><li>Run counted research trials within a daily cap</li><li>Write verification reports with the proof for each step</li></ul></div>
+    <div class="role"><h3>Only the human does</h3><ul><li>Confirm each card before any code is written</li><li>Approve a strategy package in the local dashboard</li><li>Clear a loss lock (equity at or below 4,000)</li><li>Publish anything, hold keys, and place any real order</li></ul></div>
+    <div class="role"><h3>No one can do</h3><ul><li>Switch to live trading (there is no toggle)</li><li>Promote a strategy without a human-approved, hash-locked package</li><li>Open the sealed test twice</li><li>Run generated code as a strategy</li></ul></div>
+  </div>
+</section>
+
+<p class="foot">Simulated trading only. No strategy here is claimed to be profitable, and nothing is eligible for live trading. Paper account: 4,986.16 USDT on a continuous ledger that started at 5,000. Built with AI coding agents under a kanban-confirmation and verification regime that I designed; every number on this page comes from the lab's own reports, ledger rows and test runs.</p>
+</div>
+
+<script>
+const S=[
+ {t:"Hashed data manifest",g:"Blocks: silent data edits, survivorship tricks, mixed sources.",o:"A read-only manifest. Every raw exchange response is stored with its SHA-256; the dataset id is a digest of all file hashes.",
+  a:'data_id      475ca11d75d84f84…\nsource       Binance.US public REST (real public market data)\nsymbols      93 ever-members, 15.3M closed 15m bars\nfill_policy  none; gaps kept and reported\npool rule    pool-v1: listed ≥ 90 days, 30-day median volume ≥ 50,000 USDT,\n             evaluated on the 1st of each month from earlier data only',
+  c:"Files are re-hashed on every load. Two independent rechecks rebuilt pool membership: 86 of 86 months agree."},
+ {t:"Pre-registered protocol",g:"Blocks: moving the goalposts after seeing results.",o:"Windows, costs, thresholds and the trial-counting rule, frozen as a read-only JSON file before the first signal is computed.",
+  a:'protocol_id  86d5cad4ce45569a…  (written 2026-11-14 23:30:27 UTC)\nresearch     2021-01-01 → 2024-01-01\nvalidation   3 folds, 2024-01-01 → 2025-11-01\nsealed       2025-11-01 → 2026-11-14   never read\ngate         t ≥ max(2.5, Bonferroni at global N), 2 of 3 folds\ncosts        0.17% per side (0.02% fee + 0.15% stress)',
+  c:"A changed file is refused. A caller-supplied rule set must hash to its own id."},
+ {t:"Hypothesis card",g:"Blocks: vague ideas, unlimited parameter search, invented sources.",o:"A content-addressed card: paper citation with access level, the claim, the expected sign, and at most 12 settings listed up front.",
+  a:'card_id      641b0587ba7e6ea5…   H2 short-term reversal\nsource       Zaremba et al., IRFA 78:101908 (2021)   access: abstract\ntemplate     reversal   grid: lookback {1,3} days × hold {1,3} days\nexpected     sign −1\ninvalidation fails the gate; a momentum sign does not count as support',
+  c:"Any edit makes a new card; both stay on record. Sources are checked before the card exists."},
+ {t:"Leak checker",g:"Blocks: look-ahead bias, the classic backtest lie.",o:"A test every signal must pass: cut the data after time t, or corrupt every later row five ways, and the signal at t must not move.",
+  a:'assert_causal(signal, frame)\n  truncate after t            → same value\n  reverse / ×10 / ×0.1 / NaN / random later rows → same value\n  last bar before decision changed → value moves (not stale)',
+  c:"Runs on every template and parameter, plus a test that the decision at D ignores any bar at or after D."},
+ {t:"Trial ledger",g:"Blocks: hiding failed attempts, re-running until something passes.",o:"One SQLite row per trial, written as RUNNING before computing. The key covers template, settings, hold, sign, data and an input fingerprint.",
+  a:'trial 16   research   DONE   2026-11-14\n  template reversal  params {lookback: 3}  hold 1d  sign −1\n  inputs    1679554cbe531c95…\n  code      7e918e273c42ec6d…   protocol 86d5cad4…\n  result    sha256 aa4416be2d644694…',
+  c:"Same key + same code returns the stored result, uncounted. New code, a new protocol or a retry counts. A daily cap of 24; an 8-thread race counts once."},
+ {t:"Gate",g:"Blocks: p-hacking across many tries.",o:"One validation trial per card, judged on statistics and on money after costs.",
+  a:'H2 gate  REJECTED  failed: t, net_overall, net_folds\n  signed IC by fold  +0.029 / +0.033 / +0.039\n  pooled NW t        2.46   required 2.99 (N = 18)\n  net excess         −27% / −36% / −23%',
+  c:"Every threshold edge has a unit test, including the Bonferroni bar at N = 23."},
+ {t:"Report + recheck",g:"Blocks: reports that drift from the data they cite.",o:"A JSON and one-page HTML report per card, then a script that compares every number with its ledger row.",
+  a:'lab signal recheck --report reports/research/signal-lab-20261114-641b0587\n{ "mismatches": [] }',
+  c:"0 mismatches on both reports."},
+ {t:"Hash-locked package",g:"Blocks: code drifting under a running strategy.",o:"A version package that pins the strategy file and 10 support-code hashes. If any of them changes, the package stops verifying and the trader will not start.",
+  a:'version   85997716…   EXPERIMENTAL_PAPER_APPROVED\nstrategy  StagedStrategy.py   code 1d1c738e…\nsupport   account, data, engine, ft_runner, models, net,\n          recovery, staged, store, versions   (10 SHA-256 pins)\nnote      research verdict REJECTED; paper only, to exercise the pipeline',
+  c:"versions.verify() is re-run after every change. The signal lab was built without touching any of the 10 files."},
+ {t:"Human approval",g:"Blocks: an agent promoting its own work.",o:"An approval event, written only from the local dashboard by the user.",
+  a:'event 3171  approve    actor local_user\nevent 3172  activated  account flat\nevent 3177  recovery   READY 9/9\nevent 3178  resume     actor local_user',
+  c:"The agent cannot approve, clear a loss lock or enable live trading; there is no live toggle."},
+ {t:"Paper execution + reconciliation",g:"Blocks: a ledger that disagrees with the engine.",o:"Simulated orders under hard risk limits, with an independent ledger reconciled after restarts.",
+  a:'equity        4,986.16 USDT (continuous from 5,000)\nloss floor    4,000 → persistent pause, cancel, liquidate\nrecovery      9 / 9 checks READY\nlimits        500 per order, 1,000 exposure, 2 positions',
+  c:"Recovery checks are read back after every reload. Restarts never clear a loss lock."}
+];
+const steps=document.getElementById('steps'),panel=document.getElementById('panel');
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function show(i){
+  [...steps.querySelectorAll('button')].forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});
+  const s=S[i];
+  panel.innerHTML='<span class="eyebrow">Stage '+(i+1)+' of '+S.length+'</span><h3 style="font-size:22px">'+esc(s.t)+'</h3><p class="guard">'+esc(s.g)+'</p><dl><dt>Writes</dt><dd>'+esc(s.o)+'</dd><dt>Real artifact</dt><dd><pre>'+esc(s.a)+'</pre></dd><dt>Checked by</dt><dd>'+esc(s.c)+'</dd></dl>';
+}
+S.forEach((s,i)=>{const li=document.createElement('li');const b=document.createElement('button');b.id='stage-'+i;b.setAttribute('role','tab');b.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span><span>'+esc(s.t)+'</span>';b.onclick=()=>show(i);
+  b.onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();const n=(i+1)%S.length;show(n);steps.querySelectorAll('button')[n].focus()}if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();const n=(i-1+S.length)%S.length;show(n);steps.querySelectorAll('button')[n].focus()}};
+  li.appendChild(b);steps.appendChild(li)});
+show(0);
+</script>

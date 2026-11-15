@@ -1,0 +1,17 @@
+{
+  "name": "H4 reversal buy-filter on BTC/ETH",
+  "source": {
+    "authors": "Adam Zaremba, Mehmet Huseyin Bilgin, Huaigang Long, Aleksander Mercik, Jan Jakub Szczygielski",
+    "year": 2021,
+    "title": "Up or down? Short-term reversal, momentum, and liquidity effects in cryptocurrency markets",
+    "venue": "International Review of Financial Analysis 78:101908, doi 10.1016/j.irfa.2021.101908; plus this lab's H2 result (card 641b0587)",
+    "url": "https://doi.org/10.1016/j.irfa.2021.101908",
+    "access": "abstract",
+    "finding": "Abstract: low prior-day returns beat high ones in the cross-section. Lab H2 (2026-11-14): reversal IC positive in 3 of 3 validation folds (pooled t 2.46) but not harvestable long-only. H4 asks whether the same idea helps as a filter that avoids buying after an unusually strong run."
+  },
+  "claim": "Skipping staged BTC/ETH entries made after an unusually strong 3-day run improves validation net results after stress costs, enough to be positive.",
+  "rule": {"return_days": 3, "trailing_days": 45, "quantile": "2/3", "min_valid": 40},
+  "version_id": "859977166421faaa82cff8abf7fd032246a8ffa673702aad2c0d2ed45a8a4df0",
+  "data_id": "0509983a881dd92e5c2ec41523b0e1e445ea79dc44e366de409590fe176c16a8",
+  "invalidation": "REJECTED unless filtered validation net after stress > 0 overall and in >= 2 of 3 folds, at least 30 kept validation trades, and filtered net above unfiltered net."
+}

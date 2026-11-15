@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Card 45 Verification</title>
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#6b6a66;--line:#e2dfd8;--ok:#1f7a4d;--warn:#a15c00;--bad:#b3261e;--card:#fff;--bar:#1d9e75}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--fg:#ecebe7;--mut:#a3a19b;--line:#33322f;--ok:#5cc28f;--warn:#e0a24a;--bad:#ef7a72;--card:#1f1f1d;--bar:#5dcaa5}}
+:root[data-theme="dark"]{--bg:#161615;--fg:#ecebe7;--mut:#a3a19b;--line:#33322f;--ok:#5cc28f;--warn:#e0a24a;--bad:#ef7a72;--card:#1f1f1d;--bar:#5dcaa5}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,system-ui,sans-serif;padding:24px 16px;max-width:980px;margin:auto}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.mut{color:var(--mut)}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.ok{color:var(--ok);font-weight:600}.warn{color:var(--warn);font-weight:600}.bad{color:var(--bad);font-weight:600}
+code{font-size:12.5px;word-break:break-all}.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:8px 0}
+.wrap{overflow-x:auto}.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.flow span{border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:var(--card)}
+</style></head><body>
+<h1>Card 45 (rev. V) · Binance.US USDT research universe</h1>
+<p class="mut">Local Trading Lab · 2026-11-14 UTC · real public market data only · paper only · status: V0–V6 done, card 46 R6 merged</p>
+
+<div class="box"><b>Bottom line.</b> The research data base now covers every Binance.US USDT pair that passed the point-in-time liquidity rule (93 coins, 2019–2026, 15.3M closed 15m bars). Two independent rechecks agree with the screen. One fail-closed blocker (protocol pinned to old support code) was fixed as V6a with your OK. The same rules rebuilt on the same data gave identical numbers; you approved package <code>85997716…</code>, it is active, all 9 recovery checks pass, and you resumed. Nothing here says any strategy is profitable.</div>
+
+<h2>Flow</h2>
+<div class="flow"><span>exchangeInfo snapshot (243 USDT pairs)</span>→<span>1d screen, pool-v1 monthly</span>→<span>93 ever-members</span>→<span>15m full history</span>→<span>manifest <code>475ca11d…</code></span>→<span>quality + pool report</span>→<span>reload + rebuild</span>→<span>your approval</span></div>
+
+<h2>Steps and evidence</h2>
+<div class="wrap"><table>
+<tr><th>Step</th><th>What changed</th><th>How verified</th><th>Result</th></tr>
+<tr><td>V0 rules</td><td>AGENTS.md line 6, ASSUMPTIONS, DECISIONS: research universe = USDT pairs admitted by pool-v1; paper still BTC/USDT, ETH/USDT; daily horizon</td><td>Doc diff + your quotes</td><td class="ok">done</td></tr>
+<tr><td>V1 contract</td><td><code>docs/research/DATA_CONTRACT.md</code>; <code>members_at</code>, <code>forward_log_return</code>, <code>assert_causal</code></td><td>Unit tests: threshold edges, stablecoins, 90-day listing, missing day = 0, month-start data cannot change members; causality gate catches 7 reviewed leak types and accepts 5 causal types</td><td class="ok">pass</td></tr>
+<tr><td>V2 allow-list</td><td><code>net.py</code>: frozen 243 USDT symbols, intervals 5m/15m/1d; USDTUSD removed</td><td>Negatives refused: LUNAUSDT, FTTUSDT, USDTUSD, BTCUSDC, SOLUSDT 1h/4h, FAKEUSDT. Paper context still exactly BTC/USDT + ETH/USDT</td><td class="ok">pass</td></tr>
+<tr><td>V3 download</td><td><code>research_data.py</code> screen + download, cached raw pages with sha256, read-only parquet + manifest</td><td>93 files re-hashed on load; rows match manifest; sorted, 0 duplicates. Rerun with network replaced by a raising stub: same data_id, 0 requests. One mid-run timeout (58/93) resumed from cache</td><td class="ok">pass</td></tr>
+<tr><td>V4 quality</td><td><code>universe_report.py</code> → <code>reports/research/data-quality-20261114-475ca11d/</code></td><td>Gap counts recomputed by full-grid reindex: 93/93 equal. 157 rejected candles = 5 venue-wide maintenance timestamps (bars closed early, mostly 0 trades)</td><td class="ok">pass</td></tr>
+<tr><td>V5 pool</td><td>Monthly membership, count timeline, BREAK list, survivorship note</td><td>Second rule implementation on 15m-derived daily volume, raw 1d pages re-read by hash without network: 86/86 months agree. Daily volume diffs: 1–2 days on 27 coins, 14 of them on 2020-08-07 (explained by the maintenance bar)</td><td class="ok">pass</td></tr>
+<tr><td>V6a fix</td><td>Staged protocol file named by support-code digest; <code>supersedes</code> recorded; version accepts only 3 exact names</td><td>4 new tests (successor created, old file byte-identical, windows identical; legacy file no longer blocks; tamper refused; fake/wildcard/traversal names refused). Full suite 321 passed. Adversarial review: see below</td><td class="ok">pass</td></tr>
+<tr><td>V6 reload</td><td>Flat check → pause → stop → <code>rebuild plan 480e53a8…</code> → run → start</td><td>REJECTED, validation net −191.72; all 4 windows identical to card 46 rebuild <code>5af8add2…</code>; lookahead PASSED (no bias, 20 signals); service hash = disk hash <code>c469bc77…</code></td><td class="ok">pass</td></tr>
+<tr><td>Approval</td><td>You approved <code>85997716…</code> and resumed</td><td>Events 3171 approve (local_user) → 3172 activated, flat → 3174 trader started → 3177 recovery READY 9/9 → 3178 resume (local_user)</td><td class="ok">done</td></tr>
+</table></div>
+
+<h2>Pool snapshot</h2>
+<table>
+<tr><th>Item</th><th>Value</th></tr>
+<tr><td>Rule pool-v1</td><td>1st of month 00:00 UTC; 30-day median daily quote volume ≥ 50,000 USDT (missing day = 0); listed ≥ 90 days; stablecoins + PAXG excluded; only data before the month start</td></tr>
+<tr><td>Months / peak / ever</td><td>86 months · peak 43 · 93 coins</td></tr>
+<tr><td>2026-11 members (13)</td><td>ADA, BNB, BTC, DOGE, ETH, LTC, NEAR, PUMP, QNT, SOL, SUI, XRP, ZEC</td></tr>
+<tr><td>Ever-members now BREAK (13)</td><td>BOND, EOS, FTM, HNT, JAM, KDA, LOOM, LRC, MATIC, MKR, OXT, RNDR, SPELL</td></tr>
+<tr><td>Missing 15m bars</td><td>991,906 (6.09%); mostly post-halt tails of BREAK coins and quiet early periods. Never filled</td></tr>
+</table>
+
+<h2>Adversarial review of V6a</h2>
+<div id="review" class="box"><b>Verdict: no material findings</b> (independent read-only subagent; full suite 321 passed).<br>
+<span class="ok">Confirmed safe:</span> a successor protocol cannot reopen the sealed test (global <code>last_holdout_end</code> guard only moves forward); the daily trial budget is per UTC day, not per protocol; all 6 existing staged versions, including active <code>85997716…</code>, resolve their protocol with matching protocol_id; digest is key-order independent; the new tests fail on the old code.</div>
+<table>
+<tr><th>Low finding (all fail closed)</th><th>Action</th></tr>
+<tr><td>Support-code churn gives a new protocol, so the same spec can re-run the same validation windows (still charged to the budget; lineage kept in <code>supersedes</code>)</td><td>Card 47 rule: count trials by spec + data + window, not by protocol_id</td></tr>
+<tr><td><code>supersedes</code> reads glob matches without checking them; a corrupt file blocks new protocols</td><td>Add digest + data_id check at the next planned reload (card 48)</td></tr>
+<tr><td><code>register()</code> recomputes support hashes at the end of a run; a mid-run support edit fails with an unclear error</td><td>Use the protocol's own support hashes (card 48)</td></tr>
+</table>
+<p class="mut">Not fixed now on purpose: any edit to support code blocks the active package again and forces another reload.</p>
+
+<h2>Dashboard check (card 46 R6)</h2>
+<table>
+<tr><th>View</th><th>Result</th></tr>
+<tr><td>Desktop 1440 / mobile 390, headless Chrome (<code>scripts/ui_check.py</code>)</td><td class="ok">PASSED, 11/11 checks each, no horizontal overflow. Equity shows “4,986.16 USDT”, loss line “4,000 USDT”.</td></tr>
+<tr><td>First run</td><td class="warn">Only <code>ready</code> failed: the script still looked for “$”. Updated to “USDT”; scripts/ is outside the source hash (still <code>c469bc77…</code>).</td></tr>
+</table>
+
+<h2>Risks and limits</h2>
+<table>
+<tr><th>Risk</th><th>Status</th></tr>
+<tr><td>Survivorship: pairs removed from exchangeInfo (e.g. LUNAUSDT, FTTUSDT) cannot be fetched</td><td class="warn">documented, not fixable on this venue</td></tr>
+<tr><td>Small pool today (13) vs your 50–100 goal</td><td class="warn">accepted; venue limit</td></tr>
+<tr><td>Zero-volume bars in quiet periods</td><td class="ok">labels are NaN on zero-volume entry/exit bars</td></tr>
+<tr><td>Active package is a REJECTED research strategy</td><td class="warn">experimental paper only; exercises the USDT pipeline until v7</td></tr>
+<tr><td>Paper trades only BTC/USDT, ETH/USDT</td><td class="ok">by design until a new version is approved</td></tr>
+<tr><td>Nothing committed or pushed</td><td class="mut">no authorization requested</td></tr>
+</table>
+<p class="mut">Board: KANBAN.md card 45 (V block) lines 46–88.</p>
+</body></html>

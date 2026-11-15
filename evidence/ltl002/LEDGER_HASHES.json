@@ -1,0 +1,105 @@
+{
+  "created_at": "2026-11-15T02:43:52.209884+00:00",
+  "databases": {
+    "control": {
+      "holdout_claims": 0,
+      "row_counts": {
+        "approvals": 7,
+        "budgets": 11,
+        "events": 3257,
+        "experiments": 36,
+        "ideas": 0,
+        "jobs": 83,
+        "kv": 101,
+        "order_intents": 8,
+        "quotes": 4,
+        "samples": 57288,
+        "versions": 24
+      },
+      "snapshot_sha256": "760ad5178d9f9abe8d08dc3282d86326c6b2c214a595a8f429263b6fe08d221a"
+    },
+    "signal_lab_trials": {
+      "row_counts": {
+        "events": 8,
+        "trials": 19
+      },
+      "snapshot_sha256": "2ca6974200da6e88a9ee79fd58523e8321cae44f5ebb4a4a696fc40ecaddb984",
+      "trials_by_status": {
+        "DONE": 19
+      }
+    },
+    "trades": {
+      "row_counts": {
+        "KeyValueStore": 4,
+        "orders": 8,
+        "pairlocks": 4,
+        "trade_custom_data": 12,
+        "trades": 4,
+        "wallet_history": 24
+      },
+      "snapshot_sha256": "98d81e36ccf6f2f9713101f595041caeb411c495a6992890b80e96fbb16b8534"
+    }
+  },
+  "files": {
+    "card45/verification.html": {
+      "bytes": 9409,
+      "sha256": "64431f67ee3c5fa1cde9b74b8bb553ff445133ef479bbbaba6196f4cbfad32fa",
+      "source": "reports/ltl002-card45-20261114/verification.html"
+    },
+    "card47/verification.html": {
+      "bytes": 9993,
+      "sha256": "773ef8b24692e7fe38420b3377c125795c5829634aa10da2e7e7e257a9be5d12",
+      "source": "reports/ltl002-card47-20261115/verification.html"
+    },
+    "research/H1-momentum/index.html": {
+      "bytes": 7104,
+      "sha256": "a25834868f65f393759f3ecaa638866c6e3ecc2a1f77656987969f606bdfb82a",
+      "source": "reports/research/signal-lab-20261114-37e8af04/index.html"
+    },
+    "research/H1-momentum/report.json": {
+      "bytes": 14364,
+      "sha256": "d9e897727702cc4dd5470401a4ef842b33b2dd941b952f8b5144d811113fae59",
+      "source": "reports/research/signal-lab-20261114-37e8af04/report.json"
+    },
+    "research/H2-reversal/index.html": {
+      "bytes": 4223,
+      "sha256": "10cca9cdbf3293674f4438aab2a9befdc55bcb8cb647bff68288cefe51fc032f",
+      "source": "reports/research/signal-lab-20261114-641b0587/index.html"
+    },
+    "research/H2-reversal/report.json": {
+      "bytes": 13267,
+      "sha256": "941010f237097f49d782c7f289092d7cbfd242b9d6837e8b8d628d8c838680f9",
+      "source": "reports/research/signal-lab-20261114-641b0587/report.json"
+    },
+    "research/H4-filter/index.html": {
+      "bytes": 2220,
+      "sha256": "d22162a72a3d20af2a482092a97e06b46c9986a20a9c740f089ea462f8d7e05f",
+      "source": "reports/research/filter-study-20261115-7924e1eb/index.html"
+    },
+    "research/H4-filter/report.json": {
+      "bytes": 35991,
+      "sha256": "e9a0be5dc4b2b81687bdc4a949e440fdb82366f0c2fc54fedfae8571bc431d2d",
+      "source": "reports/research/filter-study-20261115-7924e1eb/report.json"
+    },
+    "research/data-quality-475ca11d/index.html": {
+      "bytes": 23018,
+      "sha256": "d6c56b72c4e29feadf29702ef530ec75326e8a317d25bf6bea0bce16a5d3cf6f",
+      "source": "reports/research/data-quality-20261114-475ca11d/index.html"
+    },
+    "research/data-quality-475ca11d/report.json": {
+      "bytes": 135486,
+      "sha256": "d0f5d55b82b752fb52b20b5cb8b550b1469e4d79e9214a24ce5702441d644e7f",
+      "source": "reports/research/data-quality-20261114-475ca11d/report.json"
+    },
+    "showcase/case-study.html": {
+      "bytes": 21531,
+      "sha256": "ba71435112c9a4cc414f8ef2fc809b06a0cb7bd6fbf264cb8f6971e6e0fbd839",
+      "source": "reports/showcase-ltl002/case-study.html"
+    }
+  },
+  "kind": "LTL-002 evidence pack; reports are copies, databases are hashes only",
+  "status": {
+    "active_version": "859977166421faaa82cff8abf7fd032246a8ffa673702aad2c0d2ed45a8a4df0",
+    "source_hash_on_disk": "cb095f48fdf5aadaa45b74688c4d577200a6271b0d962a9df81d477e79902e0a"
+  }
+}
