@@ -39,7 +39,7 @@ try:
     session.raise_for_status();client.headers["Authorization"]="Bearer "+session.json()["session"]
     csrf=client.get("/api/state").json()["csrf"]
     response=client.post("/api/ideas",headers={"Origin":app.state.origin,"X-CSRF-Token":csrf},json={
-        "text":"工程验证示例：请严格检验BTC/USDT与ETH/USDT共同现货研究，5分钟K线，仅RSI(14)向下穿过30买入、高于55退出，3%止损；不加均线过滤，不新增其他因子。"})
+        "text":"Engineering check example: strictly test a joint BTC/USDT and ETH/USDT spot study on 5-minute bars. Buy only when RSI(14) crosses below 30, exit above 55, 3% stop loss. No moving-average filter and no other factors."})
     response.raise_for_status();idea_id=response.json()["id"]
     result=research.research_cycle(store,idea_id=idea_id)
     assert result["status"]=="REJECTED",result
@@ -47,7 +47,7 @@ try:
     assert trace["reused"] and trace["experiment_id"]==row["id"],trace
     assert effective_spec(trace["selected_spec"])==effective_spec({"template":row["template"],"params":json.loads(row["params"])})
     detail=client.get("/api/ideas/"+str(idea_id));detail.raise_for_status()
-    assert detail.json()["research_summary"]["recommendation"]=="放弃当前配置"
+    assert detail.json()["research_summary"]["recommendation"]=="Discard this configuration"
     assert store.get("loss_pause") and store.get("liquidate")
     assert not store.rows("SELECT * FROM approvals") and not store.get("active_version")
     assert main.get("loss_pause")==baseline["protected_kv"]["loss_pause"]

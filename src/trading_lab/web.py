@@ -10,13 +10,15 @@ import time
 import threading
 
 from fastapi import FastAPI,HTTPException,Request
-from fastapi.responses import FileResponse,JSONResponse
+from fastapi.responses import FileResponse,JSONResponse,Response
 from pydantic import BaseModel,ConfigDict,Field
 
 from .store import ROOT,Store,canonical
 from .reports import state_view
 from .evaluation import explain
 from . import versions
+from . import dashboard
+from . import english
 
 AUTH_FILE=ROOT/"state/auth.key"
 
@@ -37,7 +39,7 @@ def ensure_authkey(path=AUTH_FILE):
 
 def console_link(origin):
     import plistlib
-    target=ROOT/"打开工作台.webloc"
+    target=ROOT/"Open Trading Lab.webloc"
     target.write_bytes(plistlib.dumps({"URL":origin+"/"}))
     target.chmod(0o600)
     return target
@@ -94,7 +96,7 @@ def create_app(store=None,auth_path=AUTH_FILE,*,origin,instance):
         header=request.headers.get("authorization","")
         token=header.removeprefix("Bearer ") if header.startswith("Bearer ") else ""
         if not valid_token(token,key,origin,instance,"session",8*3600):
-            raise HTTPException(401,"请双击本机 Trading Lab.app 安全连接工作台")
+            raise HTTPException(401,"Double-click Trading Lab.app on this Mac to open a secure session")
         return token
 
     def mutation(request):
@@ -140,6 +142,25 @@ def create_app(store=None,auth_path=AUTH_FILE,*,origin,instance):
         response.headers["Content-Security-Policy"]="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'"
         return response
 
+    @app.middleware("http")
+    async def english_only(request:Request,call_next):
+        # Card 55: every JSON reply goes through the English display layer (stored files stay unchanged).
+        response=await call_next(request)
+        if not response.headers.get("content-type","").startswith("application/json"):
+            return response
+        body=b"".join([chunk async for chunk in response.body_iterator])
+        try:
+            data=english.value(json.loads(body))
+        except ValueError:
+            out=Response(body,status_code=response.status_code)
+            out.raw_headers=list(response.raw_headers)
+            return out
+        out=JSONResponse(data,status_code=response.status_code)
+        # Keep every original header (repeated ones such as Set-Cookie included), except the body-specific two.
+        out.raw_headers=[(k,v) for k,v in out.raw_headers if k in (b"content-length",b"content-type")]+\
+                        [(k,v) for k,v in response.raw_headers if k.lower() not in (b"content-length",b"content-type")]
+        return out
+
     @app.get("/")
     def index():
         return FileResponse(ROOT/"web/index.html")
@@ -183,7 +204,7 @@ def create_app(store=None,auth_path=AUTH_FILE,*,origin,instance):
         from .costs import REPORT
         path=ROOT/"reports"/REPORT
         if not path.is_file():
-            return {"status":"NOT_STARTED","reason":"成本报告尚未生成"}
+            return {"status":"NOT_STARTED","reason":"The cost report has not been generated yet"}
         return json.loads(path.read_text())
 
     @app.get("/api/staged")
@@ -192,6 +213,16 @@ def create_app(store=None,auth_path=AUTH_FILE,*,origin,instance):
         path=ROOT/"reports/staged-strategy-study.json"
         result=json.loads(path.read_text()) if path.is_file() else {"status":"NOT_STARTED"}
         return dict(result,kind="STAGED_STUDY")
+
+    @app.get("/api/equity")
+    def equity(request:Request):
+        authenticated(request)
+        return dashboard.equity_history()
+
+    @app.get("/api/verdicts")
+    def verdicts(request:Request):
+        authenticated(request)
+        return dashboard.gate_verdicts()
 
     @app.get("/api/tasks")
     def tasks(request:Request):
@@ -219,7 +250,7 @@ def create_app(store=None,auth_path=AUTH_FILE,*,origin,instance):
     def idea(value:Idea,request:Request):
         mutation(request)
         if len(store.rows("SELECT id FROM ideas WHERE status IN ('PENDING','EVALUATING') LIMIT 100"))>=100:
-            raise HTTPException(409,"研究队列已满")
+            raise HTTPException(409,"The research queue is full")
         with store.transaction() as db:
             cursor=db.execute("INSERT INTO ideas(created,text) VALUES (?,?)",(time.time(),value.text))
             identity=cursor.lastrowid
@@ -270,7 +301,7 @@ def create_app(store=None,auth_path=AUTH_FILE,*,origin,instance):
         return {**result,"status":value["status"],"original_record":value,"research_summary":explain(result),
                 "cost_attribution":describe(result),
                 "research_traces":traces,"trace_status":"LINKED" if traces else "MISSING_PRE_V3",
-                "note":"历史原始记录不改写；没有提案关联时不反推假设"}
+                "note":"Historical raw records are not rewritten; without a proposal link no hypothesis is inferred"}
 
     @app.get("/api/reports/{name}")
     def report(name:str,request:Request):

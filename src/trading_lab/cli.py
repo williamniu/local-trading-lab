@@ -138,7 +138,7 @@ def main():
                 result=ops.open_console()
             except Exception:
                 if args.app:
-                    subprocess.run(["/usr/bin/osascript","-e",'display alert "Trading Lab 暂未就绪" message "无法安全确认本项目工作台。请查看项目 .local/service-error.log；现有账本和风险状态保留。" as critical'],check=False,timeout=30)
+                    subprocess.run(["/usr/bin/osascript","-e",'display alert "Trading Lab is not ready" message "Cannot safely confirm the workbench for this project. See .local/service-error.log in the project; the ledger and risk state are kept." as critical'],check=False,timeout=30)
                     raise SystemExit(1)
                 raise
         elif args.action=="install-app":

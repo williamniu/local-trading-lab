@@ -1,85 +1,85 @@
-# BTC / ETH 现货策略公开研究与账户成本核对
+# BTC / ETH spot strategies: public research and account cost check
 
-核对日期：2026-10-25，America/Chicago。适用：美国伊利诺伊州居民，本地 BTC/ETH 现货模拟，15分钟或日线研究。本文是公开证据筛选及下一阶段建议；没有把论文收益作为本机成绩，没有连接个人账户或改变现有费率。
+Check date: 2026-10-25, America/Chicago. Scope: a resident of Illinois, USA; local BTC/ETH spot paper (simulated) trading; 15-minute or daily research. This document screens public evidence and recommends the next stage. It does not treat returns reported in papers as results on this machine. It does not connect a personal account. It does not change the current fee rates.
 
-## 先纠正当前基线的定位
+## First, correct how the current baseline is framed
 
-EMA25/130、EMA32/200是5分钟K线上的趋势跟随交叉，数字是K线根数，不是天数；目标是跟随已经形成的动量，不是精确抄底摸顶。此前只比较了很窄的两组参数，不能称为全面策略研究。它们适合留下作对照，不该继续充当唯一研究方向。
+EMA25/130 and EMA32/200 are trend-following crossovers on 5-minute candles. The numbers count candles, not days. The goal is to follow momentum that has already formed. The goal is not to buy the exact bottom or sell the exact top. Earlier work compared only two narrow parameter sets. That cannot be called full strategy research. These two sets are good to keep as controls. They should not stay the only research direction.
 
-复杂度不是优势来源。EMA、MACD、RSI大多来自同一价格序列，多放几个指标再任意赋权，可能只是重复计票。应该分别检验方向、市场状态、波动风险、交易成本这些不同作用，并用删去某一模块的对照判断其增量。
+Complexity is not a source of edge. EMA, MACD and RSI mostly come from the same price series. Adding more indicators and weighting them arbitrarily may only count the same vote several times. Test the different roles separately: direction, market state, volatility risk and trading cost. Use controls that remove one module to judge what each module adds.
 
-## 公开证据和可采用方向
+## Public evidence and usable directions
 
-| 方向 | 公开证据与边界 | 对本项目的判断 |
+| Direction | Public evidence and limits | Judgment for this project |
 |---|---|---|
-| 多类规则组合 / 评分 | Deprez、Frömmel（2024）把日内/日线的多类规则组合、处理多重检验并报告成本后样本外结果；不是单一指标截图 | 优先：从少量独立规则家族、等权组合起步，再检验训练期确定的权重；不照搬75,360次搜索 |
-| 日线动量、趋势 / 现金切换 | Liu、Tsyvinski发现加密资产时间序列动量；Hudson、Urquhart的大规模技术规则研究也发现BTC样本外失败 | 优先：低频长期对照，配波动风险约束；不能把较长周期论文结论直接外推到15分钟 |
-| 15分钟突破 + 高周期状态 | 文献包括通道突破、支撑阻力、趋势等规则家族；日内研究同时发现动量和反转，且随市场条件变化 | 优先小规模：15分钟做决策、较高周期辨识状态，成交量/波动/成本作过滤；这是待检验组合，不是论文已证实的同款成品 |
-| 震荡状态下均值回归 | 15分钟反转预印本发现统计显著但毛优势小于示例交易成本 | 次级：先检验震荡识别、滑点与成本，不能裸用RSI超卖或补仓网格 |
-| 波动率 / 流动性风险管理 | Tang、Wang（2022）研究流动性冲击与加密资产风险管理；风险调整本身不是独立买入信号 | 可作风险层研究，固定现有硬限额；首版不因此扩仓或改4500线 |
-| 机器学习评分 + 成本阈值 | Bysik、Ślepaczuk（2026预印本）对小时BTC作滚动验证；无成本时好看、简单符号交易加成本后失败，成本门槛减少换手 | 第二阶段：先线性/等权基准再小模型，冻结样本外权重；预测准确率不是净收益，不先上深度学习 |
-| BTC/ETH相对强弱、组合 | 跨币种动量论文通常用广泛币种池；只持BTC/ETH无法照搬大样本多空因子 | 可作为BTC/ETH/现金三者选择的待检验假设，不能自称市场中性 |
-| 配对套利、资金费率、做市/网格 | 传统配对常需要空头；做市要求排队/成交/逆向选择模型；网格在单边下跌中积累风险 | 现阶段不采纳为首批：与现货只做多、合盖暂停及现有执行模型不匹配 |
+| Combination / scoring of several rule types | Deprez and Frömmel (2024) combine several types of intraday/daily rules. They handle multiple testing and report out-of-sample results after costs. This is not a screenshot of a single indicator | Priority: start from a few independent rule families with equal weights. Then test weights fixed in the training period. Do not copy the 75,360 searches |
+| Daily momentum, trend / cash switching | Liu and Tsyvinski find time-series momentum in crypto assets. The large-scale technical rule study by Hudson and Urquhart also finds that BTC fails out of sample | Priority: a low-frequency long-term control with a volatility risk constraint. Do not extrapolate conclusions from longer-horizon papers directly to 15 minutes |
+| 15-minute breakout + higher-timeframe state | The literature includes rule families such as channel breakouts, support/resistance and trend. Intraday studies find both momentum and reversal, and both change with market conditions | Priority, at small scale: decide on 15 minutes, identify state on a higher timeframe, and filter with volume/volatility/cost. This is a combination still to be tested. It is not a finished product that papers have proven |
+| Mean reversion in ranging states | A 15-minute reversal preprint finds statistical significance, but the gross edge is smaller than the example trading cost | Secondary: first test range detection, slippage and cost. Do not use bare RSI oversold signals or averaging-down grids |
+| Volatility / liquidity risk management | Tang and Wang (2022) study liquidity shocks and crypto asset risk management. Risk adjustment itself is not an independent buy signal | Usable as risk-layer research. Keep the current hard limits fixed. The first version does not grow positions or change the 4500 line because of it |
+| Machine learning scoring + cost threshold | Bysik and Ślepaczuk (2026 preprint) run rolling validation on hourly BTC. Results look good without costs. Simple sign trading fails after costs. A cost threshold reduces turnover | Second stage: first a linear/equal-weight benchmark, then a small model. Freeze out-of-sample weights. Prediction accuracy is not net return. Do not start with deep learning |
+| BTC/ETH relative strength, portfolio | Cross-coin momentum papers usually use a broad coin pool. Holding only BTC/ETH cannot copy large-sample long-short factors | Usable as a hypothesis to test for choosing among BTC, ETH and cash. Do not claim to be market-neutral |
+| Pairs arbitrage, funding rates, market making/grids | Classic pairs trading often needs short positions. Market making needs a queue/fill/adverse-selection model. Grids build up risk in a one-way decline | Not adopted for the first batch at this stage: they do not fit spot long-only, the lid-closed pause and the current execution model |
 
-优先顺序建议：
-1. 日线/4小时的低换手趋势与现金切换，作为低频对照。
-2. 15分钟的状态过滤突破：把方向、波动、成交量和交易成本分开验证。
-3. 小型多规则组合：等权是对照；权重只用训练段确定，样本外不调，BTC与ETH分别展示结果。
+Recommended priority order:
+1. Low-turnover trend and cash switching on daily/4-hour bars, as a low-frequency control.
+2. State-filtered breakout on 15 minutes: validate direction, volatility, volume and trading cost separately.
+3. A small multi-rule combination: equal weights are the control. Weights are set only on the training segment and are not tuned out of sample. Show BTC and ETH results separately.
 
-以上均是研究候选，尚无本机盈利验证或启用资格。原EMA25/130待审包只用于验证基础设施；不将它包装成经过此次文献筛选的优胜策略，未经用户批准不会启用。
+All of the above are research candidates. None has profitability validation on this machine or eligibility to be enabled. The original EMA25/130 pending-review package only validates infrastructure. It is not packaged as a winning strategy from this literature screen. It will not be enabled without user approval.
 
-## 证据卡与反证
+## Evidence cards and counter-evidence
 
-- [Deprez & Frömmel，2024，原作者机构库及开放稿](https://biblio.ugent.be/publication/01HY3C3S169G1N6QNYR55NZMFB)：BTC、Bitstamp、2012–2022数据，成本后多规则组合及样本外检验。支持研究“如何组合和验证规则”，不证明当前BTC/ETH或本项目费率下盈利。
-- [Liu & Tsyvinski，RFS 2021](https://academic.oup.com/rfs/article-abstract/34/6/2689/5912024)：加密资产动量与关注度因子；这里核对原刊摘要，未复现全文实验。
-- [Hudson & Urquhart，Annals of Operations Research 2021](https://link.springer.com/article/10.1007/s10479-019-03357-1)：多类技术规则、数据窥探校正；尤其保留其“BTC样本外没有可预测性”的反例，不只引用摘要中的盈利表述。旧样本不等于今天可交易。
-- [Wen 等，2022，原刊摘要/方法节](https://www.sciencedirect.com/science/article/pii/S1062940822000833)：主要用小时、半小时预测关系，发现动量/反转随跳跃和流动性变化。全文访问受限，未逐表复核；不把它说成15分钟现货净收益证明。
-- [Tang & Wang，2022，原刊摘要](https://www.sciencedirect.com/science/article/pii/S1042444X22000019)：流动性冲击与波动风险管理。摘要的强收益表述不能替代本机数据、费用和无杠杆复现。
-- [Kitron & Wengrowicz，2026预印本](https://arxiv.org/abs/2608.21888)：15分钟反转的统计证据与成本反证；报告毛优势约1.3bp，而示例往返成本5bp。未同行评审，不能当成熟获利产品。
-- [Bysik & Ślepaczuk，2026预印本全文](https://arxiv.org/html/2606.00060v1)：小时BTC滚动预测，比较成本过滤与模型结构；这里采用其研究设计线索，不转述高年化作为预期收益。
-- [Lesa & Hochreiter，2023预印本](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4433530)：配对/协整的成本及持有风险；多空版本不能原样用于当前现货只做多账户。
+- [Deprez & Frömmel, 2024, original authors' institutional repository and open version](https://biblio.ugent.be/publication/01HY3C3S169G1N6QNYR55NZMFB): BTC, Bitstamp, 2012–2022 data, multi-rule combination after costs and out-of-sample tests. It supports research on "how to combine and validate rules". It does not prove profit for current BTC/ETH or at this project's fee rates.
+- [Liu & Tsyvinski, RFS 2021](https://academic.oup.com/rfs/article-abstract/34/6/2689/5912024): crypto asset momentum and attention factors. Here we checked the journal abstract. We did not reproduce the full-text experiments.
+- [Hudson & Urquhart, Annals of Operations Research 2021](https://link.springer.com/article/10.1007/s10479-019-03357-1): many types of technical rules, with data-snooping correction. We especially keep its counter-example that "BTC has no predictability out of sample". We do not quote only the profit statements in the abstract. An old sample does not mean it is tradable today.
+- [Wen et al., 2022, journal abstract/methods section](https://www.sciencedirect.com/science/article/pii/S1062940822000833): mainly uses hourly and half-hourly predictive relations. It finds that momentum/reversal change with jumps and liquidity. Full-text access is restricted. We did not recheck it table by table. We do not present it as proof of net returns on 15-minute spot.
+- [Tang & Wang, 2022, journal abstract](https://www.sciencedirect.com/science/article/pii/S1042444X22000019): liquidity shocks and volatility risk management. The strong return statements in the abstract cannot replace a reproduction with this machine's data, fees and no leverage.
+- [Kitron & Wengrowicz, 2026 preprint](https://arxiv.org/abs/2608.21888): statistical evidence for 15-minute reversal, plus cost counter-evidence. It reports a gross edge of about 1.3bp, while the example round-trip cost is 5bp. It is not peer-reviewed. It cannot be treated as a mature profitable product.
+- [Bysik & Ślepaczuk, 2026 preprint full text](https://arxiv.org/html/2606.00060v1): rolling prediction on hourly BTC, comparing cost filters and model structures. Here we use its research design as a lead. We do not repeat its high annualized returns as an expected return.
+- [Lesa & Hochreiter, 2023 preprint](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4433530): costs and holding risk of pairs/cointegration. The long-short version cannot be used as-is in the current spot long-only account.
 
-全文/机构开放稿、原刊摘要和预印本在以上明确区分。本次没有运行外部代码或独立复现作者收益。没有找到可直接宣布为“公认、对你的成本与环境稳定有效”的即用策略。
+The list above clearly separates full texts/institutional open versions, journal abstracts and preprints. This round did not run external code. It did not independently reproduce the authors' returns. We found no ready-to-use strategy that can be declared "widely accepted and stable for your costs and environment".
 
-## 当前到底模拟了什么账户
+## What account is actually being simulated now
 
-本机读取：
-- 公开行情/历史来源：Coinbase Exchange 的 BTC/USD、ETH/USD。
-- 模拟执行：本地 Freqtrade dry-run、现货、市价路径；没有真实交易平台账户、账号等级或真实资金。
-- 固定手续费：每边0.006，即0.6%，在引擎内计入。
-- 研究额外压力：买入与卖出名义成交额各乘0.0015，即每边0.15%，事后归因，不是交易所收费。
-- 按500美元单边成交额举例，一轮手续费约6美元，额外压力约1.5美元，合计约7.5美元（约1.5%，随卖出名义金额变化）。这是场景，不是你的报价，也不是精确盘口成交保证。
-- 源码：src/trading_lab/engine.py 的 paper_config/backtest；src/trading_lab/research.py 的 protocol；src/trading_lab/costs.py 的 attribute。
-- 现有实验0.6%与[Coinbase Exchange公开最低成交量档的taker 0.6%](https://help.coinbase.com/en/exchange/trading-and-funding/exchange-fees)一致，但个人 Coinbase Advanced 是不同产品，不能据此认定你也收费0.6%。
+Read on this machine:
+- Public market data/history source: Coinbase Exchange BTC/USD and ETH/USD.
+- Paper execution: local Freqtrade dry-run, spot, market-order path. There is no real trading platform account, account tier or real money.
+- Fixed fee: 0.006 per side, that is 0.6%, counted inside the engine.
+- Extra research stress: buy and sell notional fill values are each multiplied by 0.0015, that is 0.15% per side. It is attributed after the fact. It is not an exchange charge.
+- Example with 500 USD notional per side: one round trip has about 6 USD in fees and about 1.5 USD in extra stress, about 7.5 USD in total (about 1.5%, varying with the sell notional). This is a scenario. It is not your quote. It is not an exact order-book fill guarantee.
+- Source code: paper_config/backtest in src/trading_lab/engine.py; protocol in src/trading_lab/research.py; attribute in src/trading_lab/costs.py.
+- The 0.6% in current experiments matches [the taker 0.6% in Coinbase Exchange's lowest public volume tier](https://help.coinbase.com/en/exchange/trading-and-funding/exchange-fees). But personal Coinbase Advanced is a different product. This does not show that you are also charged 0.6%.
 
-原始实验、费用假设与REJECTED结论保留。没有把费率改低后回填历史PASSED；未来必须登记新的、来源明确的费用实验。
+The original experiments, fee assumptions and REJECTED conclusions are kept. We did not lower the fee rate and backfill historical PASSED results. Future work must register a new fee experiment with a clear source.
 
-## 芝加哥个人账户的候选平台
+## Candidate platforms for a personal account in Chicago
 
-以下是2026-10-25读取的公开基础现货费率，每边百分比；不是登录你的账户取得的报价。未申请开户、认证或API密钥。
+Below are the public base spot fee rates read on 2026-10-25, as a percentage per side. They are not quotes obtained by logging in to your account. We did not apply to open an account, verify identity or get API keys.
 
-| 产品/档位 | maker | taker | 对你意味着什么 |
+| Product/tier | maker | taker | What it means for you |
 |---|---:|---:|---|
-| Coinbase Advanced，美国入门 | 0.50% | 0.90% | 个人专业交易界面/API候选；不是本机所用Exchange公开行情接口的账户 |
-| Kraken Pro，Tier 1 | 0.40% | 0.80% | 普通已验证个人现货账户候选；Pro产品名不等于必须付费会员/VIP |
-| Binance.US，普通非BNB/USD现货对 | 0% | 0.02% | 官方支持州清单明确含Illinois，可优先作低费用场景核验；仍需自己的盘口/成交及交易对验证 |
-| Coinbase Exchange，$0–10K近30日成交量 | 0.40% | 0.60% | 仅解释现有场景来源，不据此要求个人开机构账户 |
+| Coinbase Advanced, US entry level | 0.50% | 0.90% | A candidate personal pro trading interface/API. It is not the account behind the Exchange public market data interface used on this machine |
+| Kraken Pro, Tier 1 | 0.40% | 0.80% | A candidate ordinary verified personal spot account. The Pro product name does not mean a paid membership/VIP is required |
+| Binance.US, ordinary non-BNB/USD spot pairs | 0% | 0.02% | The official list of supported states clearly includes Illinois. It can be checked first as the low-fee scenario. Its own order book/fills and trading pairs still need validation |
+| Coinbase Exchange, $0–10K 30-day volume | 0.40% | 0.60% | Only explains the source of the current scenario. It does not require an individual to open an institutional account |
 
-[Coinbase 2026-09-16官方公告](https://www.coinbase.com/blog/were-lowering-fees-for-many-active-traders-on-coinbase-advanced)；[Advanced实际档位规则](https://help.coinbase.com/en/coinbase/trading-and-funding/advanced-trade/advanced-trade-fees)；
-[Kraken当前官方费率](https://www.kraken.com/features/fee-schedule)、[美国居民资格说明](https://support.kraken.com/articles/quick-start-for-clients-in-the-united-states)；
-[Binance.US当前官方费率](https://www.binance.us/fees)、[Illinois支持州证据](https://support.binance.us/en/articles/9842798-list-of-supported-and-unsupported-states-and-regions)。
+[Coinbase 2026-09-16 official announcement](https://www.coinbase.com/blog/were-lowering-fees-for-many-active-traders-on-coinbase-advanced); [Advanced actual tier rules](https://help.coinbase.com/en/coinbase/trading-and-funding/advanced-trade/advanced-trade-fees);
+[Kraken current official fees](https://www.kraken.com/features/fee-schedule), [US resident eligibility notes](https://support.kraken.com/articles/quick-start-for-clients-in-the-united-states);
+[Binance.US current official fees](https://www.binance.us/fees), [Illinois supported-state evidence](https://support.binance.us/en/articles/9842798-list-of-supported-and-unsupported-states-and-regions).
 
-账户要求不是“资金必须5000美元”或“必须VIP”。应是你有资格持有、完成身份/居住信息核验、允许现货和所需API的个人账户；准确档位须以开户后产品/交易对/近30日成交量或资产条件为准。不建议为了降费刷量或购买代币。
-Binance.US与Binance国际站不同；这里不给美国居民套国际站的费率或资格。限价单如果立即成交仍可能是taker，不能一律按maker计费。
-低手续费不等于低总成本：盘口点差、深度、部分成交、最小订单和行情来源必须同场所检验，不能拿Coinbase成交配Binance.US费率宣称可执行。
+The account requirement is not "funds must be 5000 USD" or "must be VIP". It should be a personal account that you are eligible to hold, that has passed identity/residence verification, and that allows spot trading and the needed API. The exact tier depends on the product/trading pair/30-day volume or asset conditions after the account opens. We do not recommend wash volume or buying tokens to lower fees.
+Binance.US is different from the Binance international site. Here we do not apply international-site fees or eligibility to US residents. A limit order that fills immediately can still be a taker. Do not always charge it as a maker.
+Low fees do not mean low total cost. Order-book spread, depth, partial fills, minimum order size and market data source must be tested on the same venue. Do not pair Coinbase fills with Binance.US fees and claim it is executable.
 
-本项目此版仍只做模拟，源码硬拒绝真实凭据和私有交易请求。将来接个人账户不是填入密钥即可启用，需单独批准执行适配及账户风控验证。[Freqtrade交易所说明](https://www.freqtrade.io/en/latest/exchanges/)明确区分binanceus与binance；Coinbase个人Advanced适配不能由当前公共Exchange测试冒充通过。
+This version of the project still only does paper trading. The source code hard-rejects real credentials and private trading requests. Connecting a personal account in the future is not enabled by just entering keys. It needs separate approval of the execution adapter and validation of account risk controls. [Freqtrade exchange notes](https://www.freqtrade.io/en/latest/exchanges/) clearly separate binanceus and binance. A personal Coinbase Advanced adapter cannot be passed off as passing based on the current public Exchange tests.
 
-## 下一阶段最小研究看板草案（尚未批准实现）
+## Draft minimal research kanban for the next stage (implementation not yet approved)
 
-- 卡35 / v6.2研究输入 / 公开研究及账户成本核对 / 本文已交付；未采纳或执行新策略。
-- 卡36 / v6.2待确认 / 场所与成本：用获准场所的公开BTC/ETH行情，保存费率产品/档位/日期及maker/taker假设；保留原0.6%实验；禁止只静态改费用就宣称跨场所成交。
-- 卡37 / v6.2待确认 / 首批三组：低频趋势/现金、15分钟状态突破、小型规则组合；训练只选有限参数/权重，登记后再用未参与选择的数据检验。
-- 卡38 / v6.2待确认 / 数据与检验：当前约半年历史不足以支撑多年日线结论；建议至少覆盖多个牛熊阶段，再确定可获免费完整数据的实际范围。15分钟必须由连续5分钟K线以UTC边界聚合，缺口不填补。
-- 共同验收：现金及风险敞口匹配的买入持有对照；相同成本、持有约束、交易场所和评估段；逐笔费用、换手、回撤和市场状态分段；样本不足/拒绝如实保留。不得用全样本调权后再报告全样本收益。
-- 与正在实施的v6.1分开：卡33/34保持原账户、风险线、既有模板与审批范围。新因子、15分钟/日线执行、新模型、交易所或费用协议尚未获准接入运行。
+- Card 35 / v6.2 research input / public research and account cost check / this document is delivered; no new strategy was adopted or executed.
+- Card 36 / v6.2 pending confirmation / venue and cost: use public BTC/ETH market data from an approved venue. Save the fee product/tier/date and the maker/taker assumption. Keep the original 0.6% experiments. Do not claim cross-venue fills by only changing fees statically.
+- Card 37 / v6.2 pending confirmation / first three groups: low-frequency trend/cash, 15-minute state breakout, small rule combination. Training selects only a limited set of parameters/weights. After registration, test on data that did not take part in selection.
+- Card 38 / v6.2 pending confirmation / data and testing: the current history of about half a year is not enough to support multi-year daily conclusions. We recommend covering at least several bull and bear phases, then setting the actual range for which free complete data is available. 15 minutes must be aggregated from continuous 5-minute candles on UTC boundaries. Gaps are not filled.
+- Shared acceptance: a buy-and-hold control matched on cash and risk exposure; the same costs, holding constraints, trading venue and evaluation segments; per-trade fees, turnover, drawdown and market-state segments; insufficient-sample/rejected outcomes kept as they are. Do not tune weights on the full sample and then report full-sample returns.
+- Kept separate from v6.1, which is being implemented: cards 33/34 keep the original account, risk line, existing templates and approval scope. New factors, 15-minute/daily execution, new models, exchanges or fee agreements are not yet approved to connect to the runtime.

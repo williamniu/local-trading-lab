@@ -1,37 +1,37 @@
-# 对抗式审查记录
+# Adversarial review record
 
-范围：读取实际引擎调用、策略、模型、Web、监督服务、队列、账本、备份和验收路径；用可失败的负例检查，修复后复测。未调用额外代理。完整工程退出码以 reports/verification.json 为准。
+Scope: read the actual engine calls, strategies, model, Web, supervisor service, queue, ledger, backup and acceptance paths. Check them with negative cases that can fail. Retest after fixes. No extra agents were invoked. The full engineering exit codes are defined by reports/verification.json.
 
-|发现的失败路径|已实施修复|证据|
+|Failure path found|Fix implemented|Evidence|
 |---|---|---|
-|Freqtrade 配置错误可能退出码为 0；旧导出可能冒充新成功|每次新目录、检查错误日志、必须有本次导出与哈希|engine.run_engine / read_backtest；真实失败目录保留|
-|策略回调异常时上游默认行为可能允许入口|执行口再次验证，使用短时单次决定；失败转为正常拒绝|test_version_approval|
-|仅凭 PASSED 字样或工程探针版本即可批准|要求真实滚动窗口、封存测试、前视行及导出校验；删除工程批准特例|test_version_approval|
-|历史数据缺口或实时零量填补被当真|只使用共享连续后缀，保留原始缺口；实时缺口/过期/未关K线禁止入口|test_foundation / test_runtime_recovery|
-|委托量当作成交量、旧价格当作确定权益|按 filled 核算；缺少可靠持仓报价则权益未知|test_reconciliation|
-|超时退出状态未知时重复卖出|保存未知意图并阻断同币对重复退出，等待核对|test_runtime_recovery / test_reconciliation|
-|触线后重启或清仓未结束时恢复入口|持久风险锁；只接受本机人工恢复，要求核对、新鲜权益及清仓完成|test_foundation / test_runtime_recovery|
-|旧备份把余额和亏损依据一起回滚|保留最后亏损时间及较新风险锁；旧账本风险隔离，不能凭回滚余额恢复|test_backup|
-|恢复中断留下混合库|恢复哨兵在任何写入前生效；中断保留隔离；验证后结束|test_backup|
-|模型可注入命令、伪造证据或更改风险|固定 JSON 模式、字段白名单、证据ID及有效期；没有工具/代码执行口|test_research_boundary|
-|次日继续实验却换了数据集|任务携带 data_id；不可变清单指向原文件并核验 SHA|data.load_manifest / worker|
-|预算满后丢任务或耗尽错误重试|延期到下一 UTC 日，预算不重置；死任务三次后保留失败|test_runtime_recovery|
-|研究父进程被清理后遗留实验重叠|记录子进程身份，回收本项目孤儿实验，再从检查点恢复|engine / worker；独占锁|
-|不同候选反复探测重叠封存集|每轮一名候选、打开即占用、后续重叠时间拒绝|test_holdout|
-|网页跨站修改或指定 actor 冒充用户|Host/Origin/CSRF、签名会话、禁止额外字段|test_web_security|
-|把进程重启或离线一天算作 Mac 重启/24h|按真实 boot_id 与有效样本间隔累计，长空档/源码变化不通过|test_observation|
-|只有测试标签就自动生成最终验收凭证|要求同一源码工程结果 + 实际24h/重启观察；终态凭证只写一次|test_observation|
+|A Freqtrade configuration error can exit with 0 as the exit code. An old export can pose as a new success.|Use a new directory each time. Check the error log. Require an export and hash from this run.|engine.run_engine / read_backtest; real failure directories are kept|
+|When a strategy callback raises an exception, the upstream default behavior can allow an entry.|Verify again at the execution point. Use a short-lived single-use decision. Turn a failure into a normal rejection.|test_version_approval|
+|Approval was possible with only the word PASSED or with an engineering probe version.|Require real rolling windows, a sealed test, lookahead rows and export checks. Remove the special case for engineering approval.|test_version_approval|
+|Historical data gaps or live zero-volume fills are treated as real.|Use only the shared contiguous suffix. Keep raw gaps. Block entries on live gaps, stale data or unclosed candles.|test_foundation / test_runtime_recovery|
+|The ordered amount is treated as the filled amount. An old price is treated as certain equity.|Count by filled. Without a reliable quote for a position, equity is unknown.|test_reconciliation|
+|A repeated sell happens when a timeout leaves the exit state unknown.|Save the unknown intent. Block repeated exits for the same pair. Wait for reconciliation.|test_runtime_recovery / test_reconciliation|
+|Entries resume after a restart once the line is hit, or while liquidation is unfinished.|Persistent risk lock. Accept only local human recovery. Require reconciliation, fresh equity and completed liquidation.|test_foundation / test_runtime_recovery|
+|An old backup rolls back the balance together with the loss basis.|Keep the last loss time and the newer risk lock. Isolate the risk of the old ledger. Recovery cannot rely on a rolled-back balance.|test_backup|
+|An interrupted restore leaves a mixed database.|The restore sentinel takes effect before any write. An interruption keeps the isolation. The sentinel ends after verification.|test_backup|
+|The model can inject commands, fake evidence or change risk.|Fixed JSON schema, field allowlist, evidence IDs and expiry. No tool or code execution entry point.|test_research_boundary|
+|An experiment continues the next day but with a different dataset.|Each job carries data_id. An immutable manifest points to the original files and verifies the SHA.|data.load_manifest / worker|
+|Jobs are lost when the budget is full, or error retries run out.|Defer to the next UTC day. The budget does not reset. A dead job keeps its failure after 3 attempts.|test_runtime_recovery|
+|Leftover experiments overlap after the research parent process is cleaned up.|Record child process identities. Reclaim orphan experiments of this project. Then resume from the checkpoint.|engine / worker; exclusive lock|
+|Different candidates repeatedly probe overlapping sealed sets.|One candidate per round. Opening a set consumes it. Later overlapping time ranges are rejected.|test_holdout|
+|A cross-site web change, or a specified actor that impersonates the user.|Host/Origin/CSRF, signed sessions, extra fields forbidden.|test_web_security|
+|A process restart or a day offline is counted as a Mac reboot/24h.|Accumulate by real boot_id and valid sample intervals. Long gaps or source changes do not pass.|test_observation|
+|A final acceptance receipt is generated automatically from test labels alone.|Require engineering results from the same source plus actual 24h/reboot observation. The final receipt is written only once.|test_observation|
 
-仍需明确的证据边界：
+Evidence boundaries that still need to be explicit:
 
-- 真实 public orderbook → Freqtrade dry-run 买卖与自动清仓分支已单独验证；部分成交、拒绝与未知意图的极端情况以隔离账本和故障注入验证，不能宣称已经覆盖真实交易所撮合。
-- 回测成本压力是事后扣减；不能证明 Maker 成交、队列位置或冲击成本。当前采用 Taker 假设，没有 Maker 收益主张。
-- ARM64 原生安装和该 Mac 上运行有实际证据，但上游原生 ARM64/通用 Coinbase 接口支持边界仍存在。
-- FreqAI 模型产物存在，但本次零交易，没有增量证据，运行侧明确禁用。
-- 首次冷启动检查未在75秒门槛内通过。失败保留，后续稳定版本恢复检查单独记录，不能覆盖或冒充那次通过。
-- 24h 与真实 Mac 重启尚待时间和用户正常重启/login 产生证据；本文件不把它们标记为完成。
+- Real public orderbook → Freqtrade dry-run buys, sells and the automatic liquidation branch were verified separately. Extreme cases of partial fills, rejections and unknown intents were verified with isolated ledgers and fault injection. We cannot claim that this covers real exchange matching.
+- Backtest cost stress is a post-hoc deduction. It cannot prove Maker fills, queue position or impact cost. The current assumption is Taker. There is no claim of Maker gains.
+- There is actual evidence of a native ARM64 install and of running on this Mac. But upstream boundaries still exist for native ARM64 / general Coinbase interface support.
+- FreqAI model artifacts exist. But this run had zero trades, so there is no incremental evidence. The runtime side explicitly disables it.
+- The first cold start check did not pass within the threshold of 75 seconds. The failure is kept. Later recovery checks on stable versions are recorded separately. They cannot overwrite that failure or pose as a pass of it.
+- 24h and a real Mac reboot still wait for time and for evidence from the user's normal reboot/login. This file does not mark them as complete.
 
-交付前统一检查：首次浏览器/认证超时已保存失败凭证；同一运行源码下连续真实接口探测与全套检查随后通过。浏览器驱动记录方法级时延并在失败时覆盖状态，避免旧截图/旧成功被误读为本轮通过。具体系统负载原因未确认，正式24h观察继续验证。
+Unified check before delivery: the first browser/authentication timeout saved a failure receipt. Under the same running source, consecutive real interface probes and the full check suite then passed. The browser driver records latency per method and overwrites the status on failure. This avoids misreading old screenshots or old successes as a pass of this round. The exact cause in system load is not confirmed. The formal 24h observation continues to verify it.
 
 ## LTL-001 v2 / 2026-10-22
 
@@ -110,14 +110,14 @@ Final source 2d4aa58027ab67d8f28b1de655369c85a223a727ee749f3e8800ac13a960db70: 2
 
 The first strict native-candle download failed and remains preserved. Two symbols each have109 missing/invalid observations in the180-day range. The latest shared contiguous suffix has54 days, so original90-day qualification blocks the full control study and no new strategy package was created. The125-day earlier source segment is a proposed v6.3 preregistered alternative, not silently selected. Existing evidence, old failed rounds and persistent risk flags remain unchanged; no Mac reboot or global setting change.
 
-## v6.3.1卡39：已实施并实际验收
+## v6.3.1 card 39 (implemented and actually accepted)
 
-- 保留原基线、10305条原观察前缀、1850份数据/协议/研究资产及全部原审批/版本；原隔离亏损锁全KV和70.394秒凭证逐项读回一致。
-- 未来/未收盘数据、原生缺口与重复、当前成交量混入均值、Pandas微秒/纳秒差异均有针对验证；原生5分钟边界聚合至15分钟，初始/恢复持续true不能冒充新触发。
-- 被资金/恢复/冷却拦截的信号不补买；原子事务同时消耗信号、预留资金/名额并登记意图，未知结果先核对。并发/最小量/非有限数/费用与步长对抗用例通过。
-- 旧模板4% ROI不继承，新策略无固定/移动止盈；实际原生交易逐笔核对首次成交至退出≤8小时、含成本模型风险≤10美元、500/1000/2不放宽及4完整周期冷却。首次部分成交时间不可证实则持久保护/退出，绝不改用提交时间或重启时间。
-- 不可变包包含实际策略与支持源码，篡改/跨协议/未批准均拒绝；原生ZIP、闸门JSONL、全部5训练记录及冻结选择可回查，未把原REJECTED改成PASSED。
-- 229后端测试与真实认证只读API/桌面手机12检查通过；两次独立Python进程验证真实Freqtrade SQLite元数据、已消费信号、冷却和隔离合成亏损锁。隔离历史重放不当作主账户自然成交或Mac重启。
-- 首次新类型任务在旧worker更新前被误领并失败，无预算/订单消耗；reports/card39-control-first-enqueue-failure.json原样保留。登记已增加等待匹配worker来源的保护，受控升级后重试同一任务，未新建重复任务或洗掉失败。
-- 最终抽查曾在旧工程模板正常K线分析期间触发保守恢复，BTC/ETH健康发布时刻跨越恢复屏障，等待下一次原生刷新；303.482814秒后自然恢复。原未就绪凭证及时间保留，未重启/解除保护/改阈值。本轮未修改既有恢复规则，不宣称始终无中断。
-- 三个独立验证窗96笔、费用后-40.87美元、额外压力137.06美元、压力后-177.93美元、0/3为正；封存/原生前视/递归未因拒绝而开启，不宣称盈利或已完成主账户自然交易闭环。
+- Kept the original baseline, the original prefix of 10305 observation records, 1850 data/protocol/research assets and all original approvals/versions. The full KV of the original isolated loss lock and the receipt of 70.394 seconds were read back and match item by item.
+- Targeted checks cover future/unclosed data, native gaps and duplicates, current volume mixed into the mean, and Pandas microsecond/nanosecond differences. Native boundaries at 5 minutes aggregate to 15 minutes. An initial or recovered persistent true value cannot pose as a new trigger.
+- A signal blocked by funds, recovery or cooldown is not bought later. One atomic transaction consumes the signal, reserves funds and a slot, and registers the intent. An unknown result is reconciled first. Adversarial cases for concurrency, minimum amount, non-finite numbers, fees and step size passed.
+- The old template's 4% ROI is not inherited. The new strategy has no fixed or trailing take-profit. Actual native trades were reconciled one by one: first fill to exit ≤8 hours, risk including the cost model ≤10 USD, 500/1000/2 not relaxed, and a cooldown of 4 full periods. If the time of the first partial fill cannot be proven, the system keeps persistent protection or exits. It never uses the submit time or the restart time instead.
+- The immutable package contains the actual strategy and the supporting source code. Tampering, cross-protocol use and missing approval are all rejected. The native ZIP, the gate JSONL, all 5 training records and the frozen selection can be checked back. The original REJECTED was not changed to PASSED.
+- 229 backend tests passed. 12 checks of the real authenticated read-only API on desktop and phone passed. Two separate Python processes verified the real Freqtrade SQLite metadata, consumed signals, cooldown and the isolated synthetic loss lock. Isolated historical replay does not count as natural fills in the main account or as a Mac reboot.
+- The first job of the new type was wrongly claimed by the old worker before that worker was updated, and the job failed. No budget or orders were consumed. reports/card39-control-first-enqueue-failure.json is kept as is. Registration now has a guard that waits for a worker with a matching source. After a controlled upgrade, the same job was retried. No duplicate job was created, and the failure was not washed out.
+- A final spot check once triggered a conservative recovery while the old engineering template was doing normal candle analysis. The BTC/ETH health publish time crossed the recovery barrier, so the system waited for the next native refresh. It recovered by itself after 303.482814 seconds. The original not-ready receipt and its time are kept. There was no restart, no protection release and no threshold change. This round did not modify existing recovery rules. It does not claim that there is never an interruption.
+- The 3 independent validation windows had 96 trades, -40.87 USD after fees, 137.06 USD of extra stress, -177.93 USD after stress, and 0/3 positive. The sealed set, native lookahead and recursive checks were not opened because of the rejection. There is no claim of profitability or of a completed natural trading loop in the main account.

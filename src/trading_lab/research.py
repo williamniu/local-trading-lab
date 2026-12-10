@@ -167,7 +167,7 @@ def research_cycle(store=None,idea_id=None):
         proposal=Proposal.model_validate(saved["proposal"]);receipt=saved["receipt"];trace=saved["research_trace"]
         manifest=load_manifest(trace["data_id"]);p=protocol(manifest);spec=trace["selected_spec"]
         if trace["code_hash"]!=code_hash() or trace["protocol_id"]!=p["protocol_id"]:
-            result={"status":"NEEDS_CLARIFICATION","reason":"已保存实验的代码或协议发生变化，原映射保留，需重新确认条件"}
+            result={"status":"NEEDS_CLARIFICATION","reason":"The saved experiment's code or protocol changed; the original mapping is kept and the conditions need confirming again"}
             with store.transaction() as db:
                 db.execute("UPDATE ideas SET status='NEEDS_CLARIFICATION',result=? WHERE id=?",(canonical(result),idea["id"]))
             return result
@@ -175,8 +175,8 @@ def research_cycle(store=None,idea_id=None):
         manifest=load_manifest();p=protocol(manifest)
         proposal,receipt=generate_proposal(idea["text"] if idea else None,store,manifest)
         if not proposal:
-            result={"status":"NEEDS_CLARIFICATION","reason":receipt.get("detail","建议需补充条件"),
-                    "model_receipt":receipt,"note":"未执行实验，原文保留，活动策略不变"}
+            result={"status":"NEEDS_CLARIFICATION","reason":receipt.get("detail","The idea needs more detail"),
+                    "model_receipt":receipt,"note":"No experiment ran; the original text is kept and the active strategy is unchanged"}
             if idea:
                 with store.transaction() as db:
                     db.execute("UPDATE ideas SET status='NEEDS_CLARIFICATION',result=? WHERE id=?",
@@ -186,12 +186,12 @@ def research_cycle(store=None,idea_id=None):
         if not idea and prior and prior["status"] not in {"RUNNING","FAILED"}:
             spec=next_untried(store,manifest,p,spec["template"]);selection="next_untried_reviewed_configuration"
             if spec is None:
-                return {"status":"EXHAUSTED","reason":"当前模板已评估，等待新数据或新的可检验假设"}
+                return {"status":"EXHAUSTED","reason":"These templates are already evaluated; waiting for new data or a new testable hypothesis"}
         prior=find_experiment(store,spec,manifest,p)
         trace={"proposal":proposal.model_dump(),"idea_id":idea["id"] if idea else None,
                "selected_spec":spec,"experiment_spec":{"template":prior["template"],"params":json.loads(prior["params"])} if prior else spec,
                "execution_rules":execution_rules(spec),"selection":selection,
-               "model_hypothesis_scope":"待验证假设，不是实际执行规则或已证明收益",
+               "model_hypothesis_scope":"A hypothesis to test, not the rules as run and not a proven return",
                "data_id":manifest["data_id"],"protocol_id":p["protocol_id"],"code_hash":code_hash(),
                "experiment_id":prior["id"] if prior else experiment_identity(spec,manifest,p),
                "reused":bool(prior and prior["status"] not in {"RUNNING","FAILED"})}
@@ -223,7 +223,7 @@ def hyperopt_cycle(store=None,epochs=3,manifest=None):
         identity=digest({"hyperopt":str(paths[0].relative_to(ROOT)),"epoch":index})
         metrics=summarize(trial["results_metrics"],p["train"][0]+86400,p["train"][1],p["fee_per_side"])
         report={"status":"HYPEROPT_TRAIN_ONLY","spec":params,"metrics":metrics,
-                "reason":"仅训练搜索结果，不能直接批准上线","raw_archive":str(paths[0].relative_to(ROOT)),
+                "reason":"Training search result only; cannot be approved directly","raw_archive":str(paths[0].relative_to(ROOT)),
                 "source_hash":config["lab_code_hash"],"epoch":index,"native_loss":trial["loss"]}
         with store.transaction() as db:
             db.execute("INSERT OR IGNORE INTO experiments(id,created,ended,template,params,data_id,code_hash,status,metrics,evidence) VALUES (?,?,?,?,?,?,?,?,?,?)",
@@ -276,7 +276,7 @@ def register_turnover_study(store=None):
         if digest(body)!=plan["id"]:raise ValueError("Study registration checksum failed")
     else:
         m=load_manifest()
-        plan={"registered_at":utc(),"hypothesis":"EMA32/200相对EMA25/130能否减少换手，并改善相同固定成交成本下的样本外结果",
+        plan={"registered_at":utc(),"hypothesis":"Can EMA32/200 cut turnover against EMA25/130 and improve out-of-sample results under the same fixed fill costs?",
             "baseline_data_id":m["data_id"],"baseline_data_end":m["end"],
             "data_selection":"First future validated dataset with end > baseline and neither arm already evaluated; bind once before either run",
             "strategy_code_hash":code_hash(),"measurement_code_sha256":measurement_hash(),
@@ -310,10 +310,10 @@ def run_turnover_study(store,study_id):
         m=load_manifest()
         if m["end"]<=plan["baseline_data_end"]:
             retry=max(time.time()+60,plan["baseline_data_end"]+86400+2)
-            return save({"status":"WAITING_DATA","reason":"等下一份完整新数据，两组都会重新运行；不拿历史25/130当对照", "retry_at":retry})
+            return save({"status":"WAITING_DATA","reason":"Waiting for the next complete new data; both settings will rerun. The historical 25/130 run is not used as the control", "retry_at":retry})
         p=protocol(m)
         if any(find_experiment(store,v,m,p) for v in plan["variants"]):
-            return save({"status":"WAITING_DATA","reason":"新数据已有一组历史实验，等待下一份共同新数据，防止复用先验结果", "retry_at":(int(time.time()//86400)+1)*86400+2})
+            return save({"status":"WAITING_DATA","reason":"The new data already has one historical experiment; waiting for the next shared new data so earlier results are not reused", "retry_at":(int(time.time()//86400)+1)*86400+2})
         bound={"study_id":study_id,"bound_at":utc(),"data_id":m["data_id"],"data_end":m["end"],
                "data_files":{k:{n:v[n] for n in ("file","sha256")} for k,v in m["pairs"].items()},
                "protocol":p,"strategy_code_hash":code_hash(),"measurement_code_sha256":measurement_hash()}
@@ -340,19 +340,19 @@ def run_turnover_study(store,study_id):
         needed+=4-completed
     day=time.strftime("%Y-%m-%d",time.gmtime());rows=store.rows("SELECT used FROM budgets WHERE day=?",(day,));used=rows[0]["used"] if rows else 0
     if used+needed>20:
-        return save({"status":"WAITING_BUDGET","reason":f"同一固定数据两组共需剩余{needed}试验单位，今日已用{used}/20；保留绑定等待正常额度", "retry_at":(int(time.time()//86400)+1)*86400+2,"binding_id":bound["id"],"data_id":m["data_id"]})
+        return save({"status":"WAITING_BUDGET","reason":f"Both settings on the same fixed data need {needed} more trial units; {used}/20 used today. The binding is kept until budget is available", "retry_at":(int(time.time()//86400)+1)*86400+2,"binding_id":bound["id"],"data_id":m["data_id"]})
     results=[]
     for variant in plan["variants"]:
         result=evaluate(variant,store,m)
         results.append({"spec":variant,"experiment_id":result["experiment"],"status":result["status"],
                         "reason":result["reason"],"cost_attribution":describe(result,False)})
-        save({"status":"RUNNING","reason":"按原预算与持久窗口检查点执行同数据两组", "binding_id":bound["id"],"data_id":m["data_id"],"results":results})
+        save({"status":"RUNNING","reason":"Running both settings on the same data, within the budget and with durable window checkpoints", "binding_id":bound["id"],"data_id":m["data_id"],"results":results})
     verified=all(r["cost_attribution"]["status"]=="VERIFIED" for r in results)
     if verified:
         low,base=[r["cost_attribution"]["validation_totals"] for r in results]
-        conclusion=(f"32/200交易{low['trade_count']}笔，25/130交易{base['trade_count']}笔；32/200成本后较25/130差额{low['net_usd']-base['net_usd']:+.2f}美元。"
-                    "两组资格以原规则为准，少亏不能晋级，活动版本仍需用户批准。")
-    else:conclusion="对照回测已结束，但成本证据不完整；不能将其标成归因完成或策略通过。"
+        conclusion=(f"32/200 made {low['trade_count']} trades, 25/130 made {base['trade_count']}; after costs 32/200 differs from 25/130 by {low['net_usd']-base['net_usd']:+.2f} USD. "
+                    "Eligibility follows the original rules: losing less is not a promotion, and the active version still needs your approval.")
+    else:conclusion="The control backtest finished, but the cost evidence is incomplete; it cannot be marked as attributed or as a passing strategy."
     return save({"status":"COMPLETED" if verified else "PARTIAL","reason":conclusion,
                  "binding_id":bound["id"],"data_id":m["data_id"],"protocol_id":p["protocol_id"],"results":results})
 

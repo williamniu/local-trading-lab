@@ -22,7 +22,7 @@ timings=[]
 complete=False
 (ROOT/"reports/ui-check.json").write_text(json.dumps({"status":"RUNNING","started_at":time.time()}))
 def persist():
-    passed=complete and all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] and r["human_summary"] and r["isolated_idea_detail"] and r["dialog_no_overflow"] and r["independent_acceptance"] and r["tasks_dialog"] and r["cost_dialog"] for r in results)
+    passed=complete and all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] and r["human_summary"] and r["isolated_idea_detail"] and r["dialog_no_overflow"] and r["independent_acceptance"] and r["tasks_dialog"] and r["cost_dialog"] and r["first_screen"] for r in results)
     (ROOT/"reports/ui-check.json").write_text(json.dumps({"status":"PASSED" if passed else "FAILED", "results":results,"timings":timings},ensure_ascii=False,indent=2))
 atexit.register(persist)
 for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,True)):
@@ -68,6 +68,12 @@ for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,T
                     ready=evaluate("Boolean(document.getElementById('workspace') && !document.getElementById('workspace').classList.contains('hidden') && document.getElementById('equity').textContent.includes('USDT'))")
                     if ready:break
                     time.sleep(.1)
+                # Card 53: the first screen shows the paper account against the loss latch and the gate verdicts.
+                first_screen=False
+                for _ in range(60):
+                    first_screen=evaluate("document.querySelectorAll('#verdicts tr').length===3 && Boolean(document.querySelector('#chart svg path.eq-line')) && /above the loss latch|Loss latch engaged/.test(document.getElementById('latchgap').textContent) && document.getElementById('gatehead').textContent.includes('of 3 passed')")
+                    if first_screen:break
+                    time.sleep(.1)
                 metrics=evaluate("({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.getBoundingClientRect().width,equity:document.getElementById('equity')?.textContent})")
                 capture=call("Page.captureScreenshot",{"format":"png","captureBeyondViewport":False})
                 screenshot=ROOT/"reports"/("ui-"+name+".png")
@@ -87,18 +93,18 @@ for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,T
                         detail=evaluate("Boolean(document.getElementById('detail')?.open && Boolean(JSON.parse(document.getElementById('detailtext').textContent).status))")
                         if detail:break
                         time.sleep(.1)
-                human=evaluate("Boolean(document.getElementById('detailbrief')?.textContent.includes('证据不足') || document.getElementById('detailbrief')?.textContent.includes('放弃当前配置'))")
+                human=evaluate("Boolean(document.getElementById('detailbrief')?.textContent.includes('Insufficient evidence') || document.getElementById('detailbrief')?.textContent.includes('Discard this configuration'))")
                 evaluate("document.getElementById('close').click()")
                 probe=json.loads((ROOT/"reports/research-v3-latest.json").read_text())
                 assert probe["passed"]
                 isolated={"research_summary":probe["summary"],"research_trace":probe["trace"]}
                 evaluate("detail("+json.dumps(isolated)+")")
-                idea_detail=evaluate("Boolean(document.getElementById('detailbrief').textContent.includes('模型假设（待验证）') && document.getElementById('detailbrief').textContent.includes('实际入场：') && document.getElementById('detailbrief').textContent.includes('复用已有实验'))")
+                idea_detail=evaluate("Boolean(document.getElementById('detailbrief').textContent.includes('Model hypothesis (unverified)') && document.getElementById('detailbrief').textContent.includes('Entry as run:') && document.getElementById('detailbrief').textContent.includes('Reused an existing experiment'))")
                 dialog_fits=evaluate("document.getElementById('detail').scrollWidth<=document.getElementById('detail').clientWidth+1")
                 capture=call("Page.captureScreenshot",{"format":"png","captureBeyondViewport":False})
                 (ROOT/"reports"/("ui-research-"+name+".png")).write_bytes(base64.b64decode(capture["data"]))
-                timing=evaluate("Boolean(document.getElementById('timing')?.textContent.includes('完整就绪'))")
-                independent=evaluate("Boolean(document.getElementById('entryscope')?.textContent.includes('旧版70.394秒') && document.getElementById('entryscope').textContent.includes('新版登录恢复耗时待') && document.getElementById('timing').textContent.includes('B · 连续稳定运行'))")
+                timing=evaluate("Boolean(document.getElementById('timing')?.textContent.includes('fully ready'))")
+                independent=evaluate("Boolean(document.getElementById('entryscope')?.textContent.includes('old 70.394 s') && document.getElementById('entryscope').textContent.includes('new login recovery time is still to be measured') && document.getElementById('timing').textContent.includes('B · Continuous stable run'))")
                 evaluate("document.getElementById('close').click();document.getElementById('tasks').click()")
                 tasks=False
                 for _ in range(50):
@@ -108,12 +114,12 @@ for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,T
                 evaluate("document.getElementById('close').click();document.getElementById('costs').click()")
                 cost=False
                 for _ in range(50):
-                    cost=evaluate("Boolean(document.getElementById('detail').open && document.getElementById('detailbrief').textContent.includes('价格毛收益') && document.getElementById('detailbrief').textContent.includes('原生费用') && document.getElementById('detailbrief').textContent.includes('EMA32/200'))")
+                    cost=evaluate("Boolean(document.getElementById('detail').open && document.getElementById('detailbrief').textContent.includes('price gross') && document.getElementById('detailbrief').textContent.includes('native fees') && document.getElementById('detailbrief').textContent.includes('EMA32/200'))")
                     if cost:break
                     time.sleep(.1)
                 capture=call("Page.captureScreenshot",{"format":"png","captureBeyondViewport":False})
                 (ROOT/"reports"/("ui-costs-"+name+".png")).write_bytes(base64.b64decode(capture["data"]))
-                result={"independent_acceptance":independent,"tasks_dialog":tasks,"cost_dialog":cost,"view":name,"ready":ready,"metrics":metrics,"report_dialog":detail,"timing_present":timing,"history_dialog":history,
+                result={"first_screen":first_screen,"independent_acceptance":independent,"tasks_dialog":tasks,"cost_dialog":cost,"view":name,"ready":ready,"metrics":metrics,"report_dialog":detail,"timing_present":timing,"history_dialog":history,
                         "human_summary":human,"isolated_idea_detail":idea_detail,"dialog_no_overflow":dialog_fits,
                         "idea_scope":"Isolated engineering receipt rendered; no production idea submitted",
                         "no_horizontal_overflow":metrics["scrollWidth"]<=width+1,"screenshot":str(screenshot)}
@@ -125,5 +131,5 @@ for name,width,height,mobile in (("desktop",1440,1100,False),("mobile",390,844,T
 complete=True
 persist()
 print(json.dumps(results,ensure_ascii=False,indent=2))
-if not all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] and r["human_summary"] and r["isolated_idea_detail"] and r["dialog_no_overflow"] and r["independent_acceptance"] and r["tasks_dialog"] and r["cost_dialog"] for r in results):
+if not all(r["ready"] and r["report_dialog"] and r["no_horizontal_overflow"] and r["timing_present"] and r["history_dialog"] and r["human_summary"] and r["isolated_idea_detail"] and r["dialog_no_overflow"] and r["independent_acceptance"] and r["tasks_dialog"] and r["cost_dialog"] and r["first_screen"] for r in results):
     raise SystemExit(1)

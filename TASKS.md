@@ -1,85 +1,85 @@
 # LTL-001 / Local Trading Lab
 
-> 最新交付（2026-10-25 Chicago）：LTL-001 v6.3.1卡39已完成工程、125日实际研究和具体实验待审包交付；229后端测试、桌面/手机真实界面及独立SQLite新进程读回通过。三版训练对照、5组原生Hyperopt、固定基线四窗均已实际结束；独立验证96笔，费用后-40.87美元、压力后-177.93美元，仍REJECTED、封存未打开。主账本5000美元/0订单，4500美元持久线与全部原始资产保留，未经具体包批准不启用。未重启Mac，不再等待连续24小时。
+> Latest delivery (2026-10-25 Chicago): LTL-001 v6.3.1 card 39 delivered its engineering work, 125 days of actual research and a concrete experiment package awaiting review. 229 backend tests passed. Real desktop/phone UI checks passed. Readback from an independent new SQLite process passed. The three training comparison versions, 5 native Hyperopt groups and all four fixed-baseline windows actually finished. Independent validation had 96 trades: -40.87 USD after fees and -177.93 USD under stress. It is still REJECTED, and the seal is still unopened. The main ledger holds 5000 USD with 0 orders. The persistent 4500 USD line and all original assets are kept. Nothing is enabled without approval of a specific package. The Mac was not restarted. We no longer wait for 24 continuous hours.
 
-> 当前：v3真实重启自动恢复70.394秒，已通过120秒门槛。r0004因重启前合盖休眠存档BLOCKED；同源码r0005自2026-10-22 19:37:31 Chicago重新观察，24健康小时及新轮内重启尚待完成。旧记录完整保留。
+> Current: v3 automatic recovery after a real reboot took 70.394 seconds. It passed the 120 second gate. r0004 was archived as BLOCKED because the lid was closed and the Mac slept before the reboot. r0005 runs the same source and restarted observation at 2026-10-22 19:37:31 Chicago. 24 healthy hours and a reboot inside the new round are still pending. Old records are kept in full.
 
-计划 v1；用户批准：“确认无误，开始执行。开启对抗式审查即可”。
-状态：工程验收与真实Mac登录后自动恢复已验证；当前24小时观察含超限重启空档，未满足终态条件。源代码冻结版本以 reports/verification.json 为准。
-范围：独立本地项目，BTC/ETH 现货模拟，无实盘、云模型、付费调用或对其他项目的修改。
+Plan v1. User approval: "Confirmed, no errors. Start execution. Turning on adversarial review is enough."
+Status: engineering acceptance and automatic recovery after a real Mac login are verified. The current 24-hour observation contains a reboot gap over the limit. It does not meet the final-state condition. The frozen source version is the one in reports/verification.json.
+Scope: an independent local project. BTC/ETH spot simulation. No live trading, cloud models, paid calls or changes to other projects.
 
-## 验收目标
+## Acceptance goals
 
-自动研究 → 真实行情回测 → 有据筛选 → 人工批准版本 → 模拟订单 → 核对/复盘 → 下一轮实验。
-运行恢复不依赖打开终端。亏损触线清仓并持久暂停，研究继续；重启不得解除。
-最后一关为至少24小时实际活动观察与一次用户发起的真实Mac重启/login；这两项必须有实际证据。
+Automatic research → backtests on real market data → evidence-based screening → human-approved versions → simulated orders → reconciliation/review → next round of experiments.
+Recovery does not depend on opening a terminal. When the loss line is hit, the system liquidates and pauses persistently. Research continues. A restart must not clear the pause.
+The last gate is at least 24 hours of observed actual activity and one real Mac reboot/login started by the user. Both need actual evidence.
 
-## Checklist 与状态
+## Checklist and status
 
-以下卡片共享计划版本 v1；每项列出动作范围、可观察验收及当前证据。
+All cards below share plan version v1. Each item lists its action scope, its observable acceptance and its current evidence.
 
-|编号|标题/目标与范围|已执行动作及可观察结果|状态|
+|No.|Title / goal and scope|Actions done and observable results|Status|
 |---|---|---|---|
-|01|独立仓库与项目文档|新Git根/分支；README、架构、假设、决策和验证文件保存并核对|已验证|
-|02|ARM64、依赖与许可|项目Python3.12/Freqtrade2026.9实际运行，uv.lock，112个已安装分发元数据/许可归档|已验证；上游支持限制已记录|
-|03|仅模拟边界|实盘、凭据、合约和私有端点负例拒绝；运行 dry_run=true|已验证|
-|04|行情及来源|原始响应/源文件/质量报告/哈希/数据版本；166天共同完整区间|已验证|
-|05|历史与实时质量|缺口/冲突/零量/过期/未关闭K线拒绝，无填平|已验证|
-|06|可解释策略|EMA趋势与RSI回归；已知输入与前缀测试|已验证|
-|07|时间切分与封存|预登记训练+三验证+封存；purge/唯一封存/不重叠测试|已验证；封存仍未打开|
-|08|实际回测|训练及三项滚动验证均有Freqtrade原始导出与日志|已验证|
-|09|基准、成本和指标|现金/等权持有基准、费用、事后滑点压力、换手/暴露/回撤|已验证；非成交路径重放|
-|10|前视与泄漏|两类模板官方lookahead-analysis通过，自身前缀/标签边界测试通过|已验证；非穷尽证明|
-|11|模拟订单生命周期|独立账本用真实公开订单簿完成买卖；部分成交/拒绝/未知通过隔离夹具|分层验证通过，非真实交易所撮合|
-|12|账本核对|按filled/费用/新鲜买一价核算；重复、孤立订单、未知意图阻断|已验证|
-|13|持久亏损清仓|4500固定线、重开状态持久、同一退出分支真实dry-run；阈值明确合成注入|已验证|
-|14|人工控制|本地认证暂停、清仓、批准恢复；清仓未完/预算回滚不能解除|已验证|
-|15|持久任务与检查点|原数据ID、窗口快照、预算、去重/延期、崩溃接管|已验证|
-|16|故障恢复|本项目监督进程实际强杀后接管，研究错误隔离；模型/网络错误负例|已验证到进程层|
-|17|受约束本地模型|实际36.266秒提案；严格字段/来源/有效期/注入拒绝|已验证通路；非策略有效性|
-|18|个人见解接口|中文输入保留原文、排队、受约束假设；无法解析标记待澄清|已验证接口及边界|
-|19|自动实验与Hyperopt|自主研究完成，原生3轮搜索全部登记；19/20预算，后续自动延期|已验证|
-|20|不可变版本审批|报告/源代码/导出绑定；拒绝版本和伪通过不可批准，空仓切换|已验证控制路径；当前无合格候选|
-|21|FreqAI增量候选|8个实际模型、同窗比较，0交易无增量，保持禁用|候选试验已完成，未获晋级|
-|22|中文工作台与报告|真实状态与中文简报、审批/控制、桌面/手机CDP和CSRF检查|已验证；统一凭证通过|
-|23|登录自启动与恢复|真实Mac重启/login后自动恢复，三进程各一份；研究/账本/风险状态一致；启动事件耗时249.6秒需跟进|恢复与状态保留已验证；耗时偏长|
-|24|备份恢复|SQLite/hash/隔离还原/较新亏损锁/旧备份风险隔离/中断保持测试|已验证；主环境备份与隔离还原匹配|
-|25|24h、Mac重启与交付|真实重启已记录；当前轮含1237.8秒重启空档，超过现有600秒门槛|程序仍OBSERVING；当前轮不能达成终态|
+|01|Independent repository and project documents|New Git root/branch. README, architecture, assumptions, decisions and validation files saved and checked|Verified|
+|02|ARM64, dependencies and licenses|Project Python3.12/Freqtrade2026.9 actually runs. uv.lock. Metadata/licenses of 112 installed distributions archived|Verified. Upstream support limits recorded|
+|03|Paper-only boundary|Negative cases for live trading, credentials, futures and private endpoints are rejected. Runs with dry_run=true|Verified|
+|04|Market data and sources|Raw responses/source files/quality reports/hashes/data versions. 166 days of shared complete range|Verified|
+|05|Historical and live quality|Gaps/conflicts/zero volume/stale data/unclosed candles are rejected. No filling|Verified|
+|06|Explainable strategies|EMA trend and RSI reversion. Known-input and prefix tests|Verified|
+|07|Time splits and seal|Pre-registered training + three validations + seal. Purge/single-seal/no-overlap tests|Verified. The seal is still unopened|
+|08|Actual backtests|Training and all three rolling validations have raw Freqtrade exports and logs|Verified|
+|09|Benchmarks, costs and metrics|Cash/equal-weight buy-and-hold benchmarks, fees, after-the-fact slippage stress, turnover/exposure/drawdown|Verified. Not a fill-path replay|
+|10|Lookahead and leakage|Official lookahead-analysis passed for both template types. Our own prefix/label boundary tests passed|Verified. Not an exhaustive proof|
+|11|Simulated order lifecycle|An independent ledger completed a buy and a sell against the real public order book. Partial fills/rejections/unknowns passed via isolated fixtures|Layered verification passed. Not real exchange matching|
+|12|Ledger reconciliation|Accounts by filled/fees/fresh best bid. Duplicates, orphan orders and unknown intents are blocked|Verified|
+|13|Persistent loss liquidation|Fixed 4500 line. State persists across reopen. Real dry-run through the same exit branch. Threshold injected as an explicitly synthetic value|Verified|
+|14|Human controls|Locally authenticated pause, liquidation and approved recovery. An unfinished liquidation or a budget rollback cannot clear it|Verified|
+|15|Persistent jobs and checkpoints|Original data IDs, window snapshots, budgets, dedup/deferral, crash takeover|Verified|
+|16|Failure recovery|Takeover after this project's supervisor process was actually force-killed. Research errors isolated. Negative cases for model/network errors|Verified up to the process layer|
+|17|Constrained local model|Actual proposal in 36.266 seconds. Strict field/source/expiry/injection rejection|Path verified. Not strategy validity|
+|18|Personal insight interface|Chinese input keeps the original text, is queued and becomes a constrained hypothesis. Unparseable input is marked as needing clarification|Interface and boundaries verified|
+|19|Automatic experiments and Hyperopt|Autonomous research finished. All 3 native search rounds registered. 19/20 budget, later jobs deferred automatically|Verified|
+|20|Immutable version approval|Reports/source code/exports bound. Rejected versions and fake passes cannot be approved. Switch only when flat|Control path verified. No qualified candidate now|
+|21|FreqAI incremental candidate|8 actual models, same-window comparison. 0 trades, no increment, kept disabled|Candidate trial done. Not promoted|
+|22|Chinese workbench and reports|Real status and Chinese briefings, approval/controls, desktop/phone CDP and CSRF checks|Verified. Unified evidence passed|
+|23|Login autostart and recovery|Automatic recovery after a real Mac reboot/login. One copy of each of the three processes. Research/ledger/risk state consistent. The startup event took 249.6 seconds and needs follow-up|Recovery and state preservation verified. Duration too long|
+|24|Backup and restore|SQLite/hash/isolated restore/newer loss lock/old backup risk isolation/interruption-hold tests|Verified. Main environment backup matches the isolated restore|
+|25|24h, Mac reboot and delivery|Real reboot recorded. The current round has a reboot gap of 1237.8 seconds, above the existing 600 second gate|Program still OBSERVING. The current round cannot reach the final state|
 
-## 关键假设与依赖
+## Key assumptions and dependencies
 
-- 机器开机、联网、不休眠且用户已登录。launchd不能在断电或退出登录期间运行。
-- 监督与执行不依赖研究模型；Ollama不可用时明确降级。固定模版研究继续，个人见解不被静默替换。
-- 亏损是初始5000的固定4500线，不能通过重启或旧备份恢复重置。清仓依赖实际可用报价与引擎。
-- 02/04先于研究；03/12/13先于无人值守执行。23/25必须另外有真实运行证据。
-- 原生ARM64及通用coinbaseexchange不是上游全面支持认证，兼容范围锁定于当前版本与本机实际证据。
-- 没有远端、推送、发布或实盘授权；不执行这些操作。
+- The machine is on, online, not sleeping, and the user is logged in. launchd cannot run during a power loss or while logged out.
+- Supervision and execution do not depend on the research model. When Ollama is unavailable, the system degrades explicitly. Fixed-template research continues. Personal insights are not silently replaced.
+- The loss line is a fixed 4500 line against the initial 5000. A restart or an old backup restore cannot reset it. Liquidation depends on actually available quotes and the engine.
+- 02/04 come before research. 03/12/13 come before unattended execution. 23/25 also need real run evidence.
+- Native ARM64 and the generic coinbaseexchange are not fully certified by upstream. The compatibility scope is locked to the current versions and actual evidence on this machine.
+- There is no authorization for remotes, pushes, publication or live trading. None of these are done.
 
-## 待澄清/外部依赖
+## Open questions / external dependencies
 
-当前实现没有待澄清问题。最终验收仍依赖时间经过及用户一次正常Mac重启并登录；程序自动记录，不要求手动终端操作。无需重新批准已授权开发范围。
+The current implementation has no open questions. Final acceptance still depends on time passing and one normal Mac reboot and login by the user. The program records this automatically. It needs no manual terminal action. The authorized development scope needs no new approval.
 
-## 剩余证据与闭环
+## Remaining evidence and closure
 
-- 统一工程凭证：reports/verification.json，任一步失败则整项不通过。
-- 观察状态：工作台“运行观察”及 lab acceptance report。
-- 最终凭证：仅在24h实际活动、真实boot_id变化、空档/健康/源码门槛全部满足时自动写 reports/acceptance-final.json。
-- 不把工程通过写成策略盈利、实盘可用或机器重启已通过。详见 docs/VALIDATION.md、docs/ADVERSARIAL_REVIEW.md。
+- Unified engineering evidence: reports/verification.json. If any step fails, the whole item fails.
+- Observation status: "Run observation" in the workbench and lab acceptance report.
+- Final evidence: reports/acceptance-final.json is written automatically only when 24h of actual activity, a real boot_id change and all gap/health/source gates are met.
+- Engineering passes are not written as strategy profit, live-trading readiness or a passed machine reboot. See docs/VALIDATION.md and docs/ADVERSARIAL_REVIEW.md.
 
-## 交付时读回
+## Readback at delivery
 
-工程凭证9项全部通过，pytest 60 passed。源代码与三个运行进程版本一致。
-实际观察开始时间：2026-10-22T04:33:37.897185+00:00；机器重启尚未发生。
-提交文档不改变运行源码哈希。状态以最新观察报告为准。
+All 9 engineering evidence items passed. pytest 60 passed. The source code matches the versions of the three running processes.
+Actual observation start time: 2026-10-22T04:33:37.897185+00:00. No machine reboot has happened yet.
+Committing documents does not change the running source hash. The latest observation report is the source of truth for status.
 
-## 2026-10-22 真实重启读回
+## 2026-10-22 real reboot readback
 
-- OS bootsessionuuid 确实变化，用户01:16 Chicago登录记录与launchd启动证据已核对。本次检查没有手动启动任何服务。
-- 与重启前已验证备份逐表比较：5任务、6实验、3版本及审批/见解/订单意图/预算全部行值一致，主模拟交易/订单表一致。21个版本与回测文件哈希一致。
-- 主账户5000美元，无持仓/订单、核对一致；主风险锁均与重启前相同（未触发）。隔离验证账户已有loss_pause=true和liquidate=true跨本次真实重启保留。
-- 检查凭证：reports/reboot-check-20261022.json。
-- 恢复偏慢：服务进程01:17:05创建，01:21:14记录启动，相差249.6秒。机器01:02启动、01:16才有console登录记录，不能把全部离线空档归因于服务。
-- 当前观察保留1237.8秒重启空档，现有代码要求无大于600秒重启空档，因此单纯继续累计时间不会使这一轮通过。未清空原记录或放宽门槛；需要后续处理恢复耗时与重新观察方式。
+- The OS bootsessionuuid really changed. The user's 01:16 Chicago login record and the launchd startup evidence were checked. This check did not start any service manually.
+- Table-by-table comparison with the verified pre-reboot backup: 5 jobs, 6 experiments, 3 versions and the approvals/insights/order intents/budgets all have equal row values. The main simulated trade/order tables match. The hashes of 21 version and backtest files match.
+- The main account holds 5000 USD, with no positions/orders, and reconciliation matches. All main risk locks are the same as before the reboot (not triggered). The isolated validation account kept loss_pause=true and liquidate=true across this real reboot.
+- Check evidence: reports/reboot-check-20261022.json.
+- Recovery is slow: the service process was created at 01:17:05 and recorded startup at 01:21:14, 249.6 seconds apart. The machine booted at 01:02 and had a console login record only at 01:16. So the whole offline gap cannot be blamed on the service.
+- The current observation keeps a reboot gap of 1237.8 seconds. The existing code requires no reboot gap above 600 seconds. So simply accumulating more time will not make this round pass. The original records were not cleared and the gate was not relaxed. Recovery time and the way of re-observing need later work.
 
 ## LTL-001 v2 / approved execution
 
@@ -103,722 +103,722 @@ Within approved card 23B (own LaunchAgent only), change ProcessType Background t
 Standard correction readback: all other plist fields and protected risk keys equal; actual launchd classification daemon (3). Current source 36dbfb4a7b3e94e66e105df84f6c15ba3c4af25116a83f538637087b1eaf1c3e; source-bound verification passed. r0003 is a new measured round, not a reset of financial state. r0002 retains its real 516.196s deadline failure and actual clamshell-sleep discrepancies.
 
 
-## LTL-001 v3 / 研究可信度补齐 — 工程通过，持续观察中
+## LTL-001 v3 / Closing research credibility gaps — engineering passed, observation ongoing
 
-计划版本：v3（2026-10-22 Chicago）。状态：工程验证通过，真实重启及24健康小时观察中；用户针对本版明确回复“好，没有问题，执行吧。”，执行授权已确认。v1/v2 原记录、已授权工作和当前后台运行继续保留。
+Plan version: v3 (2026-10-22 Chicago). Status: engineering verification passed. The real reboot and 24 healthy hours are under observation. For this version the user explicitly replied: "OK, no problem, go ahead." Execution authorization is confirmed. The original v1/v2 records, the authorized work and the current background run are all kept.
 
-### 当前核对结果
+### Current check results
 
-2026-10-22T22:45:19Z 实测：分支 codex/local-trading-lab，提交 45c4f85；工作区核对前干净；运行源码哈希 36dbfb4a7b3e94e66e105df84f6c15ba3c4af25116a83f538637087b1eaf1c3e。完整健康门槛 11/11 为真。现有同源码工程凭证为 84 tests、10/10 checks passed（2026-10-22T21:28:59Z），本次未重跑或冒充新测试。
+Measured at 2026-10-22T22:45:19Z: branch codex/local-trading-lab, commit 45c4f85. The worktree was clean before the check. Running source hash 36dbfb4a7b3e94e66e105df84f6c15ba3c4af25116a83f538637087b1eaf1c3e. The full health gate is 11/11 true. The existing engineering evidence for the same source is 84 tests and 10/10 checks passed (2026-10-22T21:28:59Z). This check did not rerun them or pass them off as new tests.
 
-|模块|实际已实现|尚欠缺或尚未实测|
+|Module|Actually implemented|Still missing or not yet measured|
 |---|---|---|
-|数据/回测/筛选|166天共同完整行情、两类策略、训练/三验证/封存边界、基准成本、Hyperopt、候选审批|不同市场阶段的系统归因仍不完整；目前没有合格候选，封存未打开|
-|模拟执行/风控|隔离真实公开报价买卖、账本核对、4500固定线清仓与持久暂停、人工恢复|主账户仍5000美元、0订单/交易/持仓；合格研究候选获人工批准后在主账户执行的自然闭环尚未发生|
-|研究 Agent/个人见解|实际本地模型提案、固定模板、持久队列、个人中文输入与受限结构校验|文字假设与实际规则可能不一致；研究筛选理由较粗；生产个人见解数为0，不能声称真实个人见解全链路已观察|
-|报告/工作台|真实状态、中文简报、实验详情、订单复盘结构、风险与审批操作|仍需补足可读的失败指标、来源追溯与个人见解结果详情|
-|常驻与恢复|登录自启动、进程恢复、账本/风险保留、独立观察轮、离线/恢复分开计时|Standard修正后真实登录<=120秒尚待新物理重启；24健康小时尚未达到|
-
-当前 r0003：OBSERVING，1.233健康小时、145样本、0健康错误、无空档/时钟错误、源码一致，当前轮真实重启尚未发生。主风险锁均为false，活动/待活动版本均为空；这不等于亏损锁被解除。3项完整验证均REJECTED，另3项仅训练搜索结果；每日回测预算19/20，3任务按原规则延期，不能清零预算强跑。
-
-### 本轮对抗式审查依据（只读，未实施修复）
-
-1. **文字与执行不一致，已确认。** 原始 model_status / RESEARCH_PROPOSAL（2026-10-22T03:14:35Z）声称 RSI 均值回归结合24/160均线过滤；实际 strategies/LabStrategy.py:42-61 的均值回归只按RSI交叉/阈值和成交量入场、RSI阈值退出，EMA不参与该分支。planner.py:15-23 仅证明结构、来源白名单和有效期。VALIDATED应继续只解释为结构校验通过，不能升级为语义或收益证明。
-2. **未生效参数影响去重，已确认当前路径。** 固定同一数据/协议/当前策略源码，仅将均值回归fast/slow从12/96改为24/160，research.py:39仍生成不同实验ID，而实际买卖规则一致。历史两次RSI结果相同，但历史策略代码哈希也不同，不能把历史重复完全归因于此。
-3. **候选替换后的解释可能失配，静态可达，未声称生产触发。** research.py:123-132去重后改选next_untried配置，但原proposal假设仍原样登记；需让最终规则解释绑定最终selected_spec。
-4. **个性化与复盘证据仍偏浅。** 报告只有通用拒绝原因，个人见解在主库无实际样本。模型文字不能证明已经实现额外趋势、情绪或个人审美条件；不支持的条件应明确待澄清。
-
-### 下一步最小看板
+|Data/backtest/screening|166 days of shared complete market data, two strategy types, training/three validations/seal boundaries, benchmark costs, Hyperopt, candidate approval|Systematic attribution across market phases is still incomplete. There is no qualified candidate now. The seal is unopened|
+|Simulated execution/risk control|Isolated buys and sells against real public quotes, ledger reconciliation, liquidation and persistent pause at the fixed 4500 line, human recovery|The main account still holds 5000 USD with 0 orders/trades/positions. The natural loop of a qualified research candidate getting human approval and running in the main account has not happened yet|
+|Research Agent/personal insights|Actual local model proposals, fixed templates, persistent queue, personal Chinese input and constrained structure validation|The text hypothesis may not match the actual rules. Research screening reasons are coarse. Production has 0 personal insights, so we cannot claim the full chain was observed with real personal insights|
+|Reports/workbench|Real status, Chinese briefings, experiment details, order review structure, risk and approval actions|Readable failure metrics, source tracing and personal insight result details are still needed|
+|Always-on and recovery|Login autostart, process recovery, ledger/risk preservation, independent observation rounds, separate offline/recovery timing|A real login <=120 seconds after the Standard correction still needs a new physical reboot. 24 healthy hours not reached yet|
+
+Current r0003: OBSERVING. 1.233 healthy hours, 145 samples, 0 health errors, no gaps/clock errors, source consistent. The real reboot for this round has not happened yet. All main risk locks are false. The active and pending-active versions are both empty. This does not mean a loss lock was cleared. All 3 full validations are REJECTED. The other 3 are only training search results. Daily backtest budget is 19/20. 3 jobs were deferred by the original rule. The budget cannot be zeroed to force a run.
+
+### Basis of this round's adversarial review (read-only, no fixes applied)
+
+1. **Text and execution do not match. Confirmed.** The original model_status / RESEARCH_PROPOSAL (2026-10-22T03:14:35Z) claims RSI mean reversion combined with a 24/160 moving average filter. In fact, the mean reversion in strategies/LabStrategy.py:42-61 enters only on RSI cross/threshold and volume, and exits on an RSI threshold. EMA plays no part in that branch. planner.py:15-23 only proves structure, the source allowlist and expiry. VALIDATED should still mean only that the structure check passed. It must not be upgraded to proof of meaning or returns.
+2. **Unused parameters affect dedup. Confirmed on the current path.** With the same data/protocol/current strategy source fixed, changing only the mean reversion fast/slow from 12/96 to 24/160 still makes research.py:39 generate a different experiment ID, while the actual buy/sell rules are the same. The two historical RSI results are the same, but the historical strategy code hashes also differ. So the historical duplicates cannot be fully blamed on this.
+3. **The explanation may no longer match after a candidate is replaced. Statically reachable. Not claimed to trigger in production.** After dedup, research.py:123-132 switches to the next_untried config, but the original proposal hypothesis is still registered as is. The final rule explanation needs to bind to the final selected_spec.
+4. **Personalization and review evidence are still shallow.** Reports only have generic rejection reasons. Personal insights have no actual samples in the main database. Model text cannot prove that extra trend, sentiment or personal taste conditions were implemented. Unsupported conditions should be clearly marked as needing clarification.
+
+### Next minimal kanban
 
-共同目标：让“研究了什么、实际测了什么、为何继续或放弃”可以逐条核对；沿用现有引擎、模板、SQLite与工作台，不增加依赖。候选升级与亏损恢复仍由用户批准。
+Shared goal: make "what was researched, what was actually tested, and why it continues or stops" checkable item by item. Reuse the existing engine, templates, SQLite and workbench. Add no dependencies. Candidate promotion and loss recovery still need user approval.
 
-**卡片26：提案、执行规则与实验去重一致**
-- 计划版本/状态：v3 / 已实现并验证。
-- 范围：models.py、planner.py、research.py及必要的已有调用者；不改变EMA/RSI实际交易规则。
-- Checklist：
-  - [x] 根据最终生效的模板、参数和交易对生成确定的执行规则说明；原模型文字保留为待验证假设。负例中的“RSI加均线过滤”不得被显示成已执行规则；未支持的个人条件明确待澄清。
-  - [x] 去重只比较同一数据、协议、策略代码和生效参数；仅变更未使用参数应复用，改变有效条件/数据/代码不得误合并。保留所有旧实验、版本ID、原始参数与导出，不改写历史。
-  - [x] 自动改选配置后绑定最终规则与来源；已完成结果被个人见解复用时保留见解到原实验的链接。
-- 验收标准：上述反例与跨数据/跨代码反例通过；原始假设、最终规则、实验ID能互相追溯；无新增审批或活动版本写入。
-- 关键假设/依赖：仅支持当前两类已审查模板和BTC/ETH共同研究；任意新因子不在本次实现。依赖现有Spec/原始导出/队列。
-- 待澄清：无新增业务问题；本版已批准。
+**Card 26: Proposal, executed rules and experiment dedup agree**
+- Plan version/status: v3 / Implemented and verified.
+- Scope: models.py, planner.py, research.py and the existing callers as needed. Do not change the actual EMA/RSI trading rules.
+- Checklist:
+  - [x] Generate a definite description of the executed rules from the final effective template, parameters and pairs. Keep the original model text as a hypothesis to verify. In the negative case, "RSI plus moving average filter" must not be shown as an executed rule. Unsupported personal conditions are clearly marked as needing clarification.
+  - [x] Dedup compares only the same data, protocol, strategy code and effective parameters. A change only to unused parameters should reuse the result. A change to effective conditions/data/code must not be merged by mistake. Keep all old experiments, version IDs, original parameters and exports. Do not rewrite history.
+  - [x] After an automatic config switch, bind the final rules and sources. When a personal insight reuses a finished result, keep the link from the insight to the original experiment.
+- Acceptance criteria: the counterexamples above and the cross-data/cross-code counterexamples pass. The original hypothesis, final rules and experiment ID trace to one another. No new approvals or active version writes.
+- Key assumptions/dependencies: only the two current reviewed template types and shared BTC/ETH research are supported. Arbitrary new factors are out of this implementation. Depends on the existing Spec/raw exports/queue.
+- Open questions: no new business questions. This version is approved.
 
-**卡片27：可读的筛选结论与个人见解结果**
-- 计划版本/状态：v3 / 已实现并验证。
-- 范围：evaluation.py、reports.py、web.py、现有web详情和必要研究记录；复用现有实验与见解界面。
-- Checklist：
-  - [x] 逐项列出样本数、成本后净收益、各验证窗口、回撤口径、费用/压力成本和基准；指出具体哪项门槛失败，并区分训练结果/完整验证/证据不足。
-  - [x] 给出“继续研究/放弃当前配置/证据不足”的有据建议，并保留事实、待验证解释和建议的边界；不把累计多窗口结果冒充主模拟账户权益或完整连续回撤。
-  - [x] 个人见解详情展示原文、受支持条件、模型假设、最终执行规则、实验或复用记录、结论及待澄清原因；原始证据可打开，不建立新聊天/检索服务。
-- 验收标准：用现有真实回测导出核对展示数值；对亏损、低样本、仅训练和模型故障给出正确状态；不凭单次交易声称策略有效。
-- 关键假设/依赖：先完成卡26的规则绑定；本次只做已有证据支持的归因，不声称已证明过拟合、行情切换等因果。
-- 待澄清：无；完整市场阶段分析与新增因子保留为后续研究，不在本次扩展。
+**Card 27: Readable screening conclusions and personal insight results**
+- Plan version/status: v3 / Implemented and verified.
+- Scope: evaluation.py, reports.py, web.py, the existing web details and needed research records. Reuse the existing experiment and insight UI.
+- Checklist:
+  - [x] List item by item the sample count, net return after costs, each validation window, drawdown basis, fee/stress costs and benchmarks. Point out exactly which gate failed. Separate training results / full validation / insufficient evidence.
+  - [x] Give an evidence-based recommendation of "continue research / drop the current config / insufficient evidence". Keep the boundaries between facts, explanations to verify and recommendations. Do not pass off accumulated multi-window results as main paper account equity or as a full continuous drawdown.
+  - [x] Personal insight details show the original text, supported conditions, model hypothesis, final executed rules, experiment or reuse record, conclusion and reasons for clarification. Raw evidence can be opened. No new chat/search service is built.
+- Acceptance criteria: check displayed values against existing real backtest exports. Give the right status for losses, low samples, training only and model failures. Do not claim a strategy works from a single trade.
+- Key assumptions/dependencies: card 26 rule binding comes first. This round only does attribution supported by existing evidence. It does not claim proven causes such as overfitting or market regime change.
+- Open questions: none. Full market phase analysis and new factors are kept for later research. They are not part of this expansion.
 
-**卡片28：对抗回归、保护状态与重新验收**
-- 计划版本/状态：v3 / 工程通过；运行验收待完成。
-- 范围：相关现有测试、验证脚本、文档；仅本项目运行服务的已授权升级。
-- Checklist：
-  - [x] 开发前建立可读回的备份与基线；核对账本、风险锁、审批、任务、预算、版本和旧样本，后续不清零。
-  - [x] 对卡26/27反例、个人建议不支持/超时/注入、去重复用、拒绝版本不能运行进行针对性测试；在隔离账本做个人见解链路，标记测试证据，不向主库注入虚构个人观点或订单。
-  - [x] 按原每日预算完成必要真实模型/数据验证，预算不足则延期；回归现有工程检查、真实本地接口及界面。
-  - [x] 冻结新源码、受控升级自有LaunchAgent、校验三个进程同版及受保护状态；保留旧轮并新开编号轮。
-  - [ ] 用户实际重启并登录后完整恢复<=120秒，再累计24健康小时，自动写入本轮最终凭证。
-- 验收标准：当前源码工程检查全通过；受保护状态符合基线及正常后台追加记录；各观察轮独立，旧失败不改判，真实重启不得由进程重启替代。
-- 关键假设/依赖：用户正常登录、机器联网且保持唤醒；真实Mac重启由用户执行。本次不改全局电源/安全/模型服务。
-- 待澄清：批准v3也意味着接受源码更新后重新累计新轮健康时长；当前r0003及其结果保留，不能跨源码拼接24小时。
+**Card 28: Adversarial regression, protected state and re-acceptance**
+- Plan version/status: v3 / Engineering passed. Run acceptance pending.
+- Scope: related existing tests, validation scripts and documents. Only authorized upgrades of this project's running services.
+- Checklist:
+  - [x] Before development, create a backup and baseline that can be read back. Check the ledger, risk locks, approvals, jobs, budgets, versions and old samples. Do not zero them later.
+  - [x] Run targeted tests for the card 26/27 counterexamples, unsupported/timed-out/injected personal suggestions, dedup reuse, and rejected versions not running. Run the personal insight chain in an isolated ledger and mark it as test evidence. Do not inject fictional personal views or orders into the main database.
+  - [x] Complete the needed real model/data validation within the original daily budget. If the budget is short, defer. Regress the existing engineering checks, the real local interfaces and the UI.
+  - [x] Freeze the new source, upgrade our own LaunchAgent in a controlled way, and check that the three processes run the same version and that protected state holds. Keep the old round and open a new numbered round.
+  - [ ] After the user actually reboots and logs in, full recovery <=120 seconds, then accumulate 24 healthy hours, and the final evidence for this round is written automatically.
+- Acceptance criteria: all engineering checks on the current source pass. Protected state matches the baseline plus normal background append records. Each observation round is independent. Old failures are not re-judged. A process restart must not replace a real reboot.
+- Key assumptions/dependencies: the user logs in normally, and the machine stays online and awake. The user performs the real Mac reboot. This round does not change global power/security/model services.
+- Open questions: approving v3 also means accepting that healthy time is re-accumulated in a new round after the source update. The current r0003 and its results are kept. 24 hours cannot be stitched together across sources.
 
-### 执行次序与观察影响
+### Execution order and effect on observation
 
-建议先26，再27，再28，将功能修改完成后统一冻结并做一次新的真实重启验收，减少反复重启。v3批准之前仅进行只读检查与计划记录，当前r0003继续自动累计。批准后源码变化会使旧轮不再满足“源码未变”的终态条件；保留其原始样本和快照，工程通过后另开新轮，不清账本/风险状态或放宽120秒/24小时门槛。
+Recommended order: 26, then 27, then 28. Freeze once after all functional changes are done, and run one new real reboot acceptance. This reduces repeated reboots. Before v3 approval, only read-only checks and plan records are done. The current r0003 keeps accumulating automatically. After approval, the source change means the old round no longer meets the "source unchanged" final-state condition. Keep its raw samples and snapshots. After engineering passes, open a new round. Do not clear the ledger/risk state or relax the 120 second/24 hour gates.
 
-后续队列（未批准、本次不做）：按市场阶段分析；经证据支持的新策略因子或个人审美条件扩展；自然合格候选的人工审批及主账户长期模拟观察。FreqAI目前无增量而禁用是有效研究结论，不是缺少启用按钮。永续、美股、实盘属于另行立项边界。
+Later queue (not approved, not done now): analysis by market phase; new strategy factors or personal taste condition extensions backed by evidence; human approval of a naturally qualified candidate and long-term paper observation in the main account. FreqAI is disabled now because it adds no increment. That is a valid research conclusion, not a missing enable button. Perpetuals, US stocks and live trading are separate project boundaries.
 
 
-执行读回：当前源码fb5ce624f3c6c00a4e41af4c0d815d801edba1917c96c8071f341cfcbc37bd3a；103测试与12项统一工程检查通过。r0004自2026-10-22 18:24:22 Chicago独立观察；原始2158样本、21资产、账本和风险状态核对通过。原12份回测数值一致；主账户5000USD且无订单。下一步仅完成此冻结版真实重启和24健康小时门槛；不添加新因子或自动批准。详见docs/VALIDATION.md末节。
-
-
-## 2026-10-22 19:37 Chicago / 冻结版真实重启与观察接续
-
-- [x] 用户真实重启后由launchd自行恢复，登录到完整就绪70.394秒；三角色各一份、11/11健康、认证接口正常，全程未手动启动服务。
-- [x] 原研究、账本、风险锁、2178样本和21资产核对通过；主账户5000USD、0订单/持仓；已触发的原隔离亏损锁仍为true。三项原延期任务已自动完成。
-- [x] 保留r0004三段异常与pmset合盖/维护休眠原证据，备份后归档BLOCKED，不清样本/账本/预算或改阈值；新开r0005，源码未变。
-- [ ] r0005保持开盖、联网、不休眠，累计24健康小时，并在本轮覆盖一次正常物理重启/login后<=120秒完整恢复。
+Execution readback: current source fb5ce624f3c6c00a4e41af4c0d815d801edba1917c96c8071f341cfcbc37bd3a. 103 tests and 12 unified engineering checks passed. r0004 observes independently since 2026-10-22 18:24:22 Chicago. The original 2158 samples, 21 assets, the ledger and the risk state checked out. The values of the original 12 backtests match. The main account holds 5000USD and has no orders. The next step is only to complete the real reboot and 24 healthy hour gates for this frozen version. No new factors or automatic approvals are added. See the last section of docs/VALIDATION.md.
+
+
+## 2026-10-22 19:37 Chicago / Real reboot of the frozen version and observation continuation
+
+- [x] After the user's real reboot, launchd recovered on its own. Login to full readiness took 70.394 seconds. One copy of each of the three roles. 11/11 healthy. The authenticated interface works. No service was started manually at any point.
+- [x] The original research, ledger, risk locks, 2178 samples and 21 assets checked out. The main account holds 5000USD with 0 orders/positions. The original isolated loss lock that had fired is still true. The three originally deferred jobs finished automatically.
+- [x] Keep the three r0004 anomaly segments and the original pmset lid-close/maintenance sleep evidence. After backup, archive it as BLOCKED. Do not clear samples/ledger/budgets or change thresholds. Open a new r0005. The source is unchanged.
+- [ ] r0005 stays lid open, online and not sleeping, accumulates 24 healthy hours, and covers one normal physical reboot/login in this round with full recovery <=120 seconds.
 
-本次凭证：reports/reboot-v3-check-20261023T003612Z.json；观察接续：reports/observation-r0005-start.json。70.394秒成功不是24小时终态通过；当前最终门槛仍待完成。
+This evidence: reports/reboot-v3-check-20261023T003612Z.json. Observation continuation: reports/observation-r0005-start.json. The 70.394 second success is not a 24-hour final-state pass. The final gate is still pending.
 
 
-## LTL-001 v4 / 拆分重启与持续运行验收 — 工程完成，持续观察中
+## LTL-001 v4 / Split reboot and continuous-run acceptance — engineering done, observation ongoing
 
-计划版本：v4；状态：工程完成，连续24健康小时观察中。用户目标：“保留这次70.4秒的恢复结果，接下来只验证24小时不休眠运行，避免反复重启和重新计时”。
+Plan version: v4. Status: engineering done. Observation of 24 continuous healthy hours is ongoing. User goal: "Keep this 70.4 second recovery result. Next, only verify 24 hours of running without sleep. Avoid repeated reboots and restarting the timer."
 
-已确认事实：
-- reports/reboot-v3-check-20261023T003612Z.json保存了真实物理重启、launchd自动启动、70.394秒完整恢复及状态保留的通过证据。该文件只读，不能因旧轮休眠而撤销这个独立成功。
-- 当前运行源码仍为fb5ce624f3c6c00a4e41af4c0d815d801edba1917c96c8071f341cfcbc37bd3a，启动身份仍为04ce4704438f49d1afd1d1ef9870addb，11/11健康。没有修改程序、重新启动服务或清零计时。
-- 旧规则要求每个观察轮内都再出现一次物理重启；这是不必要重复重启的直接原因。总体稳定运行失败不能自动废除已通过的恢复测试。
-- 本次只读检查另确认r0005在21:28:05合盖休眠，21:36:58进入DarkWake，21:37:43再次维护休眠，21:38:13开始唤醒（Chicago）。这些是真实中断，不能拼接为连续24小时不休眠。21:44核验时旧算法累计1.938健康小时；所有原始样本仍保留。
+Confirmed facts:
+- reports/reboot-v3-check-20261023T003612Z.json holds the passing evidence for the real physical reboot, launchd automatic startup, full recovery in 70.394 seconds and state preservation. This file is read-only. Sleep in an old round cannot revoke this independent success.
+- The running source is still fb5ce624f3c6c00a4e41af4c0d815d801edba1917c96c8071f341cfcbc37bd3a. The startup identity is still 04ce4704438f49d1afd1d1ef9870addb. 11/11 healthy. The program was not changed, the services were not restarted and the timer was not zeroed.
+- The old rule required another physical reboot inside each observation round. This is the direct cause of the needless repeated reboots. An overall stable-run failure cannot automatically void a recovery test that already passed.
+- This read-only check also confirmed that r0005 went into lid-close sleep at 21:28:05, entered DarkWake at 21:36:58, went into maintenance sleep again at 21:37:43, and started waking at 21:38:13 (Chicago). These are real interruptions. They cannot be stitched into 24 continuous hours without sleep. At the 21:44 check, the old algorithm had accumulated 1.938 healthy hours. All raw samples are still kept.
 
-**卡片29：独立保存两项验收，继续使用真实运行记录**
-- 计划版本/状态：v4 / 工程已验证；实际24小时仍观察中。
-- 目标：A“重启恢复<=120秒”保留已通过；B“连续24小时不休眠稳定运行”独立观察。A与B均合格时才给出总体通过，不要求同一观察轮再重启。
-- 范围：现有验收计算、报告/CLI及工作台相关显示、针对性测试和文档。保持数据/研究/交易/风控/启动进程及依赖、自启动配置不变；不新增服务、调度器或依赖。
-- Checklist：
-  - [x] 以只读原凭证、SHA256及原始startup/物理boot记录绑定70.394秒独立恢复结果；展示其来源与适用范围。旧轮的BLOCKED及全部原始证据继续保留。
-  - [x] 仅调整验收与显示；逐文件核对启动、执行、风控、依赖及LaunchAgent未变，为本次纯验收修改生成可审计的适用性记录。不能因为修改验收代码就要求用户重复重启；未来真正影响启动/执行的变更才重新判断需补的测试。
-  - [x] 直接复核现有原始样本并继续追加，保留全部健康历史、账本、风险锁、任务和预算。不得因拆分流程、换轮或部署验收改动抹去已有证据；真实休眠/未解释中断不能算入连续不休眠24小时。
-  - [x] 将真实休眠只作为连续运行窗口的中断：保留中断前记录，从恢复后的合格采样继续验证新的连续窗口；已通过的恢复项不受影响。无需为开启或继续这个窗口再次重启Mac。
-  - [x] 总体状态明确显示“恢复已通过/持续运行观察中或受阻”；没有新boot时也能在B实际达标后与A组合通过。不得先写24小时通过或把工程测试当作实际时间。
-  - [x] 对凭证篡改、不同启动/执行版本、仅进程重启、伪造通过、真实休眠/时钟跳变、记录丢失及重复运行做对抗测试；验证现有样本与受保护状态不变。
-- 验收标准：
-  - 70.394秒凭证保持字节和哈希不变；有效原始运行记录不被删除或人为清零。
-  - 不发起Mac重启；只读原始数据即可证明A通过，B未满时仍待完成，B确实达到连续不休眠24小时后才总体通过。
-  - 启动/交易/风控/依赖/LaunchAgent核对未变；篡改或不兼容结果不能继承；原120秒和24小时标准不降低。
-  - 相关测试、工程检查及本地界面通过，最终状态可追溯到两份独立证据。
-- 关键假设：用户所说“24小时不休眠”按连续不休眠理解；真实休眠会中断这个连续窗口，但不撤销恢复项或删除历史累计时长。只有验收/显示发生变化，实际系统能力未变。
-- 必要依赖：现有只读恢复凭证、原始采样、当前源码与Git快照、启动记录、SQLite及既有测试工具；不需要外部账户或新费用。
-- 待澄清：无。用户已回复“确认无误，开始执行”；本版范围已批准。
+**Card 29: Keep the two acceptances separately and keep using real run records**
+- Plan version/status: v4 / Engineering verified. The actual 24 hours are still under observation.
+- Goal: A, "reboot recovery <=120 seconds", stays passed. B, "24 continuous hours of stable running without sleep", is observed independently. The overall pass is given only when both A and B qualify. Another reboot inside the same observation round is not required.
+- Scope: the existing acceptance calculation, reports/CLI, related workbench displays, targeted tests and documents. Keep data/research/trading/risk control/startup processes and dependencies and the autostart config unchanged. Add no services, schedulers or dependencies.
+- Checklist:
+  - [x] Bind the independent 70.394 second recovery result with the read-only original evidence, its SHA256 and the raw startup/physical boot records. Show its source and scope. The old round's BLOCKED result and all raw evidence stay kept.
+  - [x] Adjust only acceptance and display. Check file by file that startup, execution, risk control, dependencies and the LaunchAgent are unchanged. Generate an auditable applicability record for this acceptance-only change. Do not ask the user to reboot again just because acceptance code changed. Only future changes that really affect startup/execution trigger a new decision on which tests to add.
+  - [x] Recheck the existing raw samples directly and keep appending. Keep all health history, the ledger, risk locks, jobs and budgets. Do not erase existing evidence because of the split, a round change or the acceptance deployment. Real sleep or unexplained interruptions cannot count toward 24 continuous hours without sleep.
+  - [x] Treat real sleep only as an interruption of the continuous run window. Keep the records before the interruption. Continue verifying a new continuous window from qualified samples after recovery. The passed recovery item is not affected. No Mac reboot is needed to open or continue this window.
+  - [x] The overall status clearly shows "recovery passed / continuous run under observation or blocked". Even without a new boot, it can pass in combination with A once B actually meets the bar. Do not write a 24-hour pass early or treat engineering tests as actual time.
+  - [x] Run adversarial tests for evidence tampering, different startup/execution versions, process-only restarts, forged passes, real sleep/clock jumps, lost records and duplicate runs. Verify that existing samples and protected state are unchanged.
+- Acceptance criteria:
+  - The 70.394 second evidence keeps its bytes and hash unchanged. Valid raw run records are not deleted or manually zeroed.
+  - No Mac reboot is started. Read-only raw data alone proves A passed. While B is not complete it stays pending. The overall pass comes only after B truly reaches 24 continuous hours without sleep.
+  - Startup/trading/risk control/dependencies/LaunchAgent are checked as unchanged. Tampered or incompatible results cannot be inherited. The original 120 second and 24 hour standards are not lowered.
+  - Related tests, engineering checks and the local UI pass. The final status traces to two independent pieces of evidence.
+- Key assumptions: the user's "24 hours without sleep" means continuous without sleep. Real sleep interrupts this continuous window, but does not revoke the recovery item or delete historical accumulated time. Only acceptance/display changed. Actual system capability did not change.
+- Needed dependencies: the existing read-only recovery evidence, raw samples, the current source and Git snapshot, startup records, SQLite and the existing test tools. No external accounts or new costs are needed.
+- Open questions: none. The user replied "Confirmed correct, start execution". This version's scope is approved.
 
-实施顺序：先保存校验基线和独立恢复证据，再实现两项状态与兼容校验，最后回归、读回与更新报告。期间不手动重置金融或观察数据，不启动新观察轮来逃避已有休眠记录。
+Implementation order: first save the check baseline and the independent recovery evidence. Then implement the two statuses and compatibility checks. Finally regress, read back and update reports. During this time, do not manually reset financial or observation data. Do not start a new observation round to escape existing sleep records.
 
 
-v4 执行读回（2026-10-23T06:01:50.560083+00:00）：143测试、12项统一工程检查及26项当前源码状态核对通过。70.394秒凭证字节/哈希不变；2,850原采样、全部观察元数据、49资产、账本/风险/任务/预算保留。r0005不换轮，窗口仍从00:40:58Chicago开始；当前连续健康0.300/24小时，本轮历史健康4.774小时。仅加载本项目验收代码，没有Mac重启；短暂未就绪时间扣除且原样记录，没有清零之前有效时长。当前源码539d87f8a49a2082f2328e9d1f2ea9506750971ffabb802f77d28e9b24b3b4c1，三角色同版、11/11健康。
+v4 execution readback (2026-10-23T06:01:50.560083+00:00): 143 tests, 12 unified engineering checks and 26 current-source state checks passed. The 70.394 second evidence bytes/hash are unchanged. 2,850 original samples, all observation metadata, 49 assets, the ledger/risk/jobs/budgets are kept. r0005 does not change rounds. The window still starts at 00:40:58Chicago. Current continuous health is 0.300/24 hours. This round's historical health is 4.774 hours. Only this project's acceptance code was loaded. No Mac reboot. Brief not-ready time was deducted and recorded as is. Earlier valid time was not zeroed. Current source 539d87f8a49a2082f2328e9d1f2ea9506750971ffabb802f77d28e9b24b3b4c1. All three roles run the same version. 11/11 healthy.
 
-实际剩余验收（不能勾选为已完成）：
-- [ ] 保持联网、不休眠，同一窗口累计满24健康小时；A与B及当前工程凭证均通过时，后台自动写入reports/acceptance-v4-r0005-final.json。无需再重启Mac或手动新开观察轮。此前v3/r0005条目中要求轮内再物理重启的部分已由本版明确替代，旧失败及原始证据不改判。
+Actual remaining acceptance (cannot be checked as done):
+- [ ] Stay online and not sleeping, and accumulate 24 full healthy hours in the same window. When A, B and the current engineering evidence all pass, the background writes reports/acceptance-v4-r0005-final.json automatically. No further Mac reboot or manual new observation round is needed. This version explicitly replaces the earlier v3/r0005 items that required another physical reboot inside the round. Old failures and raw evidence are not re-judged.
 
-详见reports/v4-state-check.json、reports/verification.json及docs/VALIDATION.md末节。本轮不新增策略因子，不自动批准版本或解除亏损暂停，不改变本地/模拟/零新增费用边界。
+See reports/v4-state-check.json, reports/verification.json and the last section of docs/VALIDATION.md. This round adds no strategy factors, does not auto-approve versions or clear the loss pause, and does not change the local/simulated/zero-new-cost boundary.
 
 
-## LTL-001 v5 / 已批准：先验收当前版，再完成入口与成本对照
+## LTL-001 v5 / Approved: accept the current version first, then finish the entry point and the cost comparison
 
-计划版本：v5。状态：执行授权已确认；等待 v4 连续24健康小时最终凭证，尚未实施卡30/31。
+Plan version: v5. Status: execution authorization confirmed. Waiting for the v4 final evidence of 24 continuous healthy hours. Cards 30/31 are not implemented yet.
 
-本轮用户明确授权：“确认无误，开始执行。按 LTL-001 v5 推进，先让当前版本跑满24小时并保留验收凭证，再实施卡30的一键入口与端口避让、卡31的成本归因和低换手对照。保留原始记录、模拟账本和亏损暂停状态，不自动重启 Mac，继续开启对抗式审查。” 本段仅保存本次真实批准，不把旧计划或程序消息当作新授权。
+In this round the user explicitly authorized: "Confirmed correct, start execution. Proceed per LTL-001 v5. First let the current version run a full 24 hours and keep the acceptance evidence. Then implement card 30's one-click entry point and port avoidance, and card 31's cost attribution and low-turnover comparison. Keep the original records, the paper ledger and the loss pause state. Do not reboot the Mac automatically. Keep adversarial review on." This section only stores this real approval. Old plans or program messages are not treated as new authorization.
 
-### 前置门槛与当前读回
+### Preconditions and current readback
 
-2026-10-23 23:46:52 Chicago 只读实测：源码539d87f8a49a2082f2328e9d1f2ea9506750971ffabb802f77d28e9b24b3b4c1，service PID11641未变，11/11健康。r0005仍为OBSERVING，当前窗口1.173/24健康小时，历史累计27.034小时，两者不可混用；窗口始于10月23日22:34:59 Chicago。pmset原记录显示22:32:19 Clamshell Sleep，随后维护休眠并于22:34:51 FullWake；这是实际休眠中断，不是代码更新或人为清零。reports/acceptance-v4-r0005-final.json尚不存在，不能提前宣告通过。
+Read-only measurement at 2026-10-23 23:46:52 Chicago: source 539d87f8a49a2082f2328e9d1f2ea9506750971ffabb802f77d28e9b24b3b4c1, service PID11641 unchanged, 11/11 healthy. r0005 is still OBSERVING. The current window is 1.173/24 healthy hours. The historical total is 27.034 hours. The two must not be mixed. The window started on October 23 at 22:34:59 Chicago. The raw pmset record shows 22:32:19 Clamshell Sleep, then maintenance sleep, then FullWake at 22:34:51. This is an actual sleep interruption, not a code update or a manual reset. reports/acceptance-v4-r0005-final.json does not exist yet. A pass cannot be declared early.
 
-独立恢复仍PASSED，70.394秒原凭证SHA256为800c76eac78583131711a47387330d6fbd95cc543ee3ba08ababb5ffd2afc332。主模拟账户5000美元、0订单/已平仓交易且核对一致；主库loss_pause/manual_pause/liquidate均false，active_version/pending_version均空，与此前状态一致，不代表解除过亏损锁。原隔离测试state/verification/lifecycle-2f2b42acd3b0/control.sqlite的loss_pause=true、liquidate=true及last_loss_at=1792643078.1516721继续保留。
+Independent recovery is still PASSED. The SHA256 of the original 70.394 second evidence is 800c76eac78583131711a47387330d6fbd95cc543ee3ba08ababb5ffd2afc332. The main paper account holds 5000 USD with 0 orders/closed trades, and reconciliation matches. In the main database, loss_pause/manual_pause/liquidate are all false, and active_version/pending_version are both empty. This matches the earlier state. It does not mean a loss lock was ever cleared. The original isolated test state/verification/lifecycle-2f2b42acd3b0/control.sqlite keeps loss_pause=true, liquidate=true and last_loss_at=1792643078.1516721.
 
-- [ ] 当前冻结版确实达到同一连续唤醒窗口24健康小时，且原恢复证据和同源码工程验证均合格；后台自然生成最终凭证。
-- [ ] 读回最终凭证、原始采样和源码/启动来源，保留原文件字节及SHA256，并在改动前保存可验证的金融/风险/任务/预算与原始资产备份。不得通过改采样、改阈值或手写通过状态满足门槛。
-- [ ] 门槛满足后按卡30→卡31自动接续，无需再次索要本版批准。若曾有真实有效的24小时最终凭证，后续休眠不撤销该次历史通过，不要求第二次24小时或额外Mac重启。
+- [ ] The current frozen version truly reaches 24 healthy hours in one continuous awake window, and the original recovery evidence and the same-source engineering validation both qualify. The background generates the final evidence naturally.
+- [ ] Read back the final evidence, raw samples and source/startup provenance. Keep the original file bytes and SHA256. Before changes, save verifiable backups of finance/risk/jobs/budgets and the original assets. Do not meet the gate by editing samples, editing thresholds or hand-writing a pass status.
+- [ ] After the gate is met, continue automatically with card 30 → card 31. No need to ask again for this version's approval. If a real, valid 24-hour final evidence once existed, later sleep does not revoke that historical pass. A second 24 hours or an extra Mac reboot is not required.
 
-等待期间只读复核与更新计划；不改运行代码、依赖、LaunchAgent、电源设置或风控，不重启本项目或Mac，不手动触发新实验、清零预算或新开观察轮。既有后台任务正常继续，不清理历史。拟使用本对话原生每小时自动跟进；仅创建并读回成功后记录其ID，不以计划代替成功调度。
+While waiting, only do read-only rechecks and plan updates. Do not change running code, dependencies, the LaunchAgent, power settings or risk control. Do not restart this project or the Mac. Do not manually trigger new experiments, zero budgets or open new observation rounds. Existing background jobs continue normally. History is not cleaned up. The plan is to use this conversation's native hourly automatic follow-up. Record its ID only after creation and successful readback. A plan does not stand in for a successful schedule.
 
-### 卡片30：一键入口与端口自动避让
+### Card 30: One-click entry point and automatic port avoidance
 
-- 编号/计划版本/状态：30 / LTL-001 v5（后续用户取消24小时前置） / 已完成；真实冷登录耗时保留待观察。
-- 目标：用一个稳定的Mac入口打开真实工作台和既有开发计划，不需要记住或维护固定localhost端口。
-- 范围：本地Trading Lab.app入口、既有自有LaunchAgent启用路径、HTTP端点发现、认证/Host/Origin/就绪检查、相关CLI/快捷文件/现有验证脚本；不改变研究/交易/风控规则，不另建调度服务或看板系统。
-- Checklist：
-  - [x] 用macOS已有工具制作一键入口；已运行则复用，未运行时仅启动本项目已有LaunchAgent；关闭页面不停止后台。实际点击打开正确工作台，并能便捷查看TASKS.md。
-  - [x] 由操作系统分配空闲loopback端口并在发布前保持监听句柄，原子发布实际端点；验证进程身份、创建时间和项目身份再打开/传送本地认证信息，不能先找空口再释放争抢。
-  - [x] 同步Host/Origin/CSRF、就绪检查、CLI、快捷文件及现有验证脚本，防止旧端点、伪服务或不可信来源获得权限；认证信息不入日志/报告。
-  - [x] 在隔离环境验证旧端口被其他项目占用、端点过期/伪造、服务未运行、认证失败、连续10次点击、自己重启换端口；外部进程和原数据不受影响，三角色各一份。
-- 验收标准：实际一键打开运行服务；端口冲突不停止研究或交易进程；上述对抗用例通过；保护状态与原证据读回符合基线及正常后台追加。启动路径确有变化，旧70.394秒保留为旧版历史结果；新版本真实冷登录耗时未由用户重启实测前明确待验证，不借用旧结果、不自动重启Mac。
-- 关键假设：默认浏览器界面与loopback HTTP继续适用；用户无需知道端口，但并非承诺底层完全无端口。真正Unix socket原生界面不属于本版。
-- 必要依赖：前述v4最终凭证、系统现有工具、现有LaunchAgent/认证与测试；不增加付费服务或依赖。
-- 待澄清问题：无；已批准范围连续执行。
+- No./plan version/status: 30 / LTL-001 v5 (the user later dropped the 24-hour precondition) / Done. Real cold-login duration is kept for later observation.
+- Goal: use one stable Mac entry point to open the real workbench and the existing development plan, with no need to remember or maintain a fixed localhost port.
+- Scope: the local Trading Lab.app entry point, the existing own LaunchAgent enable path, HTTP endpoint discovery, authentication/Host/Origin/readiness checks, related CLI/shortcut files/existing validation scripts. Do not change research/trading/risk rules. Do not build a separate scheduler service or kanban system.
+- Checklist:
+  - [x] Build the one-click entry point with existing macOS tools. If already running, reuse it. If not running, only start this project's existing LaunchAgent. Closing the page does not stop the background. An actual click opens the right workbench and gives easy access to TASKS.md.
+  - [x] Let the operating system assign a free loopback port and keep the listening handle open until publication. Publish the actual endpoint atomically. Verify the process identity, creation time and project identity before opening or sending local auth data. Do not find a free port first and then release it to a race.
+  - [x] Sync Host/Origin/CSRF, readiness checks, CLI, shortcut files and existing validation scripts. Prevent old endpoints, fake services or untrusted sources from gaining access. Auth data does not go into logs/reports.
+  - [x] In an isolated environment, verify: the old port taken by another project, expired/forged endpoints, service not running, auth failure, 10 clicks in a row, and our own restart changing ports. External processes and original data are not affected. One copy of each of the three roles.
+- Acceptance criteria: one click actually opens the running service. A port conflict does not stop the research or trading processes. The adversarial cases above pass. Readback of protected state and original evidence matches the baseline plus normal background appends. The startup path really changed, so the old 70.394 seconds is kept as a historical result of the old version. The new version's real cold-login duration stays clearly pending until a user reboot measures it. The old result is not borrowed, and the Mac is not rebooted automatically.
+- Key assumptions: the default browser UI and loopback HTTP still apply. The user does not need to know the port, but this does not promise there is no port underneath. A true native Unix socket UI is not part of this version.
+- Needed dependencies: the v4 final evidence above, existing system tools, the existing LaunchAgent/auth and tests. No paid services or dependencies are added.
+- Open questions: none. The approved scope runs continuously.
 
-### 卡片31：成本归因与一次低换手对照
+### Card 31: Cost attribution and one low-turnover comparison
 
-- 编号/计划版本/状态：31 / LTL-001 v5（后续用户取消24小时前置） / 已完成；两组实际对照与原始来源复核通过。
-- 目标：让拒绝原因可核对到实际价格收益、费用、压力成本和退出方式，并判断一次降低换手的趋势配置是否值得继续。
-- 范围：现有报告、原始交易/回测导出、现有趋势模板与持久研究队列；不加新模型、因子、实盘接口或自动晋级。
-- Checklist：
-  - [x] 逐项展示价格毛收益、原生费用、额外压力成本、交易数量/换手与退出原因；派生数值可回查原始交易，独立验证窗口之和不得冒充主账户收益或全程回撤。
-  - [x] 对交易结果相同的历史记录分组解释并保留每个原ID、参数、策略源码与数据来源；跨版本不能只凭结果相同就覆盖或删除实验。
-  - [x] 先登记EMA32/200对照EMA25/130的假设、固定数据/代码/协议/5分钟周期和其余相同参数，再经既有持久队列及每日预算运行两组；不把旧数据的历史25/130结果当作同数据对照，不清预算强跑，延期须保留状态。
-  - [x] 以原始导出核对归因恒等关系、费用和退出计数，对低样本、缺失/异常数据、仅训练、同结果/跨代码、预算不足等边界做针对性对抗验证。
-  - [x] 报告换手、成本后结果及继续/放弃/证据不足结论；封存集按既有资格边界使用，未合格则保持未开封，训练最优或“少亏”不得自动批准或晋级。
-- 验收标准：报告每项可追溯到原始交易；同数据对照完成并说明差异，或在预算/数据阻塞时准确保持未完成。研究不盈利也可形成有用结论，但计划、队列提交、训练结果均不等于实验完成。主账本、亏损锁、旧记录与人为审批权不变。
-- 关键假设：EMA低换手只是待验证假设，参数对照不保证盈利；当前自动研究可能追加新记录，历史7项复盘范围与此后总记录数分开表达。
-- 必要依赖：v4验收与卡30工程闭环，现有固定模板/公开数据/持久队列、当日剩余预算和可用本地引擎。
-- 待澄清问题：无；不扩大策略范围。
+- No./plan version/status: 31 / LTL-001 v5 (the user later dropped the 24-hour precondition) / Done. Both actual comparisons and the raw source recheck passed.
+- Goal: make rejection reasons checkable against actual price returns, fees, stress costs and exit types, and judge whether one lower-turnover trend config is worth continuing.
+- Scope: existing reports, raw trade/backtest exports, the existing trend template and the persistent research queue. No new models, factors, live interfaces or automatic promotion.
+- Checklist:
+  - [x] Show item by item the gross price return, native fees, extra stress costs, trade count/turnover and exit reasons. Derived values can be traced back to raw trades. The sum of independent validation windows must not pass as main account return or full-period drawdown.
+  - [x] Explain historical records with identical trade results in groups. Keep each original ID, parameters, strategy source and data source. Across versions, an experiment cannot be overwritten or deleted just because results are the same.
+  - [x] First register the hypothesis of EMA32/200 against EMA25/130, with fixed data/code/protocol/5 minute timeframe and all other parameters equal. Then run both groups through the existing persistent queue and daily budget. Do not treat the historical 25/130 result on old data as a same-data comparison. Do not clear the budget to force a run. A deferral must keep its state.
+  - [x] Check the attribution identity, fees and exit counts against raw exports. Run targeted adversarial validation on edge cases: low samples, missing/abnormal data, training only, same results/cross-code, and budget shortage.
+  - [x] Report turnover, results after costs and a continue/drop/insufficient-evidence conclusion. Use the sealed set only within the existing eligibility boundary. If not qualified, keep it unopened. A training best or "losing less" must not be auto-approved or promoted.
+- Acceptance criteria: every report item traces back to raw trades. The same-data comparison is finished and explains the difference, or it stays accurately unfinished when blocked by budget/data. Research that is not profitable can still yield a useful conclusion. But a plan, a queue submission or a training result is not a finished experiment. The main ledger, loss lock, old records and human approval rights do not change.
+- Key assumptions: EMA low turnover is only a hypothesis to verify. A parameter comparison does not guarantee profit. Current automatic research may append new records. The historical 7-item review scope and the later total record count are stated separately.
+- Needed dependencies: v4 acceptance and the card 30 engineering loop, the existing fixed templates/public data/persistent queue, the remaining budget for the day and an available local engine.
+- Open questions: none. The strategy scope is not expanded.
 
-### 跟进与交付边界
+### Follow-up and delivery boundaries
 
-本版继续开启对抗式审查，报告真实测试和实际运行证据；不将工程通过写成策略盈利、主账户已执行或新版本冷启动已验证。仅本项目已有运行服务在前置门槛满足及代码验证后可受控升级；Mac重启始终不自动执行。策略升级和亏损恢复仍由用户批准，保留本地、模拟、零新增费用边界，无推送/外发/实盘授权。自动跟进若无实质变化保持安静，达标后接续已批准开发；开发与验收完成后停止该跟进。
+This version keeps adversarial review on and reports real test and actual run evidence. Do not write engineering passes as strategy profit, as executed in the main account, or as a verified cold start of the new version. Only this project's existing running services may be upgraded in a controlled way, after the preconditions are met and the code is verified. A Mac reboot is never done automatically. Strategy upgrades and loss recovery still need user approval. Keep the local, simulated, zero-new-cost boundary. No push/outbound/live authorization. If automatic follow-up finds no material change, it stays quiet. After the bar is met, it continues the approved development. Stop this follow-up after development and acceptance are done.
 
-自动跟进已创建并读回（2026-10-23 Chicago）：ltl-v5-24，ACTIVE，每小时一次，绑定本对话01a16084-1efd-7ec0-97ae-7903dbc2f192。原生工具view成功，持久配置确认heartbeat/ACTIVE/每小时和本版门槛提示均已保存。状态无实质变化不重复汇报；验收达标后接续已批准两卡。此为开发跟进，后台交易研究服务本身不依赖Codex；本地自动跟进需Mac唤醒联网、项目可访问且Codex运行。当前两卡仍未实施。
+Automatic follow-up created and read back (2026-10-23 Chicago): ltl-v5-24, ACTIVE, once per hour, bound to this conversation 01a16084-1efd-7ec0-97ae-7903dbc2f192. The native tool view succeeded. The persistent config confirms that heartbeat/ACTIVE/hourly and this version's gate prompt are all saved. No material status change means no repeated report. After acceptance passes, it continues the two approved cards. This is a development follow-up. The background trading research service itself does not depend on Codex. Local automatic follow-up needs the Mac awake and online, the project reachable and Codex running. The two cards are still not implemented.
 
 
-### v5 自动复核 / 2026-10-24 00:46 Chicago
+### v5 automatic recheck / 2026-10-24 00:46 Chicago
 
-只读核验：r0005仍OBSERVING，当前连续0.497/24健康小时、历史累计27.898小时，最终凭证仍不存在；源码及service PID11641/创建时间未变，11/11健康，原始证据校验无错。当前窗口自00:17:00.846 Chicago开始（原始采样5556；本次最新5614）。pmset确认00:08:28电池模式Clamshell Sleep，随后00:10:59与00:16:24 Maintenance Sleep，与原始5552→5556的SLEEP_OR_CLOCK_CHANGE一致；不能把此前连续时长跨休眠拼接。本次未重启/改版、未手动触发研究、未清理采样或预算。
+Read-only check: r0005 is still OBSERVING. Current continuous 0.497/24 healthy hours, historical total 27.898 hours. Final evidence still does not exist. The source and service PID11641/creation time are unchanged. 11/11 healthy. Raw evidence checks have no errors. The current window started at 00:17:00.846 Chicago (raw sample 5556; latest this time 5614). pmset confirms 00:08:28 battery-mode Clamshell Sleep, then Maintenance Sleep at 00:10:59 and 00:16:24. This matches the SLEEP_OR_CLOCK_CHANGE in raw samples 5552→5556. Earlier continuous time cannot be stitched across sleep. This time there was no restart/version change, no manual research trigger and no cleanup of samples or budgets.
 
-70.394秒原恢复凭证SHA256未变；主账户5000美元、0订单/已平仓交易且核对一致，原主库风险状态及活动/待活动版本未变；原隔离loss_pause=true、liquidate=true、last_loss_at=1792643078.1516721仍保留。两卡继续等待真实24小时终态凭证。
+The SHA256 of the original 70.394 second recovery evidence is unchanged. The main account holds 5000 USD with 0 orders/closed trades, and reconciliation matches. The original main database risk state and the active/pending-active versions are unchanged. The original isolated loss_pause=true, liquidate=true, last_loss_at=1792643078.1516721 are still kept. The two cards keep waiting for the real 24-hour final-state evidence.
 
-本次提醒用户新的合盖中断及保持开盖唤醒的前置条件。后续若仅同类休眠继续发生、门槛仍未达且系统健康，不逐次重复提醒；验收通过、不同的重要故障、保护状态异常或确有新处理需求时再报告。保持现有每小时自动跟进，不修改电源设置或验收门槛。
+This time the user was reminded of the new lid-close interruption and of the precondition to keep the lid open and awake. Later, if only the same kind of sleep keeps happening, the gate is still not met and the system is healthy, do not repeat the reminder each time. Report again on acceptance pass, a different important fault, a protected state anomaly or a real new need for action. Keep the existing hourly automatic follow-up. Do not change power settings or acceptance gates.
 
 
-## LTL-001 v5 运行补充1 / 卡32：锁屏期间持续运行
+## LTL-001 v5 run supplement 1 / Card 32: Keep running while the screen is locked
 
-- 编号/版本/状态：32 / v5运行补充1（2026-10-24 Chicago）/ 锁屏/空闲保活已验证；实际合盖切电中断已保留，连续24小时待完成。
-- 当前目标：按用户本次明确要求，解决休眠反复打断验收的问题；用户保证不主动休眠、会锁屏，允许长时间运行与研究。保留全部既有记录、70.394秒恢复证据、模拟账本和亏损暂停状态；不重启Mac或放宽门槛。
-- 最小方案与范围：在已接电且保持开盖的条件下，用系统现成/usr/bin/caffeinate -i -s -w <已核验的本项目service PID>添加临时防休眠断言。它随该进程退出而释放，允许屏幕关闭和正常锁屏；本次不写业务代码、脚本、依赖、LaunchAgent或全局电源/安全配置，不部署新的常驻服务。若以后需要持久启动集成，另给开发看板并按规则确认，本次不擅自扩展。
-- Checklist：
-  - [x] 核对既有服务PID/创建时间/命令和同版身份，复用或启动唯一临时防休眠进程；用pmset和真实进程读回两项系统睡眠断言，确认未添加显示常亮/用户活跃断言；电源配置及受保护状态与原基线一致。
-  - [ ] 只读核验系统真实锁屏状态与锁屏后的连续健康采样；继续原r0005窗口，不清计数、不人为新开轮、不手写通过凭证。真正达到24健康小时且原工程/恢复证据合格后保存最终凭证及SHA256。
-  - [ ] 现有自动研究和复盘继续，遵守每日20试验单位和既有队列；可只读复盘新产生结果。v5卡30/31仍须当前版验收通过并保留凭证后依次实施，不自动批准策略或解除亏损暂停。
-- 验收标准：运行保护已生效、关闭屏幕/锁屏不被该工具禁止、未改变冻结版身份及任何金融保护状态；锁屏与连续24小时分别必须有实测证据，尚未发生或未满时准确保持待验证。可行交易策略必须有成本后、多窗口及既有资格证据；没有合格策略时继续保留现金，不为交付而强行晋级。
-- 关键假设：开盖、AC接电、网络和登录会话持续；锁屏可行，退出登录、手动睡眠、合盖、断电或系统更新等强制中断不由此临时断言保证防止。系统现有AC sleep=0，本次不修改该值。临时保护不修改冻结版源码，因此原有效连续时长继续累计。
-- 必要依赖：已有系统caffeinate/pmset/进程身份、原始采样及现有本地引擎；不需新安装或费用。
-- 待澄清问题：运行操作无；新开发仍限定于已批准v5及其前置验收，不把长时间探索解释为实盘、无限预算或自动升级授权。
-- 01:31 Chicago只读基线：11/11健康，r0005连续1.225/24健康小时、历史28.626小时、窗口00:17:00.846开始；冻结源码539d87f8a49a2082f2328e9d1f2ea9506750971ffabb802f77d28e9b24b3b4c1，service PID11641/创建时间1792735199.542515。主账户5000美元、零订单且核对一致；主风险状态原样，原隔离亏损锁为true。已有11 REJECTED、9 HYPEROPT_TRAIN_ONLY，当日研究预算19/20，均不构成候选通过。最终24小时凭证仍未产生。
+- No./version/status: 32 / v5 run supplement 1 (2026-10-24 Chicago) / Lock-screen/idle keep-alive verified. The actual lid-close and power-switch interruption is kept. 24 continuous hours pending.
+- Current goal: per the user's explicit request this time, solve the problem of sleep repeatedly interrupting acceptance. The user promises not to sleep the Mac on purpose and will lock the screen. Long running and research are allowed. Keep all existing records, the 70.394 second recovery evidence, the paper ledger and the loss pause state. Do not reboot the Mac or relax gates.
+- Minimal plan and scope: on condition that power is connected and the lid stays open, use the system's built-in /usr/bin/caffeinate -i -s -w <verified service PID of this project> to add a temporary anti-sleep assertion. It is released when that process exits. It allows the screen to turn off and normal screen locking. This round writes no business code, scripts, dependencies, LaunchAgent or global power/security config, and deploys no new resident service. If persistent startup integration is needed later, a separate development kanban will be given and confirmed per the rules. This round does not expand on its own.
+- Checklist:
+  - [x] Check the existing service PID/creation time/command and same-version identity. Reuse or start a single temporary anti-sleep process. Read back the two system sleep assertions with pmset and the real process. Confirm no display-on/user-active assertion was added. The power config and protected state match the original baseline.
+  - [ ] Read-only check of the system's real lock-screen state and the continuous health samples after locking. Continue the original r0005 window. Do not clear counts, open a new round manually or hand-write pass evidence. After truly reaching 24 healthy hours, with the original engineering/recovery evidence qualified, save the final evidence and its SHA256.
+  - [ ] Existing automatic research and review continue, within the daily 20 trial units and the existing queue. Newly produced results may be reviewed read-only. v5 cards 30/31 still need the current version's acceptance to pass and its evidence kept before they run in order. Do not auto-approve strategies or clear the loss pause.
+- Acceptance criteria: run protection is in effect. Turning off the screen/locking is not blocked by this tool. The frozen version identity and all financial protection states are unchanged. Lock-screen and 24 continuous hours each need measured evidence. When they have not happened or are not complete, they stay accurately pending. A viable trading strategy must have evidence after costs, across multiple windows and under the existing eligibility rules. When there is no qualified strategy, stay in cash. Do not force a promotion for the sake of delivery.
+- Key assumptions: the lid stays open, AC power, network and the login session continue. Screen locking works. This temporary assertion does not guarantee prevention of forced interruptions such as logout, manual sleep, lid close, power loss or system updates. The system's existing AC sleep=0. This round does not change that value. The temporary protection does not change the frozen source, so the original valid continuous time keeps accumulating.
+- Needed dependencies: the existing system caffeinate/pmset/process identity, raw samples and the existing local engine. No new installs or costs.
+- Open questions: none for run operations. New development stays limited to the approved v5 and its preceding acceptance. Long exploration is not read as authorization for live trading, unlimited budget or automatic upgrades.
+- 01:31 Chicago read-only baseline: 11/11 healthy. r0005 continuous 1.225/24 healthy hours, historical 28.626 hours, window started at 00:17:00.846. Frozen source 539d87f8a49a2082f2328e9d1f2ea9506750971ffabb802f77d28e9b24b3b4c1, service PID11641/creation time 1792735199.542515. The main account holds 5000 USD, zero orders, and reconciliation matches. Main risk state unchanged. The original isolated loss lock is true. There are 11 REJECTED and 9 HYPEROPT_TRAIN_ONLY. The day's research budget is 19/20. None counts as a candidate pass. The final 24-hour evidence has not been produced yet.
 
 
-卡32运行读回（2026-10-24T01:40:23.547782-05:00）：原生临时保护PID54675已跨命令会话持续存活，绑定原service PID11641；两项睡眠保护断言生效，未添加显示常亮/模拟用户活动断言，全局电源配置哈希保持不变。原5709条采样及观察元数据、主账本和主/隔离风险锁核对一致，源码与服务身份未变。证据reports/awake-guard-20261024T063543Z.json（SHA256 e379a15cd0fa9fc25a880974f4f5b26573ea3b5cb87b8481cd6a55f32b166bde，只读原文件）。本次真实锁屏状态为True，锁屏持续运行尚未声称实测完成；当前连续1.37/24健康小时，窗口仍00:17:00.846 Chicago开始，无人为重置。
+Card 32 run readback (2026-10-24T01:40:23.547782-05:00): the native temporary protection PID54675 has stayed alive across command sessions and is bound to the original service PID11641. Both sleep protection assertions are in effect. No display-on/simulated user activity assertion was added. The global power config hash is unchanged. The original 5709 samples and observation metadata, the main ledger and the main/isolated risk locks check out. The source and service identity are unchanged. Evidence reports/awake-guard-20261024T063543Z.json (SHA256 e379a15cd0fa9fc25a880974f4f5b26573ea3b5cb87b8481cd6a55f32b166bde, original file read-only). The real lock-screen state this time is True. Continuous running while locked is not yet claimed as measured. Current continuous 1.37/24 healthy hours. The window still starts at 00:17:00.846 Chicago. No manual reset.
 
-同一原生自动跟进ltl-v5-24已更新并持久读回，仍每小时、ACTIVE、绑定本对话；新增保护存活/真实锁屏/AC断言检查，缺失时可按已授权原生运行操作核验并恢复，不改永久设置、不重启。原v5先验收后卡30/31顺序完整保留。
+The same native automatic follow-up ltl-v5-24 was updated and persistently read back. It is still hourly, ACTIVE and bound to this conversation. It adds checks for protection liveness/real lock screen/AC assertions. If something is missing, it may check and restore it using the authorized native run operations. It does not change permanent settings and does not restart. The original v5 order of acceptance first, then cards 30/31, is kept in full.
 
-策略复盘进展：只读核对新增4 REJECTED的16份原始回测，价格毛收益－原生费用－额外压力成本与原结果逐窗一致；全部0/3验证窗口盈利，封存未打开。相同cc2cfbe7数据与fdeff6d7代码、相同窗口下，EMA25/130为233笔、成本后-1626.18美元；EMA8/160为374笔、成本后-2702.01美元。25/130交易较少且少亏，但仍不合格；低换手32/200对照仍按卡31在前置验收后执行，不能凭少亏晋级。派生复盘reports/overnight-research-review-20261024T063913Z.json（SHA256 92e30ca2370c89e57404a53a832453918ee0162870e726e288b2043c0125d4fd）。这些是独立验证窗合计，不是主账户损益。本次没有新增实验、改预算或运行全套工程测试；冻结源码未变，原工程证据继续保留。
+Strategy review progress: a read-only check of the 16 raw backtests of the 4 new REJECTED items. Gross price return minus native fees minus extra stress costs matches the original results window by window. All are 0/3 profitable validation windows. The seal is unopened. On the same cc2cfbe7 data and fdeff6d7 code, in the same windows, EMA25/130 had 233 trades and -1626.18 USD after costs. EMA8/160 had 374 trades and -2702.01 USD after costs. 25/130 trades less and loses less, but still does not qualify. The low-turnover 32/200 comparison still runs per card 31 after the precondition acceptance. It cannot be promoted for losing less. Derived review reports/overnight-research-review-20261024T063913Z.json (SHA256 92e30ca2370c89e57404a53a832453918ee0162870e726e288b2043c0125d4fd). These are sums of independent validation windows, not main account P&L. This time no new experiments were added, no budget was changed and the full engineering test suite was not run. The frozen source is unchanged. The original engineering evidence is kept.
 
 
-卡32锁屏实测读回（2026-10-24 01:42:30 Chicago）：IOConsoleLocked于01:40:23、01:41:06和本次读取均为true；两次端点间约126秒新增5719—5722共4条真实健康采样，11/11健康，原native guard PID54675/创建时间和service PID11641/身份未变。两项睡眠断言有效，没有显示常亮或模拟用户活动断言。原5709条采样与主/隔离风险锁再次核对一致；当前原窗口连续1.404/24健康小时，最终凭证尚不存在。只证明本次锁屏状态读取及短时采样继续，不冒充持续锁屏24小时或已经实际熄屏的证据。
+Card 32 lock-screen measurement readback (2026-10-24 01:42:30 Chicago): IOConsoleLocked was true at 01:40:23, at 01:41:06 and at this read. Between the two endpoints, about 126 seconds, 4 new real health samples 5719—5722 were added. 11/11 healthy. The original native guard PID54675/creation time and service PID11641/identity are unchanged. Both sleep assertions are valid. There is no display-on or simulated user activity assertion. The original 5709 samples and main/isolated risk locks checked out again. The current original window is continuous 1.404/24 healthy hours. The final evidence does not exist yet. This only proves this lock-screen state read and short-term continued sampling. It does not pass as evidence of 24 hours of continuous locking or of the screen actually turning off.
 
-锁屏证据：reports/locked-session-check-20261024T064230Z.json，SHA256 f6de8f93edcd198c5e63afb145433cb0d97a5204882523a3e62c223da83da85a（原文件只读、已读回）。原工程143测试的历史凭证继续保留，本次未重跑，未将其冒充24小时实测。本目标继续active，实际验收和后续策略对照尚未完成；下一动作是每小时核对真实服务/保护句柄、原始健康采样与真实最终凭证，正常健康或尚未满时安静等待。
+Lock-screen evidence: reports/locked-session-check-20261024T064230Z.json, SHA256 f6de8f93edcd198c5e63afb145433cb0d97a5204882523a3e62c223da83da85a (original file read-only, read back). The historical evidence of the original 143 engineering tests is kept. It was not rerun this time and is not passed off as a 24-hour measurement. This goal stays active. Actual acceptance and the later strategy comparison are not done yet. The next action is an hourly check of the real service/protection handles, raw health samples and the real final evidence. While healthy or not yet complete, wait quietly.
 
 
-### v5 等待期间的只读兼容预检 / 2026-10-24 01:45 Chicago
+### v5 read-only compatibility precheck while waiting / 2026-10-24 01:45 Chicago
 
-上一目标回合为实际进展（原生运行保护、锁屏采样证据、16份原始导出复盘）；本次为确认真实存活句柄的等待及只读准备。service PID11641/创建时间和guard PID54675/创建时间均重新核实存活，保护已持续591.8秒；仍接AC且实际锁屏，11/11健康。r0005连续1.455健康小时、最新样本5728，窗口起点仍00:17:00.846，证据错误为空；真实24小时终态凭证尚未出现。不是阻塞、停止或完成，不因等待重启。
+The previous goal turn was actual progress (native run protection, lock-screen sampling evidence, review of 16 raw exports). This turn is waiting to confirm live handles, plus read-only preparation. Service PID11641/creation time and guard PID54675/creation time were both re-verified alive. Protection has lasted 591.8 seconds. Still on AC and actually locked. 11/11 healthy. r0005 continuous 1.455 healthy hours, latest sample 5728. The window start is still 00:17:00.846. Evidence errors are empty. The real 24-hour final-state evidence has not appeared yet. This is not blocked, stopped or done. No restart because of waiting.
 
-卡30只读预检：当前用户执行环境中psutil.Process(11641).net_connections(kind='inet')成功读到本项目127.0.0.1:8795 LISTEN，可供实际入口核对所属进程；后续真正app调用仍需实测，不把本次读数当作一键入口已实现。确认固定端口依赖分布在service、startup、web、cli和verify/ui_check，未来改动需同时覆盖Host/Origin/认证/就绪，避免只换页面地址。卡31只读预检：现有Spec已允许fast<=32、slow<=200，32/200对照无需扩大参数边界或增加依赖。这些只读结果使后续最小改动范围更明确，未提前实施任何代码或实验。
+Card 30 read-only precheck: in the current user execution environment, psutil.Process(11641).net_connections(kind='inet') successfully read this project's 127.0.0.1:8795 LISTEN. The actual entry point can use this to check the owning process. The real app call later still needs measurement. This reading is not treated as the one-click entry point being implemented. Confirmed that the fixed-port dependency is spread across service, startup, web, cli and verify/ui_check. Future changes must cover Host/Origin/auth/readiness together, not just change the page address. Card 31 read-only precheck: the existing Spec already allows fast<=32 and slow<=200. The 32/200 comparison needs no wider parameter bounds or new dependencies. These read-only results make the later minimal change scope clearer. No code or experiment was implemented early.
 
-另试读pmset的IODisplayWrangler当前功率状态返回Internal failure；此项仅标UNKNOWN，不将其冒充显示屏已熄灭的证据，也不将这个只读接口失败当作服务失败、休眠或重启依据。真实锁屏和原始健康采样证据仍有效；现有窗口及原始记录继续保留。
+A trial read of the current IODisplayWrangler power state via pmset returned Internal failure. This item is marked only UNKNOWN. It does not pass as evidence that the display turned off. This read-only interface failure is also not used as grounds for a service failure, sleep or restart. The real lock-screen and raw health sample evidence is still valid. The existing window and raw records are kept.
 
 
-### 卡30认证边界的只读对抗补充 / v5现有范围
+### Card 30 auth boundary read-only adversarial supplement / existing v5 scope
 
-源码只读检查确认：web.py当前使用名为lab_session、Path=/、30天有效的HttpOnly Cookie，未绑定当前监听端口/启动实例；console_link仍把长期本地配对key写入URL fragment。RFC6265第8.5节明确Cookie不按端口隔离（https://www.rfc-editor.org/rfc/rfc6265.html#section-8.5）。因此在用户同时访问多个127.0.0.1项目的情境中，不能仅把Origin/Host中的8795替换为动态端口，就声称完成凭据隔离。此为原卡30“认证/伪端点/不泄漏认证信息”范围内的具体对抗发现，不是新增交易功能；当前未向其他项目发送任何真实会话或配对key，也未声称观察到窃取。
+A read-only source check confirms: web.py currently uses an HttpOnly Cookie named lab_session, Path=/, valid for 30 days. It is not bound to the current listening port/startup instance. console_link still writes the long-term local pairing key into the URL fragment. RFC6265 section 8.5 states clearly that Cookies are not isolated by port (https://www.rfc-editor.org/rfc/rfc6265.html#section-8.5). So when the user visits several 127.0.0.1 projects at the same time, we cannot just replace 8795 in Origin/Host with a dynamic port and claim credential isolation is done. This is a concrete adversarial finding within the original card 30 scope of "auth/fake endpoints/no auth data leaks". It is not a new trading feature. No real session or pairing key has been sent to any other project now, and no theft is claimed to have been observed.
 
-后续卡30实施仍必须在v4最终凭证保存之后：入口需要核验自有监听进程并避免长期key误投；新会话不得因共享loopback主机跨项目自动发送/复用，须绑定实际端点/实例，过期端点和重启前凭据失效。实现时选择标准库可完成的最小方案，并验证真实入口、接口、旧会话迁移、伪服务和跨端口反例；只调整本项目拥有的凭据，不删除其他项目的Cookie或状态。原严格Host/Origin/CSRF、人工批准和亏损锁边界继续保留。当前只保存分析，未修改运行认证或冻结源码、未重启，不把计划当成修复完成。
+Card 30 implementation must still come after the v4 final evidence is saved. The entry point must verify our own listening process and avoid misdelivering the long-term key. A new session must not be sent/reused across projects automatically because of the shared loopback host. It must be bound to the actual endpoint/instance. Expired endpoints and pre-restart credentials become invalid. During implementation, choose the minimal plan the standard library can do. Verify the real entry point, interfaces, old session migration, fake services and cross-port counterexamples. Adjust only credentials this project owns. Do not delete other projects' Cookies or state. The original strict Host/Origin/CSRF, human approval and loss lock boundaries are kept. For now only the analysis is saved. Running auth and the frozen source were not changed. No restart. The plan is not treated as a finished fix.
 
-07:08 Chicago的实际等待核验：原service11641、guard54675均同创建时间存活，仍真实锁屏且11/11健康，HTTP /health=200并匹配当前启动身份。连续6.821/24健康小时、原窗口未变；原采样前缀/账本/风险锁/电源配置/70.394秒凭证保留。新增1个research任务按19/20预算延期属于正常预算保护，11 REJECTED和9仅训练记录未变；没有手动强跑或解除预算。
+Actual waiting check at 07:08 Chicago: the original service11641 and guard54675 are both alive with the same creation times. Still really locked and 11/11 healthy. HTTP /health=200 and matches the current startup identity. Continuous 6.821/24 healthy hours. The original window is unchanged. The original sample prefix/ledger/risk locks/power config/70.394 second evidence are kept. 1 new research job was deferred under the 19/20 budget. That is normal budget protection. The 11 REJECTED and 9 training-only records are unchanged. No manual forced run or budget release.
 
 
-卡32过夜运行读回（2026-10-24T15:21:14.338326+00:00）：原guard PID54675同创建时间持续8.759小时，原service PID11641未重启，11/11健康。保护启用后1021条真实采样ID连续，未出现新的休眠/boot/长空档中断；短暂不健康样本仍按原算法扣除、不算健康小时。当前原窗口连续9.995/24健康小时，未达到终态。IORegistry当前锁屏=True；Apple原生CGDisplayIsAsleep当前主屏实际熄屏=True，读取不改变显示或安全设置，补足先前pmset接口UNKNOWN的独立观察；只证明这些查询时刻的锁屏/熄屏状态。原采样前缀、70.394秒凭证和主/隔离风险锁读回保留。证据reports/overnight-awake-check-20261024T152114Z.json，SHA256 6cd65bf9be2fba52c96fb0395665331eac121b9bedb00cb76177e52050413040（只读、已读回）；仍等待实际24小时最终凭证，不提前改版或把过夜时长当作24小时。
+Card 32 overnight run readback (2026-10-24T15:21:14.338326+00:00): the original guard PID54675 with the same creation time has lasted 8.759 hours. The original service PID11641 did not restart. 11/11 healthy. After protection was enabled, 1021 real sample IDs are continuous. No new sleep/boot/long gap interruption occurred. Brief unhealthy samples are still deducted by the original algorithm and not counted as healthy hours. The current original window is continuous 9.995/24 healthy hours. The final state is not reached. IORegistry current lock screen=True. Apple's native CGDisplayIsAsleep shows the main display actually off=True. The read does not change display or security settings. It fills in an independent observation for the earlier pmset interface UNKNOWN. It only proves the lock/screen-off state at these query moments. The original sample prefix, the 70.394 second evidence and the main/isolated risk locks read back intact. Evidence reports/overnight-awake-check-20261024T152114Z.json, SHA256 6cd65bf9be2fba52c96fb0395665331eac121b9bedb00cb76177e52050413040 (read-only, read back). Still waiting for the actual 24-hour final evidence. No early version change, and the overnight time is not treated as 24 hours.
 
 
-卡32实际中断读回（2026-10-24T21:41:18.109883+00:00）：15:24实测连续15.017健康小时；15:25:07合盖进入DarkWake（当时AC），15:25:12转电池并Clamshell Sleep129秒，其后维护休眠、15:34:55再次合盖休眠。原guard54675和service11641一直同创建时间存活，说明并非保护进程丢失或本次改版/重启；-s只有AC条件下有效，不能承诺压制合盖/切电强制休眠。15:52:25—15:53:26原样记录monitor不健康，15:53:58恢复；历史具体请求/心跳错误细节未保留，原因UNKNOWN，不伪称已证实网络故障。
+Card 32 actual interruption readback (2026-10-24T21:41:18.109883+00:00): at 15:24, measured continuous 15.017 healthy hours. At 15:25:07 the lid closed and it entered DarkWake (on AC at the time). At 15:25:12 it switched to battery and did Clamshell Sleep for 129 seconds. Then maintenance sleep. At 15:34:55 it went into lid-close sleep again. The original guard54675 and service11641 stayed alive the whole time with the same creation times. This shows it was not a lost protection process or a version change/restart this time. -s only works on AC, so it cannot promise to suppress forced sleep from lid close or power switch. 15:52:25—15:53:26 the monitor was recorded unhealthy as is. It recovered at 15:53:58. The historical specific request/heartbeat error details were not kept. The cause is UNKNOWN. We do not falsely claim a confirmed network fault.
 
-当前机盖关闭=False、Now drawing from 'AC Power'，健康=True，原r0005新健康窗口起点2026-10-24T20:53:58.009427+00:00，连续0.749/24小时；旧15小时记录和所有原采样保留，不跨中断拼接、不新开轮或人工清零。70.394秒凭证及主/原隔离风险锁读回一致。证据reports/awake-interruption-20261024T214118Z.json，SHA256 3add1c4fbcf1d81385f287c9cd2fdad0030a12272795eb40ed02a8331946c5db，原文件只读且已核对。用户已收到本次保护启用后的首次强制休眠边界提醒；同类条件后续不重复打扰，保护失效/不同重要错误/达标时再报告。
+Currently lid closed=False, Now drawing from 'AC Power', healthy=True. The new healthy window of the original r0005 starts at 2026-10-24T20:53:58.009427+00:00, continuous 0.749/24 hours. The old 15-hour record and all raw samples are kept. No stitching across the interruption, no new round and no manual reset. The 70.394 second evidence and the main/original isolated risk locks read back consistent. Evidence reports/awake-interruption-20261024T214118Z.json, SHA256 3add1c4fbcf1d81385f287c9cd2fdad0030a12272795eb40ed02a8331946c5db, original file read-only and checked. The user has received the first reminder of the forced-sleep boundary after this protection was enabled. Later cases under the same conditions will not disturb the user again. Report again on protection failure, a different important error or meeting the bar.
 
-本版最小可行条件保持固定开盖、稳定接电和联网直到真实24小时凭证产生；当前条件已恢复，继续观察，不标完成或因单次中断标blocked。未改全局电源/安全设置、不自动重启Mac、不放宽任何健康/连续时长标准；卡30/31继续等待原前置门槛。若后续确需永久禁止合盖休眠或迁移硬件，属于另行方案，本轮不擅自实施。
+This version's minimal viable condition stays: lid fixed open, stable power and network until the real 24-hour evidence is produced. The current conditions have recovered. Keep observing. Do not mark it done, and do not mark it blocked for a single interruption. Global power/security settings were not changed. The Mac is not rebooted automatically. No health/continuous time standard is relaxed. Cards 30/31 keep waiting for the original precondition gate. If it later really needs a permanent block on lid-close sleep or a hardware move, that is a separate plan. This round does not implement it on its own.
 
 
-## LTL-001 v6 / 移动使用、模拟工作流优先（草案）
+## LTL-001 v6 / Mobile use, paper workflow first (draft)
 
-- 计划版本/状态：v6 / 待澄清，尚未取得当前修改方案的实施确认。
-- 本次真实用户纠正：每天携带Mac、合盖移动是正常使用；首要目标是跑通工作流并投入模拟交易，不应反复等待连续24小时不休眠。此决定替代v4/v5及卡32中“先连续24小时才开发卡30/31”和“必须固定开盖接电凑满验收”的要求；其余保护、历史证据和人工审批边界保留。
-- 已确认行为：休眠/离线期间本机不能继续实时研究或模拟下单；目标是状态不丢、唤醒联网后安全接续。24小时保留为观察指标，不能把旧未通过记录改判通过，也不能把休眠间隔计为实际运行。
-- 待澄清：当前已向用户仅提出一个问题——是否接受明确标注“实验、尚未证明盈利”的基础策略投入模拟。建议接受实验模拟，但具体不可变版本启用仍由用户批准；另一选项为仍只允许完全通过盈利筛选的版本。用户未作答前不预设选择。
+- Plan version/status: v6 / Awaiting clarification. No implementation confirmation yet for the current change plan.
+- This real user correction: carrying the Mac every day and moving with the lid closed is normal use. The first goal is to get the workflow running and start paper trading. It should not keep waiting for 24 continuous hours without sleep. This decision replaces the v4/v5 and card 32 requirements of "24 continuous hours before developing cards 30/31" and "must keep the lid fixed open on power to complete acceptance". All other protections, historical evidence and human approval boundaries are kept.
+- Confirmed behavior: during sleep/offline time, this machine cannot keep doing live research or placing simulated orders. The goal is that state is not lost and work resumes safely after wake and reconnect. 24 hours is kept as an observation metric. Old failed records cannot be re-judged as passed, and sleep intervals cannot count as actual running.
+- Open question: only one question has been put to the user so far: whether to accept putting a basic strategy into paper trading, clearly labeled "experimental, not proven profitable". The recommendation is to accept experimental paper trading, but enabling a specific immutable version still needs user approval. The other option is to still allow only versions that fully pass the profit screen. No choice is assumed before the user answers.
 
-### 当前事实与为什么尚未有主账户交易
+### Current facts and why there are no main account trades yet
 
-2026-10-24 16:56:20 Chicago只读实测：service PID11641及创建时间未变；11/11健康、HTTP200且启动身份一致。r0005原始样本7492，历史实际健康累计43.788小时；旧连续算法当前窗口1.000小时。15:24的15.017小时连续健康记录保留，后续合盖/维护休眠及15:52—15:53 monitor不健康的原证据继续保留。后者历史具体错误原因UNKNOWN，不能因新的移动使用政策抹去。
+Read-only measurement at 2026-10-24 16:56:20 Chicago: service PID11641 and its creation time are unchanged. 11/11 healthy, HTTP200 and the startup identity matches. r0005 has 7492 raw samples. The historical actual healthy total is 43.788 hours. The old continuous algorithm's current window is 1.000 hours. The 15.017 hour continuous healthy record from 15:24 is kept. The original evidence of the later lid-close/maintenance sleep and the 15:52—15:53 monitor unhealthy period is also kept. The specific historical error cause of the latter is UNKNOWN. It cannot be erased because of the new mobile-use policy.
 
-主模拟账户USD5000，0订单、0已平仓，核对一致；没有活动/待活动版本。已有11条REJECTED完整评估实验和9条HYPEROPT_TRAIN_ONLY记录，不能称作20条独立合格策略。主账户不交易的直接门槛是无已批准版本，移除24小时开发等待并不会自动解决策略资格。隔离真行情买卖路径已有历史验证，不能冒充主账户自然研究→批准→交易闭环。
+The main paper account holds USD5000, 0 orders, 0 closed, and reconciliation matches. There is no active/pending-active version. There are 11 REJECTED fully evaluated experiments and 9 HYPEROPT_TRAIN_ONLY records. They cannot be called 20 independent qualified strategies. The direct gate keeping the main account from trading is that there is no approved version. Removing the 24-hour development wait does not solve strategy eligibility automatically. The isolated real-market buy/sell path has historical verification. It cannot pass as the main account's natural research → approval → trading loop.
 
-原恢复凭证reports/reboot-v3-check-20261023T003612Z.json（SHA256 800c76eac78583131711a47387330d6fbd95cc543ee3ba08ababb5ffd2afc332）及原5709采样前缀、观察元数据、主账本、主风险状态和原隔离已触发亏损锁已重新读回。工程凭证仍为同源码539d87f8a49a2082f2328e9d1f2ea9506750971ffabb802f77d28e9b24b3b4c1的历史结果，本次未重跑工程检查、未改源码或交易状态、未重启服务或Mac。
+The original recovery evidence reports/reboot-v3-check-20261023T003612Z.json (SHA256 800c76eac78583131711a47387330d6fbd95cc543ee3ba08ababb5ffd2afc332), the original 5709 sample prefix, observation metadata, main ledger, main risk state and the original isolated fired loss lock were read back again. The engineering evidence is still the historical result for the same source 539d87f8a49a2082f2328e9d1f2ea9506750971ffabb802f77d28e9b24b3b4c1. This time engineering checks were not rerun, source or trading state was not changed, and neither the service nor the Mac was restarted.
 
-### 卡片33：移动使用的恢复与验收
+### Card 33: Recovery and acceptance for mobile use
 
-- 编号/版本/状态：33 / v6 / 待确认，具体模拟资格选择另见34。
-- 目标：正常合盖/离线不再阻挡开发；可看清什么时候暂停、何时恢复、是否真的出现在线故障。
-- 范围：现有验收/报告/工作台状态及必要的唤醒安全核对；复用已有进程、持久任务和风控，不另建调度服务或改全局电源设置。
-- Checklist：
-  - [ ] 保存原始观察、旧凭证和受保护状态的可验证基线；原字节/哈希及正常后台追加可读回，原亏损锁保持。
-  - [ ] 将连续24小时从当前开发/模拟就绪的硬门槛移为单独观察项；旧v4结果保留原协议和结论，当前“可运行/策略待批准/暂停/故障”可独立理解，不伪造历史通过。
-  - [ ] 分别显示可证实的休眠/离线时段、实际健康运行累计、唤醒联网后的恢复耗时和真实在线故障；证据不足保持UNKNOWN，禁止把全部空档当正常离线。
-  - [ ] 复用真实合盖事件检查任务、账本、审批和风险状态保留；必要的新路径验证在本机正常唤醒联网时完成并记录实际耗时，不要求额外Mac重启或反复合盖凑测试。
-  - [ ] 针对陈旧行情/信号、未知订单意图、任务重试和风险锁验证：先核对再继续，不补下过期信号订单、不重复成交，亏损暂停不能因恢复解除；不健康时停止新开仓并清楚报告。
-- 验收标准：日常休眠可继续保留累计运行与工作进度；联网唤醒后有真实健康/核对证据才能报告恢复，未恢复或原因不明明确显示；旧证据与金融状态不被改写，针对性对抗用例通过。无需先等待连续24小时。
-- 关键假设：用户接受合盖休眠期间本地任务暂停，恢复后只按新鲜行情继续；不承诺休眠中的实时交易/止损执行。
-- 必要依赖：现有健康采样、系统睡眠证据、持久任务/账本核对及当前版本工程检查；保留70.394秒的历史范围，新启动路径不可借用旧耗时。
-- 待澄清问题：无新增问题；随当前v6确认实施。
+- No./version/status: 33 / v6 / Awaiting confirmation. The specific paper eligibility choice is in card 34.
+- Goal: normal lid close/offline no longer blocks development. It is clear when it pauses, when it recovers, and whether a real online fault happened.
+- Scope: existing acceptance/reports/workbench status and the needed wake safety checks. Reuse existing processes, persistent jobs and risk control. Do not build a separate scheduler service or change global power settings.
+- Checklist:
+  - [ ] Save a verifiable baseline of raw observations, old evidence and protected state. Original bytes/hashes and normal background appends can be read back. The original loss lock stays.
+  - [ ] Move 24 continuous hours from a hard gate for current development/paper readiness to a separate observation item. The old v4 result keeps its original protocol and conclusion. The current "can run / strategy awaiting approval / paused / fault" states can be understood independently. No faked historical pass.
+  - [ ] Show separately the provable sleep/offline periods, the actual healthy run total, the recovery time after wake and reconnect, and real online faults. With insufficient evidence, keep UNKNOWN. Do not treat every gap as normal offline time.
+  - [ ] Reuse real lid-close events to check that jobs, ledger, approvals and risk state are kept. Do the needed new-path validation when this machine wakes and reconnects normally, and record the actual duration. Do not require an extra Mac reboot or repeated lid closing to produce tests.
+  - [ ] Validate against stale market data/signals, unknown order intents, job retries and risk locks: reconcile first, then continue. Do not place orders for expired signals afterwards. Do not fill twice. Recovery cannot clear the loss pause. When unhealthy, stop opening new positions and report clearly.
+- Acceptance criteria: daily sleep can keep the accumulated run time and work progress. After wake and reconnect, recovery is reported only with real health/reconciliation evidence. Not recovered or unknown cause is shown clearly. Old evidence and financial state are not rewritten. The targeted adversarial cases pass. No need to wait for 24 continuous hours first.
+- Key assumptions: the user accepts that local jobs pause during lid-close sleep and continue only on fresh market data after recovery. No promise of live trading/stop-loss execution during sleep.
+- Needed dependencies: existing health samples, system sleep evidence, persistent jobs/ledger reconciliation and the current version's engineering checks. Keep the historical scope of the 70.394 seconds. The new startup path cannot borrow the old duration.
+- Open questions: no new questions. Implement with the current v6 confirmation.
 
-### 卡片34：明确实验模拟资格并跑通闭环
+### Card 34: Define experimental paper eligibility and run the loop end to end
 
-- 编号/版本/状态：34 / v6 / 待澄清，取决于当前唯一待答问题。
-- 目标：让用户知道系统如何从研究结果进入真实运行的模拟账户，避免“服务很健康、账户一直没有交易”被误报成闭环完成。
-- 范围：既有已审阅基础模板、现有版本审批/执行/报告；是否新增实验模拟资格须由用户选择后将具体方案补齐再确认，不提前实施资格绕过。
-- Checklist：
-  - [ ] 读回用户选择；若接受实验模拟，将其与盈利资格明确分开，待启用的具体模板/参数/代码/数据及失败证据先固定并交用户批准，REJECTED/训练记录及未打开封存原样保留。
-  - [ ] 若仍要求完整盈利筛选，则继续正常预算内研究，只有PASSED且用户批准的不可变版本才能进入主模拟；如暂无版本，明确报告资格仍阻挡交易，不伪造交易交付。
-  - [ ] 对获准模拟路径验证真实公开行情、风控、模拟订单、账本核对与逐笔复盘；保存来源、版本、订单/成交ID和买卖结果，真实触发与隔离受控探针分别标注，不为验收伪造策略信号。
-  - [ ] 用拒绝/未知订单、重复重试、费用、暂停/亏损锁、未经批准升级等反例审查边界；保持USD5000原账本历史、USD4500持久亏损线和现有敞口限制，不重置账户。
-- 验收标准：获准版本可真实接入模拟执行和报告，实际买卖及复盘有证据才标闭环完成；尚未触发自然交易明确保持待观察，并继续跟进，不能用UI/HTTP200/队列提交或历史隔离测试冒充。
-- 关键假设：实验模拟是检验运作与后续研究，不证明盈利；用户决定版本启用/升级与亏损恢复，研究不自动晋级。
-- 必要依赖：用户的资格选择、具体当前方案确认及不可变版本批准；正常联网、新鲜行情、现有执行器和持久账本。
-- 待澄清问题：仅当前已提出的实验模拟资格问题；未作答前卡片保持待澄清。
+- No./version/status: 34 / v6 / Awaiting clarification. Depends on the single pending question.
+- Goal: let the user know how the system goes from research results into the running paper account. Avoid misreporting "the service is healthy but the account never trades" as a finished loop.
+- Scope: existing reviewed basic templates and the existing version approval/execution/reports. Whether to add experimental paper eligibility needs the user's choice first. Then the concrete plan is completed and confirmed again. No eligibility bypass is implemented early.
+- Checklist:
+  - [ ] Read back the user's choice. If experimental paper trading is accepted, separate it clearly from profit eligibility. First fix the specific template/parameters/code/data to enable and its failure evidence, and give them to the user for approval. REJECTED/training records and the unopened seal are kept as is.
+  - [ ] If the full profit screen is still required, keep normal research within the budget. Only an immutable version that is PASSED and approved by the user can enter main paper trading. If there is no version yet, report clearly that eligibility still blocks trading. Do not fake a trading delivery.
+  - [ ] For the approved paper path, validate real public market data, risk control, simulated orders, ledger reconciliation and trade-by-trade review. Save the source, version, order/fill IDs and buy/sell results. Label real triggers and isolated controlled probes separately. Do not fake strategy signals for acceptance.
+  - [ ] Review the boundaries with counterexamples: rejected/unknown orders, repeated retries, fees, pause/loss lock, and unapproved upgrades. Keep the USD5000 original ledger history, the USD4500 persistent loss line and the existing exposure limits. Do not reset the account.
+- Acceptance criteria: an approved version can really connect to simulated execution and reports. The loop is marked done only with evidence of actual buys/sells and review. If no natural trade has triggered yet, it stays clearly pending observation and is followed up. UI/HTTP200, queue submission or historical isolated tests cannot pass for it.
+- Key assumptions: experimental paper trading tests operation and later research. It does not prove profit. The user decides version enabling/upgrades and loss recovery. Research does not promote automatically.
+- Needed dependencies: the user's eligibility choice, confirmation of the specific current plan and immutable version approval. Normal network, fresh market data, the existing executor and the persistent ledger.
+- Open questions: only the experimental paper eligibility question already raised. Before an answer, the card stays awaiting clarification.
 
-### 原卡30、31保留与新的执行顺序
+### Original cards 30 and 31 kept, and the new execution order
 
-- 卡30（v6范围继承v5、移除旧24小时前置）：保留既有目标、范围、Checklist、对抗用例及验收标准。一键入口/空闲端口/身份核验/认证联动均实际验证后才交付；不杀其他项目，不向跨端口服务泄漏认证。依赖改为备份与当前工程验证，无需旧24小时最终凭证。新版真实冷登录耗时仍须日后用户正常重启实测，不能自动要求或发起重启。
-- 卡31（v6范围继承v5、移除旧24小时前置）：保留成本归因与EMA32/200对EMA25/130同数据同代码的有界对照及其Checklist/验收；仍按正常持久队列和每日预算运行到真实结果，不重置预算、补写盈利或把少亏晋级。
-- 建议顺序：先33及经用户选择明确的34，把安全恢复与模拟运行串起来；等待真实信号或预算时完成30，再持续完成31。原两卡已批准的功能范围不扩大，当前v6中的关键政策变化需按用户提供AGENTS进行当前看板确认。
-- 不新增依赖、服务、模型因子、付费API、云执行、外发/推送、实盘或自动策略升级。任何真正阻塞保留现状与解除条件，未完成事项不标完成。
+- Card 30 (v6 scope inherits v5, old 24-hour precondition removed): keep the existing goal, scope, Checklist, adversarial cases and acceptance criteria. The one-click entry point/free port/identity check/auth linkage are delivered only after actual verification. Do not kill other projects. Do not leak auth to cross-port services. The dependency changes to backups and current engineering validation. The old 24-hour final evidence is not needed. The new version's real cold-login duration must still be measured later by a normal user reboot. A reboot cannot be required or started automatically.
+- Card 31 (v6 scope inherits v5, old 24-hour precondition removed): keep the cost attribution and the bounded same-data, same-code comparison of EMA32/200 against EMA25/130, with its Checklist/acceptance. Still run through the normal persistent queue and daily budget until real results. Do not reset the budget, write in profits afterwards or promote for losing less.
+- Recommended order: first 33, and 34 once the user's choice makes it clear, to connect safe recovery and paper running. While waiting for real signals or budget, finish 30, then keep finishing 31. The approved functional scope of the two original cards is not expanded. The key policy changes in the current v6 need current kanban confirmation per the AGENTS provided by the user.
+- No new dependencies, services, model factors, paid APIs, cloud execution, outbound/push, live trading or automatic strategy upgrades. Any real blocker keeps the current state and its release condition. Unfinished items are not marked done.
 
-### 自动跟进已同步新优先级
+### Automatic follow-up synced to the new priority
 
-原生automation_update已更新原ltl-v5-24，而非新建重复任务；名称改为“Trading Lab：先跑通模拟闭环”，每小时/ACTIVE/本对话不变，持久配置已读回。旧24小时开发硬门槛和强制开盖等待已移除；新提示要求先按当前v6澄清/确认状态工作，只读监测时正常后台研究继续，获批后连续完成范围内实现。无实质变化安静结束，重要故障、交付或需要用户决定才提醒。
+The native automation_update updated the original ltl-v5-24 instead of creating a duplicate job. The name changed to "Trading Lab: run the paper loop end to end first". Hourly/ACTIVE/this conversation are unchanged. The persistent config was read back. The old 24-hour development hard gate and the forced lid-open wait were removed. The new prompt asks to work first by the current v6 clarification/confirmation state. During read-only monitoring, normal background research continues. After approval, finish the in-scope implementation continuously. With no material change, end quietly. Remind only for important faults, deliveries or when the user needs to decide.
 
-记录时间：2026-10-24T16:58:55.144236-05:00。本节为计划与已执行的只读核验/自动跟进方向调整，不是业务代码、资格规则或工作台页面已修改的声明。
+Recorded at: 2026-10-24T16:58:55.144236-05:00. This section is about the plan and the read-only checks/automatic follow-up direction change already done. It is not a statement that business code, eligibility rules or workbench pages were changed.
 
 
-### v6只读对抗审查：移动恢复还缺哪些保证
+### v6 read-only adversarial review: what guarantees mobile recovery still lacks
 
-这是只读源码证据，不是已经实测触发的主账户事故，也不是修复或测试已完成。当前主账户没有活动策略或订单；原15:52 monitor错误的具体原因仍UNKNOWN，不能拿以下静态发现倒推其原因。
+This is read-only source evidence. It is not a main account incident actually observed to trigger. It is also not a finished fix or test. The main account has no active strategy or orders now. The specific cause of the original 15:52 monitor error is still UNKNOWN. The static findings below cannot be used to infer that cause backwards.
 
-1. 研究超时含休眠：src/trading_lab/engine.py:122、132—145用time.time()-started计算900秒默认超时。若实验子进程在唤醒后仍存活，而墙钟已跨过时限，会停止这个本项目子进程并抛出timeout；src/trading_lab/research.py:100—105将实验标FAILED，worker.py:77—80将持久任务标FAILED。已有窗口检查点保留（research.py:74—79），但store.py:238—239不自动领取FAILED任务，因此不能笼统承诺所有进行中实验醒来即接着跑。后续新研究若再次选择同实验可复用检查点（research.py:60—66、159—164），不等于原任务已自动恢复。卡33验收应覆盖“实验运行中跨休眠→保留尝试与预算→正常恢复/明确延期”，不能无限重试或重跑已完成窗。
-2. 唤醒后的新鲜核对缺少独立保证：store.py:151—178只看持久风险标志、行情/蜡烛及monitor/trader年龄；ft_runner.py:75—83加5秒单次策略决策及300—720秒蜡烛年龄。上述都有实际保护，但没有显式的本次唤醒后核对依据；短暂休眠后旧缓存若仍在年龄阈值内，仅凭这些检查不足以证明已经完成唤醒后的账本/行情核对。此外entry_block没有直接拒绝monitor.quote_errors，而startup.py:110的总体健康会拒绝，因此不能把页面总体健康与订单准入看成同一个判断。卡33需以具体反例验证恢复顺序和一致性，再选择最小改动，不先引入新服务或多层状态框架。
-3. 原本存在且应保留的保护：account.py:131—146把未决订单意图核对为RECONCILED/UNKNOWN，未知状态阻断新开仓；ft_runner.py:86—89阻止重复未知卖出；Store持久亏损锁和人工恢复边界不依赖连续24小时。这些静态及已有历史测试证据不冒充新移动场景已完成验收。
+1. Research timeout includes sleep: src/trading_lab/engine.py:122 and 132—145 compute the 900 second default timeout as time.time()-started. If the experiment subprocess is still alive after wake but wall-clock time has passed the limit, it stops this project's subprocess and raises timeout. src/trading_lab/research.py:100—105 marks the experiment FAILED, and worker.py:77—80 marks the persistent job FAILED. Existing window checkpoints are kept (research.py:74—79), but store.py:238—239 does not pick up FAILED jobs automatically. So we cannot broadly promise that every in-progress experiment continues on wake. If later new research picks the same experiment again, it can reuse the checkpoint (research.py:60—66 and 159—164). That is not the same as the original job recovering automatically. Card 33 acceptance should cover "experiment running across sleep → keep attempts and budget → normal recovery/explicit deferral". No infinite retries and no rerunning finished windows.
+2. Fresh reconciliation after wake lacks an independent guarantee: store.py:151—178 only looks at persistent risk flags, market data/candles and monitor/trader age. ft_runner.py:75—83 adds a 5 second single strategy decision and a 300—720 second candle age. All of these are real protections, but there is no explicit basis for a reconciliation after this wake. After a short sleep, if the old cache is still within the age threshold, these checks alone cannot prove that the post-wake ledger/market reconciliation is done. Also, entry_block does not directly reject monitor.quote_errors, while the overall health in startup.py:110 does. So page-level overall health and order admission cannot be seen as the same judgment. Card 33 must validate recovery order and consistency with concrete counterexamples, then choose the minimal change. Do not introduce a new service or a multi-layer state framework first.
+3. Protections that already exist and should stay: account.py:131—146 reconciles pending order intents as RECONCILED/UNKNOWN, and an unknown state blocks new positions. ft_runner.py:86—89 blocks duplicate unknown sells. The Store persistent loss lock and the human recovery boundary do not depend on 24 continuous hours. This static and existing historical test evidence does not pass as finished acceptance of the new mobile scenario.
 
-本轮上一动作分类为“有实际进展”：已保存新看板、原生自动跟进方向和当前只读证据。本轮新增源码发现改变了卡33需要验证的范围；没有编写业务代码、写入账本、清预算、触发研究或重启。当前唯一待答的实验模拟资格问题及v6执行确认仍未收到；不重复追问。后台正常持久任务继续，当前已核验service11641/原guard54675同创建时间存活，11/11健康，原样本/账本/风险状态保留（2026-10-24 16:59:46 Chicago）。
+The previous action in this round is classed as "actual progress": the new kanban, the native automatic follow-up direction and the current read-only evidence were saved. The new source findings in this round changed the scope card 33 needs to validate. No business code was written, no ledger writes, no budget cleared, no research triggered and no restart. The single pending experimental paper eligibility question and the v6 execution confirmation have still not been received. Do not ask again. Normal background persistent jobs continue. Verified now: service11641 and the original guard54675 are alive with the same creation times, 11/11 healthy, and the original samples/ledger/risk state are kept (2026-10-24 16:59:46 Chicago).
 
-审查记录时间：2026-10-24T17:01:53.915507-05:00。
+Review recorded at: 2026-10-24T17:01:53.915507-05:00.
 
 
-### 原卡30/31授权范围接续（2026-10-24）
+### Continuing the authorized scope of original cards 30/31 (2026-10-24)
 
-当前卡33/34的恢复/资格政策变化仍待v6确认；该待决策不扩大为对原已批准卡30/31的阻塞。用户最新已明确连续24小时不是开发/模拟前置门槛，故原卡30一键入口/端口避让的v5已批准功能范围现进入执行中，卡31随后接续；不重新申请原范围批准，不借此修改新资格或自动启用策略。
+The recovery/eligibility policy changes in current cards 33/34 still await v6 confirmation. This pending decision does not grow into a blocker for the originally approved cards 30/31. The user has now made it clear that 24 continuous hours is not a precondition for development/paper trading. So the v5 approved functional scope of the original card 30 one-click entry point/port avoidance now enters execution, and card 31 follows. No new approval is requested for the original scope. This is not used to change new eligibility or auto-enable strategies.
 
-改动前已保存冻结539d87源码、原始恢复/工程凭证、主账本与原采样/元数据、审批/风险/预算/任务及原隔离亏损锁的可验证备份。基线：reports/card30-baseline-20261024T220647Z-9b5c734e.json；备份：20261024T220647Z-9b5c734e。只有必要工程验证、相关真实接口/界面与状态读回完成后受控升级本项目服务；不重启Mac，不影响其他项目。新启动路径冷登录实测单独待验证，旧70.394秒保持历史范围。
+Before the changes, verifiable backups were saved of the frozen 539d87 source, the original recovery/engineering evidence, the main ledger and original samples/metadata, approvals/risk/budgets/jobs and the original isolated loss lock. Baseline: reports/card30-baseline-20261024T220647Z-9b5c734e.json. Backup: 20261024T220647Z-9b5c734e. This project's services are upgraded in a controlled way only after the needed engineering validation, the related real interfaces/UI and the state readback are done. No Mac reboot. No effect on other projects. The cold-login measurement of the new startup path is pending separately. The old 70.394 seconds keeps its historical scope.
 
 
-### 卡30实际交付（2026-10-24，原v5范围）
+### Card 30 actual delivery (2026-10-24, original v5 scope)
 
-状态：已完成。真实本地入口为~/Applications/Trading Lab.app；新空闲loopback端口在绑定并持有后原子发布，入口核验自有进程/创建时间/解释器/工作目录/监听及启动身份后发起一次性配对，长期密钥不进浏览器链接，新会话不使用跨端口Cookie。原Host/Origin/CSRF及金融审批边界保持。
+Status: Done. The real local entry point is ~/Applications/Trading Lab.app. A new free loopback port is published atomically after it is bound and held. The entry point verifies our own process/creation time/interpreter/working directory/listener and startup identity, then starts a one-time pairing. The long-term key does not go into browser links. New sessions do not use cross-port Cookies. The original Host/Origin/CSRF and financial approval boundaries stay.
 
-155测试、JS语法、doctor、真实App拉起服务、旧端口实际占位后换端口、伪造/过期端点拒绝、旧实例会话/配对拒绝、认证失败/重放/跨源拒绝、连续10次真实App打开仍每角色一份、桌面/手机真实CDP界面及开发看板按钮均通过。原7512采样前缀、主账本/主风险、原隔离正例亏损锁、LaunchAgent原字节及70.394秒原凭证均保留。凭证：reports/card30-20261024T221706Z/receipt.json，摘要：reports/card30-completed.json。
+All of these passed: 155 tests, JS syntax, doctor, the real App launching the service, port change after the old port was actually occupied, rejection of forged/expired endpoints, rejection of old-instance sessions/pairing, rejection of auth failure/replay/cross-origin, still one copy per role after 10 real App opens in a row, real desktop/phone CDP UI and the development kanban button. The original 7512 sample prefix, main ledger/main risk, the original isolated positive-case loss lock, the LaunchAgent original bytes and the original 70.394 second evidence are all kept. Evidence: reports/card30-20261024T221706Z/receipt.json. Summary: reports/card30-completed.json.
 
-首次真实验收因测试占位socket重绑定遇Address already in use，未标通过，记录保留reports/card30-20261024T221527Z/receipt.json；只读lsof未见其他监听，不假称其他项目故障。自有监听/夹具补SO_REUSEADDR后复验通过，未杀任何外部进程。App完成两次服务未运行/换端口场景，实际暖进程恢复耗时见凭证，不是Mac重启或冷登录。旧v4算法仍原样保留；因实际启动代码已变，旧兼容绑定不适用于新路径，不生成或冒充v4连续24小时终态。新版真实冷登录待用户日后自然重启实测，不要求现在重启。卡33/34新政策仍待v6确认，原卡31进入执行中。
+The first real acceptance hit Address already in use when the test placeholder socket was rebound. It was not marked passed. The record is kept at reports/card30-20261024T221527Z/receipt.json. Read-only lsof showed no other listener. We do not falsely claim a fault in another project. After adding SO_REUSEADDR to our own listener/fixtures, the recheck passed. No external process was killed. The App completed two scenarios of service not running/port change. The actual warm-process recovery duration is in the evidence. It is not a Mac reboot or a cold login. The old v4 algorithm is still kept as is. Because the actual startup code changed, the old compatibility binding does not apply to the new path. No v4 24-continuous-hour final state is generated or faked. The new version's real cold login waits for a measurement after a natural user reboot later. No reboot is required now. The new card 33/34 policy still awaits v6 confirmation. The original card 31 enters execution.
 
 
-### 卡31当前交付与未完成项（2026-10-24）
+### Card 31 current delivery and unfinished items (2026-10-24)
 
-状态：工程与成本归因已验证；同数据两组对照未完成，不能标整卡完成。167测试、JS语法、真实认证成本API/逐笔溯源、桌面/手机成本弹窗与原始状态读回通过。11条完整实验的原始导出逐笔复核一致，分9组成交结果解释，3条重复RSI记录保留全部ID和跨代码/数据来源；9条训练搜索不混入验证汇总。价格毛收益、原生费用、额外压力、换手和退出原因已接入工作台按钮与单项实验详情。
+Status: engineering and cost attribution verified. The two same-data comparison groups are not finished, so the whole card cannot be marked done. These passed: 167 tests, JS syntax, the real authenticated cost API/trade-by-trade tracing, desktop/phone cost pop-ups and raw state readback. The raw exports of the 11 full experiments were rechecked trade by trade and match. They are explained in 9 groups of fill results. The 3 duplicate RSI records keep all IDs and their cross-code/data sources. The 9 training searches are not mixed into the validation summary. Gross price return, native fees, extra stress, turnover and exit reasons are wired into the workbench button and the single experiment detail.
 
-真实数据回放约0.09秒，不新增依赖或调度服务。原7512采样前缀、全部原实验/审批、预算、5000美元零订单主账本、主风险与原隔离正例亏损锁、LaunchAgent及原70.394秒凭证均读回保留。受控升级后新源码全角色一致、11/11健康；旧v4兼容协议明确为历史，源码不兼容时不再显示假0小时累计。新路径冷登录未实测，不借用旧成绩，不自动重启Mac。
+Real data replay takes about 0.09 seconds. No new dependencies or scheduler services. The original 7512 sample prefix, all original experiments/approvals, budgets, the 5000 USD zero-order main ledger, main risk and the original isolated positive-case loss lock, the LaunchAgent and the original 70.394 second evidence all read back kept. After the controlled upgrade, the new source is consistent across all roles, 11/11 healthy. The old v4 compatibility protocol is clearly marked historical. When the source is incompatible, a fake 0-hour total is no longer shown. The new path cold login is not measured. The old result is not borrowed. The Mac is not rebooted automatically.
 
-两组EMA32/200和EMA25/130均已预登记、参数/5分钟/成本及资格边界固定；选择下一份完整新数据并在运行任一组之前不可变绑定相同数据/原协议/策略与归因代码。不是复用历史25/130当新对照。真实原生worker已领取并将唯一paired-study任务延期为WAITING_DATA，零新增回测试次，当日19/20未重置。任务ID：low-turnover:26f5b9bdf8527c55dc1f3b34e23a7886e6461b616c9e7150de86783321cc44dc；最早再次领取时间：2026-10-24T19:00:02-05:00。原生后台会在条件具备后执行两组，并保留检查点；只有实际两组结果和原始导出复核完成，卡31才可标完成。
+Both groups, EMA32/200 and EMA25/130, are pre-registered. Parameters/5 minutes/costs and eligibility bounds are fixed. The next complete new dataset is chosen, and before either group runs, the same data/original protocol/strategy and attribution code are bound immutably. The historical 25/130 is not reused as the new comparison. The real native worker picked up the single paired-study job and deferred it as WAITING_DATA. Zero new backtest runs. The day's 19/20 was not reset. Job ID: low-turnover:26f5b9bdf8527c55dc1f3b34e23a7886e6461b616c9e7150de86783321cc44dc. Earliest next pickup time: 2026-10-24T19:00:02-05:00. The native background will run both groups once conditions are met, and keep checkpoints. Card 31 can be marked done only after the actual results of both groups and the raw export recheck are complete.
 
-工程凭证reports/card31-20261024T223332Z/receipt.json；阶段摘要reports/card31-engineering-checkpoint.json；预登记state/studies/low-turnover/plan.json（只读）；动态结果reports/low-turnover-study.json；成本报告reports/cost-attribution-latest.json。第一次验收脚本对旧PID正常退出后的NoSuchProcess未捕获，失败凭证reports/card31-20261024T223157Z/receipt.json保留；只重查同一次已成功升级并接续验证，未因此重启。
+Engineering evidence reports/card31-20261024T223332Z/receipt.json. Stage summary reports/card31-engineering-checkpoint.json. Pre-registration state/studies/low-turnover/plan.json (read-only). Dynamic results reports/low-turnover-study.json. Cost report reports/cost-attribution-latest.json. The first acceptance script did not catch NoSuchProcess after the old PID exited normally. The failure evidence reports/card31-20261024T223157Z/receipt.json is kept. Only the same already successful upgrade was rechecked and validation continued. No restart because of this.
 
-卡33/34仍待原唯一模拟资格问题回答及v6确认，本轮未改变其恢复逻辑、策略资格、亏损线或审批规则。统一旧v4终态并未通过，也未把两卡当前工程结果冒充盈利资格、主账户自然交易闭环或新版真实冷登录验收。
+Cards 33/34 still await the answer to the single original paper eligibility question and v6 confirmation. This round did not change their recovery logic, strategy eligibility, loss line or approval rules. The unified old v4 final state did not pass. The current engineering results of the two cards are not passed off as profit eligibility, a natural main account trading loop or the new version's real cold-login acceptance.
 
 
-最终工程收尾（2026-10-24T22:39:42.104289+00:00）：成本页面现用EMA/RSI名称和中文退出原因展示，换端口断连时提示重新双击App；对照结论无论换手增减均显示两组实际数量，不预设32/200一定更低换手。最终167测试、JS、真实成本API/逐笔溯源、桌面/手机弹窗、当前App入口和保护状态均复验通过。原同一对照任务/只读计划保持，未增加回测试次；最早19:00:02 Chicago再领取。当前源码d1b67e1c2de619c3b6c9e13089b910e70dc45ff930b997b9381895502f08d841；最终工程凭证reports/card31-20261024T223731Z/receipt.json（SHA256 9b8d7b706ff2e5a534a79760fa337751449a2d1eebcac425826932d3df2bc995），源文件快照保存在同目录frozen-source；前一版工程凭证与失败记录原样保留。卡31实验仍未完成，卡33/34仍待用户决定与批准。
+Final engineering wrap-up (2026-10-24T22:39:42.104289+00:00): the cost page now shows EMA/RSI names and Chinese exit reasons. When a port change disconnects it, it prompts to double-click the App again. The comparison conclusion shows the actual counts of both groups whether turnover goes up or down. It does not assume 32/200 must have lower turnover. The final 167 tests, JS, real cost API/trade-by-trade tracing, desktop/phone pop-ups, the current App entry point and protected state all rechecked as passing. The original same comparison job/read-only plan stays. No backtest runs were added. Earliest pickup again at 19:00:02 Chicago. Current source d1b67e1c2de619c3b6c9e13089b910e70dc45ff930b997b9381895502f08d841. Final engineering evidence reports/card31-20261024T223731Z/receipt.json (SHA256 9b8d7b706ff2e5a534a79760fa337751449a2d1eebcac425826932d3df2bc995). The source file snapshot is saved in frozen-source in the same directory. The previous engineering evidence and failure records are kept as is. The card 31 experiment is still not finished. Cards 33/34 still await the user's decision and approval.
 
-桌面一键入口：/Users/williamniu/Desktop/Trading Lab.app。原自有App仍在~/Applications；没有改Dock/Spotlight、系统电源或安全设置，没有覆盖其他应用。Spotlight元数据检索本次未返回该App，因此不宣称已验证Spotlight搜索入口；桌面入口已实际打开验证。
+Desktop one-click entry point: ~/Desktop/Trading Lab.app. The original own App is still in ~/Applications. Dock/Spotlight, system power and security settings were not changed. No other app was overwritten. A Spotlight metadata search did not return this App this time, so the Spotlight search entry is not claimed as verified. The desktop entry point was actually opened and verified.
 
 
-### 目标跟进等待审计（2026-10-24T17:46:25.017399-05:00）
+### Goal follow-up waiting audit (2026-10-24T17:46:25.017399-05:00)
 
-前一目标回合分类：实际进展（原批准卡30交付、卡31成本/工程与真实队列接收，证据已封存）。本回合分类：已验证等待；service70707、同版trader/research及唯一paired-study任务已实时复查，11/11健康、原始采样前缀/恢复凭证/原隔离亏损锁/研究计划完整。任务DEFERRED/WAITING_DATA，最早19:00:02 Chicago；不是进程停止，未因等待重启或强跑。
+The previous goal turn is classed as actual progress (original approved card 30 delivered, card 31 cost/engineering and real queue intake, evidence sealed). This turn is classed as verified waiting. service70707, the same-version trader/research and the single paired-study job were rechecked live. 11/11 healthy. The raw sample prefix/recovery evidence/original isolated loss lock/research plan are intact. The job is DEFERRED/WAITING_DATA, earliest 19:00:02 Chicago. This is not a stopped process. No restart or forced run because of waiting.
 
-同一个必需用户决策与当前方案批准（实验模拟资格选择、v6卡33/34）从用户纠正目标的回合起，经过只读对抗审查、原两卡实施及本次等待，已连续至少三轮未收到。已完成可独立实施的原批准功能；其余原卡31执行由真实后台持久任务等外部数据/正常额度。主动开发不能在没有当前确认时修改新恢复逻辑、绕过REJECTED资格或启用主账户策略，现已无其他独立的必要代码动作。目标不宣告完成；将主动目标跟进标为等待用户决策的blocked。该状态不停止/暂停后台服务、现有研究、持久对照任务或原生每小时跟进。用户回复后按实际当前状态继续，未批准变更不因程序续回合自动获得授权。
+The same required user decision and current plan approval (the experimental paper eligibility choice, v6 cards 33/34) has not been received for at least three turns in a row. That spans the turn where the user corrected the goal, the read-only adversarial review, the implementation of the two original cards and this wait. The original approved features that could be implemented independently are done. The rest of the original card 31 execution is a real background persistent job waiting for external data/normal quota. Active development cannot, without current confirmation, change the new recovery logic, bypass REJECTED eligibility or enable a main account strategy. There is no other independent necessary code action now. The goal is not declared done. The active goal follow-up is marked blocked, waiting for a user decision. This state does not stop/pause background services, existing research, the persistent comparison job or the native hourly follow-up. After the user replies, continue from the actual current state. Unapproved changes do not gain authorization automatically because the program continues turns.
 
-## LTL-001 v6.1 / 移动恢复与实验模拟闭环（已批准，执行中）
+## LTL-001 v6.1 / Mobile recovery and experimental paper loop (approved, in development)
 
-- 计划版本/状态：v6.1 / 已批准，执行中（2026-10-25 Chicago用户明确确认；下文原待确认表述保留历史，最新授权见末尾）。替代上文v6卡33/34中尚未澄清的方案；原始草案、批准记录、旧观察结论和失败证据继续保留。
-- 本次真实用户选择（2026-10-24 Chicago）：对“是否接受明确标注实验、尚未证明盈利的基础策略，保留5000美元账本和4500美元亏损线、具体版本仍须批准”回答“接受实验模拟，先跑通闭环（推荐）”。该回答解决资格方向，不等于批准本计划实施，也不等于批准任何具体版本启用。
-- 已确认目标：自动研究→回测/筛选→用户批准不可变版本→真实公开行情下的模拟买卖→核对复盘；正常合盖移动不再阻挡开发，连续不休眠24小时仅作独立观察指标。休眠/离线期间本机任务及订单执行会暂停。
-- 本轮只读核验（2026-10-24 18:15 Chicago）：实际仓库/分支为local-trading-lab / codex/local-trading-lab；源码d1b67e1c2de619c3b6c9e13089b910e70dc45ff930b997b9381895502f08d841，service70707及全部角色身份/同版源码正确，11/11健康；主账户USD5000、零订单/平仓、无活动或待活动版本、核对一致。原7512样本前缀、70.394秒凭证及原隔离已触发亏损锁一致。卡31唯一对照任务仍为DEFERRED/WAITING_DATA、attempts=0，UTC当天预算19/20，没有清预算或触发新实验。
-- 与原批准范围的关系：卡30一键入口已交付；卡31成本归因及167测试/真实界面工程验证已交付，两组实际对照仍等共同新数据/正常额度，不因本次待确认停止。卡33/34的业务代码与规则变更需本计划明确确认后实施。
+- Plan version/status: v6.1 / Approved, in development (explicitly confirmed by the user on 2026-10-25 Chicago; the earlier awaiting-confirmation wording below is kept as history, and the latest authorization is at the end). It replaces the still unclarified plan in v6 cards 33/34 above. The original draft, approval records, old observation conclusions and failure evidence are all kept.
+- This real user choice (2026-10-24 Chicago): to "whether to accept a basic strategy clearly labeled experimental and not proven profitable, keeping the 5000 USD ledger and the 4500 USD loss line, with the specific version still needing approval", the user answered "Accept experimental paper trading, run the loop end to end first (recommended)". This answer settles the eligibility direction. It is not approval to implement this plan, and it is not approval to enable any specific version.
+- Confirmed goal: automatic research → backtest/screening → user approves an immutable version → simulated buys/sells on real public market data → reconciliation and review. Normal lid-close movement no longer blocks development. 24 continuous hours without sleep is only an independent observation metric. During sleep/offline time, this machine's jobs and order execution pause.
+- This round's read-only check (2026-10-24 18:15 Chicago): the actual repository/branch is local-trading-lab / codex/local-trading-lab. Source d1b67e1c2de619c3b6c9e13089b910e70dc45ff930b997b9381895502f08d841. service70707 and all role identities/same-version source are correct. 11/11 healthy. The main account holds USD5000, zero orders/closes, no active or pending-active version, and reconciliation matches. The original 7512 sample prefix, the 70.394 second evidence and the original isolated fired loss lock match. The single card 31 comparison job is still DEFERRED/WAITING_DATA, attempts=0. The UTC day budget is 19/20. No budget was cleared and no new experiment was triggered.
+- Relation to the original approved scope: the card 30 one-click entry point is delivered. Card 31 cost attribution and the 167 tests/real UI engineering validation are delivered. The two actual comparison groups still wait for shared new data/normal quota. They do not stop because of this pending confirmation. Business code and rule changes for cards 33/34 are implemented only after this plan is explicitly confirmed.
 
-### 卡33：合盖唤醒后安全接续
+### Card 33: Safe continuation after lid close and wake
 
-- 编号/标题/计划版本/状态：33 / 移动恢复与验收 / v6.1 / 工程已验证，真实移动恢复待自然补证。
-- 目标：日常合盖后保留研究、账本和风险状态；唤醒联网后先完成安全核对，再按新鲜信号继续。
-- 范围：现有engine、持久研究任务、monitor/订单准入、验收/报告/工作台及针对性测试；复用现有进程和状态，不新增服务或依赖。
-- Checklist：
-  - [x] 保存当前源码、原始采样/观察、旧凭证、原始回测/审批与金融状态的可验证备份；读回原字节/哈希，主账本与原隔离loss_pause=true、liquidate=true、last_loss_at=1792643078.1516721均保留。
-  - [x] 修正实验超时跨休眠的边界：休眠不消耗15分钟有效运行限额；保留原尝试、已完成窗口和预算计数，在线真实超时仍终止；模拟长时间休眠/在线超时分别验证，不无限重试、不覆盖旧engine日志或重复已完成窗。
-  - [x] 将唤醒/失联后的订单准入置为待核对；新鲜公开行情、实时K线、模拟账本、未知订单意图、风险锁及当前执行版本均核对后才放行新开仓；行情错误、陈旧缓存、未知意图任一存在时继续阻挡，并显示原因。
-  - [x] 验证恢复前缓存中的入场许可不能被重用，过期信号不能补单、重复恢复不能重复下单；研究恢复与交易放行分别报告，亏损锁不能自动解除。
-  - [x] 工作台区分有证据的睡眠/离线、实际健康运行、唤醒联网后的恢复耗时和真实在线故障；证据不足显示UNKNOWN。连续24小时单独保留，旧v4未通过记录不改判。
-  - [x] 运行必要工程及隔离对抗用例，读回真实服务/API/界面和保护状态；如加载新源码，仅在自有研究任务安全空闲时受控更新本项目进程，不打断卡31已运行窗口，不操作其他项目或重启Mac。
-  - [ ] 当前版本下一次自然合盖/唤醒后补齐真实恢复耗时、任务与账本读回；未发生前保持待观察，不额外要求重启。
-- 验收标准：工程反例、当前真实行情/账本核对与新开仓门禁一致；原资产可核对。当前版真正合盖唤醒的恢复耗时在用户下一次自然使用中补证，未实测就保持待观察，不额外要求重启或凑24小时，也不借旧70.394秒宣称新版冷登录通过。
-- 关键假设：合盖期间本机不能执行实时止损或下单；恢复只按新鲜数据继续。系统/网络证据不足时保持UNKNOWN。
-- 必要依赖：已有健康采样、系统事件、持久任务/账本、版本/风险核验；正常唤醒联网。相关代码/调用点包括engine、worker/research、store/ft_runner、service/startup及reports/界面，改动以消除实际反例为限。
-- 待澄清问题：无；待本计划执行确认。
+- No./title/plan version/status: 33 / Mobile recovery and acceptance / v6.1 / Engineering verified. Real mobile recovery awaits natural evidence.
+- Goal: after a daily lid close, keep research, ledger and risk state. After wake and reconnect, finish the safety reconciliation first, then continue on fresh signals.
+- Scope: the existing engine, persistent research jobs, monitor/order admission, acceptance/reports/workbench and targeted tests. Reuse existing processes and state. Add no services or dependencies.
+- Checklist:
+  - [x] Save verifiable backups of the current source, raw samples/observations, old evidence, raw backtests/approvals and financial state. Read back the original bytes/hashes. The main ledger and the original isolated loss_pause=true, liquidate=true, last_loss_at=1792643078.1516721 are all kept.
+  - [x] Fix the boundary of experiment timeouts across sleep: sleep does not consume the 15 minute effective run limit. Keep the original attempts, finished windows and budget counts. A real online timeout still terminates. Validate simulated long sleep and online timeout separately. No infinite retries, no overwriting old engine logs and no repeating finished windows.
+  - [x] Set order admission after wake/disconnect to pending reconciliation. New positions are allowed only after fresh public market data, live candles, the paper ledger, unknown order intents, risk locks and the current execution version are all checked. If any market data error, stale cache or unknown intent exists, keep blocking and show the reason.
+  - [x] Verify that an entry permit cached before recovery cannot be reused, that expired signals cannot place late orders, and that repeated recovery cannot place duplicate orders. Report research recovery and trading release separately. The loss lock cannot be cleared automatically.
+  - [x] The workbench separates evidenced sleep/offline time, actual healthy running, recovery time after wake and reconnect, and real online faults. Insufficient evidence shows UNKNOWN. 24 continuous hours is kept separately. The old v4 failed record is not re-judged.
+  - [x] Run the needed engineering and isolated adversarial cases. Read back the real service/API/UI and protected state. If new source is loaded, update this project's processes in a controlled way only when our own research jobs are safely idle. Do not interrupt the card 31 windows already running. Do not touch other projects or reboot the Mac.
+  - [ ] After the next natural lid close/wake under the current version, fill in the real recovery duration and the job and ledger readback. Until it happens, keep it pending observation. No extra reboot is required.
+- Acceptance criteria: engineering counterexamples, the current real market data/ledger reconciliation and the new-position gate agree. Original assets can be checked. The recovery duration of a real lid close and wake under the current version is evidenced in the user's next natural use. Until measured, it stays pending observation. No extra reboot or 24 hours is required. The old 70.394 seconds is not used to claim the new version's cold login passed.
+- Key assumptions: during lid close, this machine cannot run live stop-losses or place orders. Recovery continues only on fresh data. When system/network evidence is insufficient, keep UNKNOWN.
+- Needed dependencies: existing health samples, system events, persistent jobs/ledger, version/risk checks, normal wake and reconnect. Related code/call sites include engine, worker/research, store/ft_runner, service/startup and reports/UI. Changes are limited to removing actual counterexamples.
+- Open questions: none. Awaiting execution confirmation of this plan.
 
-### 卡34：实验模拟资格、人工启用与逐笔闭环
+### Card 34: Experimental paper eligibility, human enabling and a trade-by-trade loop
 
-- 编号/标题/计划版本/状态：34 / 实验模拟闭环 / v6.1 / 工程与待审包已交付，待用户批准；主账户自然闭环未开始。
-- 目标：让一个用户明确批准的基础版本真实进入原模拟账户，并把研究、批准、买卖、对账和复盘连成可追溯链。
-- 范围：既有已审模板、不可变版本包/审批动作、硬订单准入、现有研究/报告/工作台与针对性测试；不改变盈利筛选标准、封存规则或主账户历史。
-- Checklist：
-  - [x] 增加用途明确的“实验模拟待批准/已批准”路径，与盈利资格分开；原REJECTED、INSUFFICIENT、HYPEROPT_TRAIN_ONLY及PASSED证据保持原样，普通盈利批准接口不能批准失败策略。实验运行的订单/报告持续显示“实验、尚未证明盈利”。
-  - [x] 首个待审包默认采用现有EMA25/130基础模板，仅作工程闭环基线：BTC/USD+ETH/USD、5分钟、EMA25上穿EMA130且成交量>0买入；EMA25低于EMA130卖出，保留3%止损、4% ROI退出及最长24小时持有。单笔不超过500美元、总入场敞口1000美元/最多2仓；引擎原生费用每侧0.6%，研究额外每侧15bp仅作压力归因。参数和代码如改变须重新生成包并重新批准，不能为尽快成交伪造信号。
-  - [x] 在改动前后核对并固定该基线的原始实验/数据/协议/策略代码/成本失败证据，生成新的用途明确的不可变待审包，不改旧版本状态。来源默认实验fd84f4167e8ab053200a16236231159989bc9ad0c1d32f45d637e4bf112f90be、旧REJECTED版本fa9a68b39f98bf0ae1e3e0224f3c629d69c8f4ab5219fd019b8277b3f56dd698、数据a7009f1268519da23b837b488039949eb5f48accba859b0577732fe4de5f8f59、策略fdeff6d708a28b570ab745f29f5090016c0710909390707377d7014f7801fe2d。该实验三个独立验证窗压力后合计-1621.93美元，封存未打开；此数字不是主账户损失，不作为盈利推荐。
-  - [x] 核验完整原始回测导出/哈希和已审模板，无任意生成代码、已知前视或仅训练最优冒充；复用既有执行器，隔离验证技术资格、真实公开行情订单路径及费用核对。证据不完整或代码被改写时不得成为可批准实验版本，不为实验资格打开原封存测试。
-  - [x] 在现有认证工作台提供专用“批准实验模拟”操作，展示完整版本ID/规则/历史失败/风险限制；批准仅绑定此不可变包，修改参数/替换代码/冒用普通approve/研究进程自批均拒绝。仅空仓且核对一致后切换；待审包制作与开发获批不产生主账户启用。
-  - [x] 保留原USD5000账本和USD4500亏损线；净权益<=4500仍持久请求清仓并暂停开仓，研究/回测/复盘继续，恢复必须用户批准；断网/休眠时不能保证即时清仓，恢复后按原规则处理。
-  - [ ] 用户明确批准具体包后跟进主账户真实自然买入与退出，保留版本/行情/信号/订单成交ID、费用、对账及退出原因；买卖一轮有证据才标自然闭环通过。尚无自然信号显示等待，不强下单，不把隔离探针或工程HTTP200代替主账户交易。
-  - [x] 对篡改/缺失包、未批准/自动升级、陈旧行情、未知意图、重复重试、费用、暂停/亏损锁及恢复做针对性对抗审查，保存实际API/界面/金融状态读回。
-- 验收标准：实验与盈利资格及批准动作可区分；不可变来源与原失败可追溯；未经当前具体版本批准主账户始终不交易。工程/隔离订单测试、用户启用和主账户自然交易分别记状态，真实自然买卖对账和复盘完成才算闭环。
-- 关键假设：采用EMA25/130只是简单可解释且已有完整失败证据的默认工程基线，不是选出赢家；可长期保持等待信号。实验结果仍可能亏损，用户继续决定启用/升级/亏损恢复。
-- 必要依赖：本v6.1开发确认、卡33安全门禁、现有versions/web/ft_runner/service及报告调用点、不可变包另行批准、正常新鲜行情；研究仍遵守每日20试验单位，不清预算。版本包审批无需等待卡31两组新对照或新的24小时，卡31来源固定且继续正常执行。
-- 待澄清问题：资格选择已解决，无新增问题；待本计划开发确认，具体版本启用待包生成和用户批准。
+- No./title/plan version/status: 34 / Experimental paper loop / v6.1 / Engineering and the review package are delivered, awaiting user approval. The natural main account loop has not started.
+- Goal: let one basic version, explicitly approved by the user, really enter the original paper account. Link research, approval, buys/sells, reconciliation and review into a traceable chain.
+- Scope: existing reviewed templates, immutable version packages/approval actions, hard order admission, existing research/reports/workbench and targeted tests. Do not change the profit screening standard, the seal rules or the main account history.
+- Checklist:
+  - [x] Add a clearly purposed "experimental paper pending approval / approved" path, separate from profit eligibility. The original REJECTED, INSUFFICIENT, HYPEROPT_TRAIN_ONLY and PASSED evidence stays as is. The normal profit approval interface cannot approve a failed strategy. Orders/reports of an experimental run always show "experimental, not proven profitable".
+  - [x] The first review package uses the existing EMA25/130 basic template by default, only as an engineering loop baseline: BTC/USD+ETH/USD, 5 minutes. Buy when EMA25 crosses above EMA130 and volume>0. Sell when EMA25 is below EMA130. Keep the 3% stop-loss, the 4% ROI exit and a maximum 24 hour hold. A single trade is at most 500 USD. Total entry exposure is 1000 USD/at most 2 positions. The engine's native fee is 0.6% per side. The extra 15bp per side in research is only for stress attribution. If parameters or code change, the package must be regenerated and re-approved. Signals cannot be faked to get fills sooner.
+  - [x] Before and after the change, check and fix this baseline's raw experiment/data/protocol/strategy code/cost failure evidence. Generate a new clearly purposed immutable review package. Do not change old version states. Default sources: experiment fd84f4167e8ab053200a16236231159989bc9ad0c1d32f45d637e4bf112f90be, old REJECTED version fa9a68b39f98bf0ae1e3e0224f3c629d69c8f4ab5219fd019b8277b3f56dd698, data a7009f1268519da23b837b488039949eb5f48accba859b0577732fe4de5f8f59, strategy fdeff6d708a28b570ab745f29f5090016c0710909390707377d7014f7801fe2d. The three independent validation windows of this experiment total -1621.93 USD after stress. The seal is unopened. This number is not a main account loss and is not a profit recommendation.
+  - [x] Verify the complete raw backtest exports/hashes and the reviewed template. No arbitrary generated code, no known lookahead, and no training-only best passed off as more. Reuse the existing executor. Validate in isolation the technical eligibility, the real public market data order path and the fee reconciliation. If evidence is incomplete or the code was rewritten, it cannot become an approvable experimental version. The original sealed test is not opened for experimental eligibility.
+  - [x] Provide a dedicated "Approve experimental paper" action in the existing authenticated workbench. It shows the full version ID/rules/historical failures/risk limits. Approval binds only this immutable package. Changing parameters, replacing code, misusing the normal approve, or the research process approving itself are all rejected. Switch only when flat and reconciliation matches. Building the review package and getting development approval do not enable anything in the main account.
+  - [x] Keep the original USD5000 ledger and the USD4500 loss line. Net equity <=4500 still persistently requests liquidation and pauses new positions. Research/backtests/review continue. Recovery needs user approval. During network loss/sleep, immediate liquidation cannot be guaranteed. After recovery it is handled by the original rules.
+  - [ ] After the user explicitly approves a specific package, follow up on a real natural buy and exit in the main account. Keep the version/market data/signal/order fill IDs, fees, reconciliation and exit reasons. The natural loop is marked passed only with evidence of one buy-sell round. With no natural signal yet, show waiting. Do not force orders. Do not substitute isolated probes or engineering HTTP200 for main account trades.
+  - [x] Run a targeted adversarial review of tampered/missing packages, unapproved/automatic upgrades, stale market data, unknown intents, repeated retries, fees, pause/loss lock and recovery. Save the actual API/UI/financial state readback.
+- Acceptance criteria: experimental and profit eligibility and their approval actions can be told apart. Immutable sources and original failures are traceable. Without approval of the current specific version, the main account never trades. Engineering/isolated order tests, user enabling and natural main account trades each have their own status. Only a finished real natural buy/sell reconciliation and review counts as a closed loop.
+- Key assumptions: EMA25/130 is used only as a simple, explainable default engineering baseline that already has full failure evidence. It is not a chosen winner. It can wait for signals for a long time. Experimental results may still lose money. The user still decides enabling/upgrades/loss recovery.
+- Needed dependencies: this v6.1 development confirmation, the card 33 safety gate, the existing versions/web/ft_runner/service and report call sites, separate approval of the immutable package, normal fresh market data. Research still follows the daily 20 trial units. No budget clearing. Package approval does not need to wait for the two new card 31 comparisons or a new 24 hours. The card 31 sources are fixed and it keeps running normally.
+- Open questions: the eligibility choice is settled. No new questions. Awaiting development confirmation of this plan. Enabling a specific version waits for package generation and user approval.
 
-### 本版执行顺序、完成口径与边界
+### This version's execution order, definition of done and boundaries
 
-1. 获得“确认无误，开始执行”后，先保存基线并完成卡33最小安全修正/验证，再完成卡34待审包、审批与执行/复盘接入；必要自有服务更新纳入本计划，非Mac重启。
-2. 卡31原有唯一对照任务继续正常队列/预算，不重复登记或拿旧25/130与新32/200混比；实际两组结果与原始ZIP/来源复核后再标整卡完成。
-3. 交付可审阅的具体实验包并请求用户批准启用；这不是重复请求开发授权。审批前完成所有不依赖启用的工程/隔离验证。用户批准后持续跟进真实自然买卖，不能因没有信号伪造交易。
-4. 正常移动恢复补证、真实自然买卖若尚未发生，准确保留待观察，不把它们重新设为修改源码或制作待审包的24小时门槛。
-5. 本地、现货、仅模拟、不新增费用/依赖/常驻服务/模型因子；不改全局电源/安全、不自动重启Mac、不推送/发布/外发、不做实盘。原始记录、模拟账本和亏损锁完整保留。
+1. After "Confirmed correct, start execution" is received, first save the baseline and finish card 33's minimal safety fix/validation. Then finish card 34's review package, approval and execution/review wiring. Needed updates of our own services are part of this plan. This is not a Mac reboot.
+2. The single existing card 31 comparison job continues in the normal queue/budget. Do not register it twice or mix the old 25/130 with the new 32/200. Mark the whole card done only after the actual two-group results are rechecked against the raw ZIP/sources.
+3. Deliver a reviewable concrete experiment package and ask the user to approve enabling it. This is not a repeated request for development authorization. Before approval, finish all engineering/isolated validation that does not depend on enabling. After user approval, keep following up on real natural buys/sells. Trades cannot be faked because there are no signals.
+4. If the normal mobile recovery evidence and real natural buys/sells have not happened yet, keep them accurately pending observation. Do not turn them back into a 24-hour gate for changing source or building the review package.
+5. Local, spot, paper only. No new costs/dependencies/resident services/model factors. Do not change global power/security. Do not reboot the Mac automatically. No push/publish/outbound. No live trading. Original records, the paper ledger and the loss lock are kept in full.
 
-本轮实施边界：只更新本计划与原自动跟进上下文，读回当前真实状态；未编写业务代码、修改策略资格/执行器、启用具体版本、下单、清预算或重启。
+This round's implementation boundary: only update this plan and the original automatic follow-up context, and read back the current real state. No business code was written. Strategy eligibility/the executor were not changed. No specific version was enabled. No orders, no budget clearing and no restart.
 
 
-### 卡31最终交付 / 原批准卡30、31完成（2026-10-24 Chicago）
+### Card 31 final delivery / original approved cards 30 and 31 done (2026-10-24 Chicago)
 
-核验记录时间：2026-10-24T19:56:47.303627-05:00。后台在19:21:21 Chicago不可变绑定共同新数据后，依次完成两组各四窗的真实回测，19:21:53原持久任务完成；不是复用历史25/130、手动强跑或清预算。固定数据db9ed818ea166718f36a50ee678118d219b660d250b8ef647f25ed0e57001291，协议c54eef7c415540f0854ffdda77feded8306599766c13572956a908a29fad8cba，绑定6fa095f28cf2e6462cd74e7656c20244bff27975712a0485621a6142dd0d2b29；策略fdeff6d7及归因78060ef8均保持登记来源。原始8份ZIP、原生成功receipt/配置/日志、完整公开数据来源与逐笔核算、原事件及当前认证API/桌面手机界面均已复核。
+Check recorded at: 2026-10-24T19:56:47.303627-05:00. At 19:21:21 Chicago the background immutably bound the shared new data. Then it ran the real backtests of both groups, four windows each, in order. At 19:21:53 the original persistent job finished. This is not reuse of the historical 25/130, a manual forced run or a budget clear. Fixed data db9ed818ea166718f36a50ee678118d219b660d250b8ef647f25ed0e57001291, protocol c54eef7c415540f0854ffdda77feded8306599766c13572956a908a29fad8cba, binding 6fa095f28cf2e6462cd74e7656c20244bff27975712a0485621a6142dd0d2b29. Strategy fdeff6d7 and attribution 78060ef8 both keep their registered sources. The original 8 ZIPs, the native success receipt/config/logs, the full public data sources and trade-by-trade accounting, the original events and the current authenticated API/desktop and phone UI were all rechecked.
 
-三个独立验证窗合计：EMA32/200为190笔，毛收益133.55美元、原生费用1140.80、压力285.20、压力后-1292.45；EMA25/130为238笔，毛收益124.61、原生费用1428.75、压力357.19、压力后-1661.32。交易少48笔（20.17%），少亏368.87，其中约359.93来自费用/压力下降、毛收益只增加8.94。低换手是可保留研究线索，两套参数盈利资格均REJECTED、0/3正收益窗，不能因少亏自动晋级；封存未开。以上不是主账户损失，独立窗口不是连续净值，不改v6.1原待审工程基线。
+Totals of the three independent validation windows: EMA32/200 had 190 trades, gross return 133.55 USD, native fees 1140.80, stress 285.20, after stress -1292.45. EMA25/130 had 238 trades, gross return 124.61, native fees 1428.75, stress 357.19, after stress -1661.32. 48 fewer trades (20.17%) and 368.87 less loss. About 359.93 of that came from lower fees/stress. Gross return rose only 8.94. Low turnover is a research lead worth keeping. The profit eligibility of both parameter sets is REJECTED, with 0/3 positive-return windows. They cannot be promoted automatically for losing less. The seal is unopened. These are not main account losses. Independent windows are not a continuous equity curve. The v6.1 original review engineering baseline is not changed.
 
-卡31已完成：43项必要核验通过，423份资产已复制封存并逐一读回哈希；真实桌面/手机页面及两个实验逐笔接口通过。最终只读凭证reports/card31-comparison-20261025T005442Z/receipt.json，SHA256 dd1ff57964521341c003e3c86946beee97d0f4c2332a1e6705a028210ba92b06。新完成摘要reports/card31-completed-20261025T005442Z.json另附协议/数据ID及全部归档读回结果。当前源码d1b67e1c2de619c3b6c9e13089b910e70dc45ff930b997b9381895502f08d841未变，沿用同源码167工程测试证据，不重复重启/点击或编造新的工程运行。
+Card 31 is done: 43 required checks passed. 423 assets were copied, sealed and read back hash by hash. The real desktop/phone pages and the trade-by-trade interfaces of both experiments passed. Final read-only evidence reports/card31-comparison-20261025T005442Z/receipt.json, SHA256 dd1ff57964521341c003e3c86946beee97d0f4c2332a1e6705a028210ba92b06. The new completion summary reports/card31-completed-20261025T005442Z.json also includes the protocol/data IDs and all archive readback results. The current source d1b67e1c2de619c3b6c9e13089b910e70dc45ff930b997b9381895502f08d841 is unchanged. It reuses the 167 engineering test evidence of the same source. No repeated restarts/clicks and no made-up new engineering runs.
 
-核对最终11/11健康、service70707与原research/trader同身份，主账本USD5000/0订单/核对一致，原实验、审批、7512采样前缀、70.394秒原字节、LaunchAgent和原隔离已触发亏损锁均保留。UTC2026-10-24和2026-10-25回测预算各19/20，没有清零。没有新增业务源码、策略启用、下单、服务/Mac重启、费用或外部操作。卡30/31原批准功能已交付；v6.1卡33/34仍待当前确认，主账户自然买卖/当前版真实移动恢复/新冷登录均未据此宣告通过。
+Final check: 11/11 healthy. service70707 has the same identity as the original research/trader. The main ledger is USD5000/0 orders/reconciled. The original experiments, approvals, the 7512 sample prefix, the 70.394 second original bytes, the LaunchAgent and the original isolated fired loss lock are all kept. The backtest budgets for UTC2026-10-24 and 2026-10-25 are each 19/20, not zeroed. No new business source, strategy enabling, orders, service/Mac restarts, costs or external actions. The original approved features of cards 30/31 are delivered. v6.1 cards 33/34 still await current confirmation. The main account natural buys/sells, the current version's real mobile recovery and the new cold login are not declared passed on this basis.
 
-本次旧每小时跟进的待验收理由已完成，将用原生automation_update结束ltl-v5-24；删除前配置已另存只读automation-before-completion.toml，全部凭证/记录继续保留，实际工具结果随后单独读回。结束Codex跟进不停止项目LaunchAgent、后台研究或模拟执行器。
+The pending-acceptance reason of the old hourly follow-up is now done. The native automation_update will be used to end ltl-v5-24. The pre-deletion config was saved separately as read-only automation-before-completion.toml. All evidence/records stay kept. The actual tool result is then read back separately. Ending the Codex follow-up does not stop the project LaunchAgent, background research or the simulated executor.
 
-原生跟进结束读回（2026-10-24T19:57:46.409533-05:00）：automation_update已删除ltl-v5-24，deleteStatus=deleted，结束本次已交付卡30/31的每小时Codex验收跟进。删除前原配置已只读归档；实际原生结果、配置哈希与后台同PID/创建时间读回保存在reports/card31-comparison-20261025T005442Z/automation-completion.json。项目后台service70707继续运行，主账户USD5000/零订单，未启用版本；v6.1卡33/34仍待当前执行确认。
+Native follow-up end readback (2026-10-24T19:57:46.409533-05:00): automation_update deleted ltl-v5-24, deleteStatus=deleted. This ends the hourly Codex acceptance follow-up for the delivered cards 30/31. The original config before deletion was archived read-only. The actual native result, config hash and the background same PID/creation time readback are saved in reports/card31-comparison-20261025T005442Z/automation-completion.json. Project background service70707 keeps running. The main account holds USD5000/zero orders. No version enabled. v6.1 cards 33/34 still await current execution confirmation.
 
 
-### v6.1本次真实实施批准与研究范围（2026-10-25 Chicago）
+### v6.1 real implementation approval and research scope (2026-10-25 Chicago)
 
-用户原话：“确认无误，开始执行。按 LTL-001 v6.1 推进卡33、34，开启对抗式审查。保留原始记录、模拟账本和4500美元亏损暂停线，不重启Mac、不再等24小时；先把具体实验策略版本交我审阅，未经我批准不要启用。” 该批准只覆盖现有卡33/34的具体方案，不是策略启用或新周期/指标/平台/费用协议的实施批准。
+The user's exact words: "Confirmed correct, start execution. Push cards 33 and 34 forward per LTL-001 v6.1, with adversarial review on. Keep the original records, the paper ledger and the 4500 USD loss pause line. Do not reboot the Mac, and stop waiting for 24 hours. First give me the specific experimental strategy version to review. Do not enable it without my approval." This approval covers only the concrete plan of the existing cards 33/34. It is not approval to enable a strategy or to implement a new timeframe/indicator/platform/fee protocol.
 
-已先完成公开资料搜集和费用核对，报告docs/research/2026-10-25-public-strategies.md；用户答复未来开户地区“美国芝加哥”，按Illinois公开资格核对。报告区分同行评议、预印本、摘要/全文及本机未复现状态，给出规则组合/多周期/成本阈值等候选及v6.2待确认草案。现有5分钟EMA仅作工程基线，不包装成文献优胜策略，未经用户批准不启用。
+Public material collection and fee checks were done first. Report: docs/research/2026-10-25-public-strategies.md. The user answered that the future account region is "Chicago, USA", so Illinois public eligibility was checked. The report separates peer-reviewed work, preprints, abstract/full text and the not-reproduced-on-this-machine status. It gives candidates such as rule combinations/multiple timeframes/cost thresholds and a v6.2 draft awaiting confirmation. The existing 5 minute EMA is only an engineering baseline. It is not dressed up as a winning strategy from the literature. It is not enabled without user approval.
 
-实施前备份已验证：reports/v61-baseline-20261025T163359Z-f006918f.json（SHA256 5f7936df916d37b98ea7523fb94f7480b02c51788208e5d340387d56dd610ce6），备份backups/20261025T163359Z-f006918f。9531条原采样前缀、原实验/版本/审批/回测/账本、78份源码文件及原隔离已触发亏损锁均可核对；原70.394秒凭证和LaunchAgent字节保留。原源码d1b67e1c2de6，主账户5000美元/0订单/无活动或待活动版本，读回11/11健康，研究任务正常延期等UTC预算。没有清预算、重启Mac或批准主账户策略。
+The pre-implementation backup is verified: reports/v61-baseline-20261025T163359Z-f006918f.json (SHA256 5f7936df916d37b98ea7523fb94f7480b02c51788208e5d340387d56dd610ce6), backup backups/20261025T163359Z-f006918f. The 9531 original sample prefix, original experiments/versions/approvals/backtests/ledger, 78 source files and the original isolated fired loss lock can all be checked. The original 70.394 second evidence and the LaunchAgent bytes are kept. Original source d1b67e1c2de6. The main account holds 5000 USD/0 orders/no active or pending-active version. Readback 11/11 healthy. Research jobs are deferred normally, waiting for the UTC budget. No budget clearing, Mac reboot or main account strategy approval.
 
 
-### v6.1实际交付与对抗审查（2026-10-25T12:03:41.552726-05:00）
+### v6.1 actual delivery and adversarial review (2026-10-25T12:03:41.552726-05:00)
 
-当前运行源码94b6ee9b370b98bee7ecd6af8154af85870224f406ec38d06321991c6bbe0af9。卡33/34在已批准范围内完成工程实现：清醒时钟实验限额、任务续租、恢复核对/旧信号和原子风控门禁、用途独立的不可变实验包及专用人工批准动作、订单与复盘的实验标记；工作台主指标显示当前恢复，24小时旧协议只作历史观察。没有改策略源码fdeff6d7、费用、4500线或任何旧实验的资格。
+Current running source 94b6ee9b370b98bee7ecd6af8154af85870224f406ec38d06321991c6bbe0af9. Cards 33/34 finished their engineering implementation within the approved scope: an awake-clock experiment limit, job lease renewal, recovery reconciliation/old signal and atomic risk gates, a purpose-separate immutable experiment package and a dedicated human approval action, and experiment labels on orders and reviews. The workbench main metric shows current recovery. The old 24-hour protocol is only a historical observation. The strategy source fdeff6d7, fees, the 4500 line and the eligibility of any old experiment were not changed.
 
-185测试、JS语法及差异检查通过，包含模拟两小时休眠与在线真实超时、来源/工件/报告/标签篡改、陈旧/重复信号、未知意图、行情错误、风控并发窗口和旧执行源码反例。真实认证API与桌面/390px手机审阅、409拒绝错误用途批准通过，共27项交付检查。当前12/12健康，主账户5000美元/0订单/无活动或待活动版本；原9531样本前缀、原实验/版本/审批、旧70.394秒原字节、LaunchAgent及原隔离loss_pause=true、liquidate=true、last_loss_at=1792643078.1516721均一致；预算未清零。
+185 tests, JS syntax and diff checks passed. They include a simulated two-hour sleep and a real online timeout, tampering of sources/artifacts/reports/labels, stale/duplicate signals, unknown intents, market data errors, the risk concurrency window and old execution source counterexamples. The real authenticated API, the desktop and 390px phone review and the 409 rejection of a wrong-purpose approval passed. 27 delivery checks in total. Currently 12/12 healthy. The main account holds 5000 USD/0 orders/no active or pending-active version. The original 9531 sample prefix, original experiments/versions/approvals, the old 70.394 second original bytes, the LaunchAgent and the original isolated loss_pause=true, liquidate=true, last_loss_at=1792643078.1516721 all match. The budget was not zeroed.
 
-实机凭证reports/v61-final-20261025T165952Z/receipt.json（SHA256 e3ebf08a3f31a8b654eff39e18a178ca467fe31b700e6c3bfce79b2d87170b3a），当前源码快照及哈希清单在同目录frozen-source；桌面/手机截图实际查看通过。首次脚本错误预期400/403而接口正确返回409，失败凭证reports/v61-final-20261025T165749Z/receipt.json原样保留；脚本对齐真实契约后接续同次升级，没有重复重启服务。只受控更新自有服务一次，未重启Mac。测试夹具缺少隔离目录/新恢复状态的中间失败未当作业务通过，修复后最终185全通过。
+Machine evidence reports/v61-final-20261025T165952Z/receipt.json (SHA256 e3ebf08a3f31a8b654eff39e18a178ca467fe31b700e6c3bfce79b2d87170b3a). The current source snapshot and hash list are in frozen-source in the same directory. The desktop/phone screenshots were actually viewed and passed. The first script wrongly expected 400/403 while the interface correctly returned 409. The failure evidence reports/v61-final-20261025T165749Z/receipt.json is kept as is. After aligning the script with the real contract, validation continued on the same upgrade. The service was not restarted again. Our own service was updated in a controlled way only once. The Mac was not rebooted. An intermediate failure from test fixtures missing the isolated directory/new recovery state was not treated as a business pass. After the fix, the final 185 all passed.
 
-隔离真实盘口工程买入→注入阈值→清仓→核对→重开亏损锁：state/verification/lifecycle-4dfad3ae6a50/receipt.json，1笔平仓、净权益4999.880007841463。该固定触发与人工注入阈值明确只属工程验收，不是主账户/自然信号/实际亏500美元，也不是实验策略已获准运行。
+Isolated real order book engineering buy → injected threshold → liquidation → reconciliation → reopen loss lock: state/verification/lifecycle-4dfad3ae6a50/receipt.json, 1 closed trade, net equity 4999.880007841463. This fixed trigger and the manually injected threshold belong only to engineering acceptance. They are not the main account, a natural signal or an actual loss of 500 USD. They also do not mean the experimental strategy is approved to run.
 
-具体待审包d2d6bcf7010ad87fa1e32f4117ccf6efc07b2c422587ad3425567c57a8f5b28a，状态EXPERIMENTAL_PAPER_PENDING；审阅文件state/versions/d2d6bcf7010ad87fa1e32f4117ccf6efc07b2c422587ad3425567c57a8f5b28a/REVIEW.zh-CN.md。来源仍是计划指定旧fa9a68b3 REJECTED版本、原a700数据/原协议/原fdeff策略，原独立验证窗压力后-1621.93美元。用途只是基础工程基线；不把它包装成新文献选出的赢家。没有创建APPROVE/APPROVE_EXPERIMENTAL记录，没有启用版本或下主账户订单。
+Specific review package d2d6bcf7010ad87fa1e32f4117ccf6efc07b2c422587ad3425567c57a8f5b28a, status EXPERIMENTAL_PAPER_PENDING. Review file state/versions/d2d6bcf7010ad87fa1e32f4117ccf6efc07b2c422587ad3425567c57a8f5b28a/REVIEW.zh-CN.md. The source is still the plan-specified old fa9a68b3 REJECTED version, the original a700 data/original protocol/original fdeff strategy. The original independent validation windows are -1621.93 USD after stress. Its purpose is only a basic engineering baseline. It is not dressed up as a winner chosen from new literature. No APPROVE/APPROVE_EXPERIMENTAL record was created. No version was enabled and no main account order was placed.
 
-工程已交付；当前版真实移动恢复仍NOT_YET_OBSERVED，新版冷登录未实测，主账户自然买卖尚未开始。具体包必须用户审阅批准后才可启用，其后才跟进自然闭环；当前不请求/要求额外Mac重启或连续24小时。旧ltl-v5-24已完成删除，本次没有新建空转跟进；后台自身记录真实恢复事件并继续已批准的研究。
+Engineering is delivered. The current version's real mobile recovery is still NOT_YET_OBSERVED. The new version's cold login is not measured. Main account natural buys/sells have not started. The specific package can be enabled only after user review and approval, and only then is the natural loop followed up. No extra Mac reboot or 24 continuous hours is requested/required now. The old ltl-v5-24 has been deleted. No idle follow-up was created this time. The background itself records real recovery events and continues the approved research.
 
-### 卡35：公开策略与芝加哥账户成本核对
+### Card 35: Public strategies and Chicago account cost check
 
-- 编号/标题/版本/状态：35 / 公开证据研究 / v6.2研究输入 / 已交付只读研究，未批准实现新策略。
-- 目标：从公开研究筛选15分钟/日线BTC/ETH现货候选，并解释现有模拟与个人账户的区别。
-- 范围：论文/原作者资料及官方交易所费用、Illinois资格和已有本机配置；不运行外部代码，不连个人账户或改费率。
-- Checklist：
-  - [x] 区分同行评议、预印本、摘要与全文，保留失败/成本反证和原链接；报告已保存并读回。
-  - [x] 提出小型多规则组合、低频趋势/现金、15分钟状态突破等研究候选，标明未在本机复现；不把复杂度当盈利证据。
-  - [x] 核对当前公共Coinbase Exchange+本地dry-run、每边0.6%和研究0.15%压力，与Coinbase Advanced/Kraken Pro/Binance.US公开费率分别列明。
-  - [x] 读回用户地区“美国芝加哥”，保留Illinois官方支持证据；个人实际档位/API成交/开户资格仍须届时核验。
-- 验收：docs/research/2026-10-25-public-strategies.md可打开，来源/时间/建议/未验证边界清楚，无新策略/费用实施。
-- 假设：公开费率是2026-10-25快照，不等于登录个人账户的报价；低费率不能代替同场所点差/深度/成交验证。
-- 依赖：免费公开资料与现有配置，不新增依赖、费用、服务或实盘。
-- 待澄清：报告无；若选择新方向，需再确定具体数据、规则、成本与v6.2实施看板，不能将报告草案当作执行批准。
+- No./title/version/status: 35 / Public evidence research / v6.2 research input / Read-only research delivered. No new strategy approved for implementation.
+- Goal: screen 15 minute/daily BTC/ETH spot candidates from public research, and explain the difference between the current simulation and a personal account.
+- Scope: papers/original author material, official exchange fees, Illinois eligibility and the existing local config. Do not run external code. Do not connect a personal account or change fee rates.
+- Checklist:
+  - [x] Separate peer-reviewed work, preprints, abstracts and full texts. Keep failure/cost counter-evidence and original links. The report is saved and read back.
+  - [x] Propose research candidates such as small multi-rule combinations, low-frequency trend/cash and 15 minute regime breakouts. Mark them as not reproduced on this machine. Complexity is not treated as profit evidence.
+  - [x] Check the current public Coinbase Exchange + local dry-run, 0.6% per side and the 0.15% research stress, and list them separately from the public fee rates of Coinbase Advanced/Kraken Pro/Binance.US.
+  - [x] Read back the user's region "Chicago, USA" and keep the official Illinois support evidence. The personal actual tier/API fills/account eligibility must still be verified at that time.
+- Acceptance: docs/research/2026-10-25-public-strategies.md opens. Sources/times/recommendations/unverified boundaries are clear. No new strategy/fee implementation.
+- Assumptions: public fee rates are a 2026-10-25 snapshot, not the quote of a logged-in personal account. A low fee rate cannot replace validation of spread/depth/fills on the same venue.
+- Dependencies: free public material and the existing config. No new dependencies, costs, services or live trading.
+- Open questions: none in the report. If a new direction is chosen, the specific data, rules, costs and a v6.2 implementation kanban must be settled again. The report draft cannot be treated as execution approval.
 
 
-## LTL-001 v6.2 / Binance.US 初期模拟场景（执行中）
+## LTL-001 v6.2 / Binance.US initial paper scenario (in development)
 
-- 计划版本/状态：v6.2 / 执行中。用户本轮明确批准“确认无误，开始执行。按 LTL-001 v6.2 推进 Binance.US 模拟适配”，含对抗式审查，保留5000/4500、全部记录、不重启Mac、EMA仅工程对照、具体新包先审不启用。
-- 最新真实用户方向：初期模拟采用Binance.US，未来实盘起步资金约100—500美元；Kraken Pro留作后期考虑，不在本期实现迁移或自动切换。用户所称“先按这一版策略去做”记录为场所/成本方向，不能据此替代具体不可变策略版本批准。
-- 当前只读核对：源码engine.py仍为coinbaseexchange、USD、5000初始模拟权益、市价单、每边0.006费用，net.py仅允许Coinbase公开行情GET。更换场所涉及行情、原始数据来源、执行器、费用协议与版本身份，不能只改fee一个数。
-- 公开规则核对日期：2026-10-25 America/Chicago。https://www.binance.us/fees 当前列示普通非BNB/USD现货maker 0%、taker 0.02%，本期不计BNB支付折扣、VIP或超大成交量优惠。https://support.binance.us/en/articles/9842798-list-of-supported-and-unsupported-states-and-regions 列Illinois为支持州；此非个人实际开户/账户报价核验。
-- 本机只读API规划核对：api.binance.us/api/v3/time、exchangeInfo、ticker/bookTicker真实返回；BTCUSD、ETHUSD当前TRADING且允许现货，最小名义额1美元并有数量/价格步长。这里只证明读取时可达及该时刻规则，不证明新执行路径已接通、历史完整或持续流动性。
-- 后期平台假设：https://www.kraken.com/features/fee-schedule 当前允许30日现货成交量或平台资产(AoP)资格降档，但本金增大不自动证明Kraken总成本低于Binance.US；此期不新增Kraken适配、账户或迁移条件。
+- Plan version/status: v6.2 / In development. In this round the user explicitly approved: "Confirmed correct, start execution. Proceed with the Binance.US paper adaptation per LTL-001 v6.2". This includes adversarial review, keeping 5000/4500 and all records, no Mac reboot, EMA only as an engineering comparison, and a specific new package reviewed first and not enabled.
+- Latest real user direction: initial paper trading uses Binance.US. Future live starting capital is about 100—500 USD. Kraken Pro is kept for later consideration. No migration or automatic switch is implemented in this phase. What the user called "do it with this version of the strategy first" is recorded as a venue/cost direction. It cannot replace approval of a specific immutable strategy version.
+- Current read-only check: source engine.py is still coinbaseexchange, USD, 5000 initial simulated equity, market orders, 0.006 fee per side. net.py only allows Coinbase public market data GET. Changing venue involves market data, raw data sources, the executor, the fee protocol and version identity. It cannot be done by changing just the fee number.
+- Public rule check date: 2026-10-25 America/Chicago. https://www.binance.us/fees currently lists normal non-BNB/USD spot maker 0% and taker 0.02%. This phase does not count BNB payment discounts, VIP or very large volume discounts. https://support.binance.us/en/articles/9842798-list-of-supported-and-unsupported-states-and-regions lists Illinois as a supported state. This is not a check of personal actual account opening/account quotes.
+- Local read-only API planning check: api.binance.us/api/v3/time, exchangeInfo and ticker/bookTicker returned real data. BTCUSD and ETHUSD are currently TRADING and allow spot. The minimum notional is 1 USD, with quantity/price step sizes. This only proves reachability at read time and the rules at that moment. It does not prove the new execution path is wired, the history is complete or liquidity is lasting.
+- Later platform assumption: https://www.kraken.com/features/fee-schedule currently allows lower tiers by 30-day spot volume or assets on platform (AoP) eligibility. But larger capital does not automatically prove Kraken's total cost is lower than Binance.US. This phase adds no Kraken adaptation, account or migration conditions.
 
-### 卡36：Binance.US场所与可追溯成本
+### Card 36: Binance.US venue and traceable costs
 
-- 编号/标题/计划版本/状态：36 / Binance.US模拟适配 / v6.2 / 已完成：本轮按v6.3.1批准补齐独立125日四窗对照及新待审包；前述PARTIAL历史凭证保留。
-- 目标：按初期真正拟使用的场所检验BTC/ETH现货模拟，区分低手续费与真实总成本，保留所有旧研究和保护状态。
-- 范围：复用现有免费公开REST、Freqtrade dry-run、持久队列/账本/恢复/人工批准；新增Binance.US本项目严格公开端点适配，仅BTC/USD、ETH/USD，暂不引入USDT。原Coinbase记录保留来源，不能跨场所拼数据、改旧报告或将旧拒绝直接升格。工程对照沿用现有已审模板EMA25/130、5分钟，不新增指标/权重/交易周期，也不将其作为已选定的新盈利策略；15分钟/日线新策略仍待具体规则方案。
-- Checklist：
-  - [x] 实施前保存并读回原始采样、旧数据/回测/版本/审批、主账本、原隔离亏损锁、70.394秒历史凭证与当前源码备份；核对保护状态无改变。
-  - [x] 新场所仅允许必要公开行情GET；国际Binance、私有账户/交易/资金接口、携带凭据和未获准主机/重定向继续拒绝；真实公开市场/盘口/K线可读，异常时停止新开仓并报告。
-  - [x] 保存Binance.US原始数据与交易对/精度/最小订单规则并校验连续性/来源/哈希；与旧Coinbase数据隔离，来源缺失/错误不发布合格数据。
-  - [x] 普通账户市价单每边taker 0.0002写入新成本协议；maker 0仅作规则说明，未经相应成交模型验收不冒领maker费率；原压力成本单列保留，费用/点差/滑点可逐笔追溯。
-  - [x] 保持现有5000美元主账本、4500美元持久亏损线、单笔上限500美元/总入场敞口1000美元/最多2仓；不新建小资金账户、不重置余额或预算。切换前只读核对持仓、待成交订单及未知意图；如存在则保持阻止切换，不能擅自跨场所移仓或清仓。
-  - [ ] 将场所/费用/数据/策略来源绑定新协议，按现有正常持久队列和20试验单位/UTC日预算完成有界工程对照回测，保存真实原始导出与正负结论；生成Binance.US成本明确的新待审包，验证旧Coinbase包不能套新费用直接获准。不改变旧REJECTED/封存/盈利资格，不批准或启用任何具体版本；预算/数据不足记真实等待，不拿提交队列当结果。
-  - [x] 针对费率单位错误、市价单误计maker、跨场所数据/版本、最小金额与步长、陈旧/错误行情、未知/重复订单和持久亏损锁做对抗验证；隔离真实公开行情模拟买卖、账本复盘及真实API/界面读回后才报告相应层通过。
-- 验收标准：获批范围内可从Binance.US公开数据到回测/待审版本及隔离模拟买卖完整追溯；主账户自然交易仅在用户批准具体新包且真实发生后另记验收。计划/HTTP200/排队/低费用均不构成盈利或主账户闭环证明。
-- 关键假设：现阶段仅模拟，无实盘/密钥/付费服务；Binance.US与Binance国际站严格区分；5000/4500主账户及所有历史记录不重置。普通市价费率每边0.02%，原研究附加压力仍每边0.15%单列，不能把降手续费等同于零总成本。必要时在证据保存及相关验证通过后受控重载本项目自有服务，不重启Mac、不操作其他项目。新15分钟/日线策略须另有具体规则/数据/检验计划，卡35报告不是实现批准。
-- 必要依赖：用户对当前v6.2看板回复“确认无误，开始执行”；已有公共网络/安装依赖/安全与版本机制；新场所完整同源数据实际可用。不得清预算强跑，不要求重启Mac或连续24小时，不新增依赖或常驻服务。
-- 待澄清问题：无。本次真实用户已答“只是未来实盘计划，当前模拟仍用5000美元”；100—500美元只属未来实盘计划，不引入当前模拟资金/风控变更。该回答解决资金问题，不代替当前计划实施或具体策略启用批准。
+- No./title/plan version/status: 36 / Binance.US paper adaptation / v6.2 / Done: this round, under the v6.3.1 approval, added the independent 125-day four-window comparison and the new review package. The earlier PARTIAL historical evidence is kept.
+- Goal: test BTC/ETH spot simulation on the venue really planned for the initial phase. Separate low trading fees from real total cost. Keep all old research and protected states.
+- Scope: reuse the existing free public REST, Freqtrade dry-run, persistent queue/ledger/recovery/human approval. Add a strict public-endpoint Binance.US adaptation for this project, only BTC/USD and ETH/USD, no USDT for now. Original Coinbase records keep their sources. Data cannot be stitched across venues, old reports cannot be changed, and old rejections cannot be upgraded directly. The engineering comparison keeps the existing reviewed template EMA25/130, 5 minutes. No new indicators/weights/trading timeframes, and it is not treated as a chosen new profitable strategy. New 15 minute/daily strategies still await a concrete rule plan.
+- Checklist:
+  - [x] Before implementation, save and read back backups of raw samples, old data/backtests/versions/approvals, the main ledger, the original isolated loss lock, the 70.394 second historical evidence and the current source. Check that protected states did not change.
+  - [x] The new venue allows only the needed public market data GET. International Binance, private account/trading/funding interfaces, requests carrying credentials and unapproved hosts/redirects stay rejected. Real public markets/order books/candles are readable. On anomalies, stop opening new positions and report.
+  - [x] Save the Binance.US raw data and the pair/precision/minimum order rules, and check continuity/sources/hashes. Isolate them from old Coinbase data. With missing/wrong sources, do not publish qualified data.
+  - [x] Write the normal account market order taker 0.0002 per side into a new cost protocol. maker 0 is only a rule note. Without acceptance of a matching fill model, do not claim the maker rate. The original stress cost is kept as a separate line. Fees/spread/slippage are traceable trade by trade.
+  - [x] Keep the existing 5000 USD main ledger, the 4500 USD persistent loss line, the 500 USD single-trade cap/1000 USD total entry exposure/at most 2 positions. Do not create a small-capital account. Do not reset balances or budgets. Before switching, check positions, pending orders and unknown intents read-only. If any exist, keep blocking the switch. Do not move positions across venues or liquidate on our own.
+  - [ ] Bind venue/fees/data/strategy sources to the new protocol. Complete a bounded engineering comparison backtest through the existing normal persistent queue and the 20 trial units/UTC day budget. Save real raw exports and positive/negative conclusions. Generate a new review package with explicit Binance.US costs. Verify that an old Coinbase package cannot get approved directly by applying the new fees. Do not change old REJECTED/seal/profit eligibility. Do not approve or enable any specific version. When budget/data is short, record real waiting. A queue submission is not a result.
+  - [x] Run adversarial validation for fee unit errors, market orders wrongly charged as maker, cross-venue data/versions, minimum amounts and step sizes, stale/wrong market data, unknown/duplicate orders and the persistent loss lock. Report a layer as passed only after isolated simulated buys/sells on real public market data, ledger review and real API/UI readback.
+- Acceptance criteria: within the approved scope, everything from Binance.US public data to backtests/review versions and isolated simulated buys/sells is fully traceable. Natural main account trading gets its own acceptance record only after the user approves a specific new package and it really happens. A plan/HTTP200/queueing/low fees are not proof of profit or of a main account loop.
+- Key assumptions: paper only at this stage. No live trading/keys/paid services. Binance.US and Binance international are strictly separated. The 5000/4500 main account and all historical records are not reset. The normal market fee is 0.02% per side. The original extra research stress stays at 0.15% per side as a separate line. Lower trading fees are not the same as zero total cost. When needed, reload this project's own services in a controlled way after the evidence is saved and the related validation passes. No Mac reboot. No action on other projects. A new 15 minute/daily strategy needs its own concrete rules/data/test plan. The card 35 report is not implementation approval.
+- Needed dependencies: the user's reply "Confirmed correct, start execution" to the current v6.2 kanban; the existing public network/installed dependencies/security and version mechanisms; complete same-source data for the new venue actually available. No clearing the budget to force runs. No requirement to reboot the Mac or wait 24 continuous hours. No new dependencies or resident services.
+- Open questions: none. The real user answered this time: "This is only a future live trading plan. The current simulation still uses 5000 USD." 100—500 USD belongs only to the future live plan. It brings no change to the current simulated capital/risk control. This answer settles the capital question. It does not replace approval to implement the current plan or to enable a specific strategy.
 
-卡37、38仍为卡35报告中的研究建议，未获得具体实现或策略启用批准。本次只读检查和看板草案未改业务源码、费率、数据下载任务、金融状态或服务运行。
+Cards 37 and 38 are still research recommendations in the card 35 report. They have no approval for concrete implementation or strategy enabling. This read-only check and the kanban draft did not change business source, fee rates, data download jobs, financial state or service runs.
 
-实施基线已验证：reports/v62-baseline-20261025T211207Z-f78a38da.json，SHA256 364f57d5b9107edd1a277dca859f43255713bc499ce70aba7d0082491939fe12；保留10040条原采样前缀、1471份原数据资产、82份源码文件、原主与隔离亏损状态。当前5000美元/0订单/无活动版本，当日预算19/20未清零。新的多阶段策略单独待方案确认，不扩大卡36实施范围。
+Implementation baseline verified: reports/v62-baseline-20261025T211207Z-f78a38da.json, SHA256 364f57d5b9107edd1a277dca859f43255713bc499ce70aba7d0082491939fe12. Kept: the 10040 original sample prefix, 1471 original data assets, 82 source files and the original main and isolated loss states. Currently 5000 USD/0 orders/no active version. The day's budget is 19/20, not zeroed. The new multi-stage strategy awaits separate plan confirmation. It does not expand the card 36 implementation scope.
 
 
-## LTL-001 v6.3 / 用户提出的分阶段闸门（待确认）
+## LTL-001 v6.3 / Staged gates proposed by the user (awaiting confirmation)
 
-新需求独立于已批准v6.2。用户已答“用15min级别数据进行信号捕捉，持仓时间可以持续数小时”。方案文件docs/research/15m-staged-strategy-plan.md已保存并读回；默认EMA20/80、相对前20根放量1.5倍、ATR14/价格0.15%—1.2%、硬风控及固定出场/冷却/名义风险预算均是待审起点，不是已经实施或发现的最优策略。
+The new requirement is independent of the approved v6.2. The user answered: "Use 15min data for signal capture. The holding time can last several hours." The plan file docs/research/15m-staged-strategy-plan.md is saved and read back. The defaults EMA20/80, volume 1.5 times the previous 20 bars, ATR14/price 0.15%—1.2%, hard risk controls and fixed exits/cooldown/notional risk budget are all starting points for review. They are not implemented, and they are not a discovered best strategy.
 
-### 卡39：15分钟多闸门策略与有界调参
+### Card 39: 15 minute multi-gate strategy and bounded tuning
 
-- 编号/标题/版本/状态：39 / 15分钟多闸门策略与有界调参 / v6.3 / 待确认。
-- 目标：把你定的阶段规则变成可追溯的固定基线、逐层对照和有限训练搜索，最终交不可变包供你批准。
-- 范围：上文阶段0—4、退出/名义风险预算、15分钟聚合、固定对照、三参数Hyperopt、既有验证/报告/审批路径。复用现有依赖和工作进程，保持v6.2 Binance.US场所/费用及原金融保护。
-- Checklist：
-  - [ ] 保存实施前账本/风险锁和代码/数据/协议基线，读回一致；旧实验和封存不改写。
-  - [ ] 实现已收盘15分钟聚合与阶段1—3的可核验信号，测试放量基准排除当前/未来数据、缺口与恢复后旧信号；阶段0/4失败不能被信号评分抵消。
-  - [ ] 实现固定出场、名义风险预算与冷却，核对原5000/4500、500/1000/2硬上限不放宽，测试异常与未知订单不重复成交。
-  - [ ] 登记同源数据/费用/退出下三版对照及有限搜索，按原持久队列/预算得出真实结果；数据或交易数不足明确报告。
-  - [ ] 验证Hyperopt参数确实作用于每轮指标；保留全部试验及训练/验证边界，候选未经对应审批不能进入执行。
-  - [ ] 保存原始ZIP、数据/代码/参数/费用身份，给出每道闸门和逐笔归因；实际接口/界面及对抗验证完成后才标工程交付。
-- 验收标准：固定规则、数据、搜索和每道闸门可读可查，代码/工程与研究结论分别验收；无需承诺正收益。具体版本未获用户批准不得启用，主账户自然交易未发生则不称闭环完成。
-- 关键假设：以上是15分钟、持仓数小时的首版建议，参数是待检验起点；全部硬风控和额外压力不交由优化器放宽，BTC/ETH首轮共享参数以减少过拟合。
-- 必要依赖：v6.2同源行情/费用适配、完整可用原生历史、当前v6.3开发确认；实际启用另需具体包批准。不新增服务/依赖/付费API/实盘，也不要求重启Mac或连续24小时。
-- 待澄清：用户已选择15分钟信号、持仓数小时。上文起始参数、8小时/冷却与10美元名义风险预算随本方案确认；当前没有实施授权，待用户审阅调整或确认。
+- No./title/version/status: 39 / 15 minute multi-gate strategy and bounded tuning / v6.3 / Awaiting confirmation.
+- Goal: turn the stage rules you set into a traceable fixed baseline, layer-by-layer comparisons and a limited training search. Finally deliver an immutable package for your approval.
+- Scope: stages 0—4 above, exit/notional risk budget, 15 minute aggregation, fixed comparisons, three-parameter Hyperopt, the existing validation/report/approval path. Reuse existing dependencies and worker processes. Keep the v6.2 Binance.US venue/fees and the original financial protections.
+- Checklist:
+  - [ ] Save the pre-implementation ledger/risk lock and code/data/protocol baseline, and read them back as consistent. Old experiments and the seal are not rewritten.
+  - [ ] Implement closed 15 minute aggregation and verifiable signals for stages 1—3. Test that the volume baseline excludes current/future data, gaps and old signals after recovery. A stage 0/4 failure cannot be offset by the signal score.
+  - [ ] Implement fixed exits, the notional risk budget and cooldown. Check that the original 5000/4500 and the 500/1000/2 hard caps are not relaxed. Test that anomalies and unknown orders do not fill twice.
+  - [ ] Register three comparison versions under the same-source data/fees/exits and a limited search. Get real results through the original persistent queue/budget. Report clearly when data or trade count is insufficient.
+  - [ ] Verify that Hyperopt parameters really act on each round's indicators. Keep all trials and the training/validation boundaries. A candidate cannot enter execution without the matching approval.
+  - [ ] Save the raw ZIPs and data/code/parameter/fee identities. Give each gate and trade-by-trade attribution. Mark engineering delivery only after the actual interfaces/UI and adversarial validation are done.
+- Acceptance criteria: fixed rules, data, search and each gate are readable and checkable. Code/engineering and research conclusions are accepted separately. No positive return needs to be promised. A specific version cannot be enabled without user approval. If natural main account trading has not happened, the loop is not called done.
+- Key assumptions: the above is the first-version recommendation for 15 minutes with holds of several hours. Parameters are starting points to test. None of the hard risk controls or extra stress is handed to the optimizer to relax. BTC/ETH share parameters in the first round to reduce overfitting.
+- Needed dependencies: the v6.2 same-source market data/fee adaptation, complete usable native history and the current v6.3 development confirmation. Actual enabling needs separate approval of a specific package. No new services/dependencies/paid APIs/live trading, and no requirement to reboot the Mac or wait 24 continuous hours.
+- Open questions: the user chose 15 minute signals and holds of several hours. The starting parameters above, the 8 hours/cooldown and the 10 USD notional risk budget are confirmed together with this plan. There is no implementation authorization now. Awaiting the user's review, adjustment or confirmation.
 
 
-### v6.2 实际交付、数据边界与卡36剩余项
+### v6.2 actual delivery, data boundaries and remaining card 36 items
 
-- 当前源码：2d4aa58027ab67d8f28b1de655369c85a223a727ee749f3e8800ac13a960db70。
-- 最终工程凭证：reports/v62-final-20261025T214238Z/receipt.json，SHA256 b42d1352cd5b03854a5b089d48e8bdb7076797f92fd0bb6275ce6d977833237d；215测试、JS语法/差异检查、38真实检查通过。源码快照、测试输出及桌面/手机截图在同目录；同源码自有三进程身份、真实认证API、12/12健康均已核对。
-- 先前211测试/同一适配版本的真实交付凭证reports/v62-final-20261025T213933Z/receipt.json（SHA256 47081a2e1be56199ad4eb8881ade1da5582ac5c63f18c1b9bee912e93890d02e）保留；对抗审查进一步加严缺失场所标识回退、跨数据协议及工程登记篡改后，用最终215测试版本受控更新自有服务。两次均非Mac重启，不借15.051秒进程更新时间冒称冷登录结果。
-- 当前配置：Binance.US普通USD现货，市价taker每边0.0002；原生零成交量K线只有逐项匹配公开REST原始快照才可通过；配置缺少场所、国际Binance、私有/资金接口、凭据头、未批准币对、跨源/费用/数据协议均拒绝。旧Coinbase待审包只保留查看，不提供当前启用按钮，真实错误用途批准返回409且审批行未改变。
-- 隔离真实盘口买入→注入4500阈值→自动清仓/核对：state/verification/lifecycle-4a623a872c41/receipt.json；1笔，费率0.0002，权益4999.99611779552，隔离锁重开保留。属工程触发/注入，不是主账户自然交易或实际亏500美元。
-- 唯一持久工程回测已DONE：reports/binanceus-backtest-engineering.json；当前54日数据中最近7日、EMA25/130、5分钟、19笔，原生费用后+0.33747705美元、额外压力28.4896916481美元、压力后-28.1522145981美元。原始ZIP/策略/数据/费用可回查。只为验证引擎路径，不是四窗研究或盈利结论，不生成审批。预算原19/20增加为20/20，没有清零或隐藏额度。
-- 原10040条采样前缀、1471份数据/协议/旧研究资产、原实验/版本/审批、主与原隔离亏损状态、原70.394秒凭证和LaunchAgent字节全部读回一致；主账户仍5000美元/0订单/无活动或待活动版本。
-- 数据真实问题：180个UTC日、两币共360个原始页均保存；8月31日每币109根缺失/无效观测，一根原生结束时间异常保留。首失败凭证reports/v62-history-20261025T212225Z/receipt.json不删除；采全与后缀凭证reports/v62-history-20261025T213037Z/receipt.json，质量摘要reports/v62-data-quality-20261025.json。当前连续后缀54日，不满足90日研究资格，不能伪造四窗或待审包。
-- 原工程研究任务binanceus-control:fa18b6b193d0e89b8de6d07a3adc0ba7e1e5099ef4a781c4294a0907fc1a18d4已由真实worker领取并DEFERRED/WAITING_DATA；原计划state/studies/binanceus/plan.json只读，未绑定虚假合格数据。正常背景数据更新继续。卡36整体未标完成，不把这次排队、工程测试或7日回测当交付新研究包。
-- 待用户决定的补充：现有原始页还存在4月28日—8月31日前125个共同完整日。建议在任何收益计算前预登记该固定片段作研究基线，保持实时模拟用当前源；原等待计划/结果保留并显式由新批准方案替代，不改原数据、不降90日资格。具体数据处理变更与新15分钟策略一并列入下方v6.3卡39待确认，不扩大已批准v6.2。
+- Current source: 2d4aa58027ab67d8f28b1de655369c85a223a727ee749f3e8800ac13a960db70.
+- Final engineering evidence: reports/v62-final-20261025T214238Z/receipt.json, SHA256 b42d1352cd5b03854a5b089d48e8bdb7076797f92fd0bb6275ce6d977833237d. 215 tests, JS syntax/diff checks and 38 real checks passed. The source snapshot, test output and desktop/phone screenshots are in the same directory. The identities of our own three processes on the same source, the real authenticated API and 12/12 health were all checked.
+- The earlier real delivery evidence for 211 tests/the same adaptation version, reports/v62-final-20261025T213933Z/receipt.json (SHA256 47081a2e1be56199ad4eb8881ade1da5582ac5c63f18c1b9bee912e93890d02e), is kept. The adversarial review further tightened the fallback for a missing venue label, cross-data protocols and engineering registration tampering. Then our own services were updated in a controlled way to the final 215-test version. Neither time was a Mac reboot. The 15.051 second process update time is not passed off as a cold-login result.
+- Current config: Binance.US normal USD spot, market taker 0.0002 per side. Native zero-volume candles pass only if they match the public REST raw snapshot item by item. A config missing the venue, international Binance, private/funding interfaces, credential headers, unapproved pairs, and cross-source/fee/data protocols are all rejected. The old Coinbase review package is kept for viewing only, with no current enable button. A real wrong-purpose approval returns 409, and the approval rows are unchanged.
+- Isolated real order book buy → injected 4500 threshold → automatic liquidation/reconciliation: state/verification/lifecycle-4a623a872c41/receipt.json. 1 trade, fee rate 0.0002, equity 4999.99611779552. The isolated lock stays across reopen. This is an engineering trigger/injection, not a natural main account trade or an actual loss of 500 USD.
+- The single persistent engineering backtest is DONE: reports/binanceus-backtest-engineering.json. On the current 54 days of data: the last 7 days, EMA25/130, 5 minutes, 19 trades. After native fees +0.33747705 USD. Extra stress 28.4896916481 USD. After stress -28.1522145981 USD. The raw ZIP/strategy/data/fees can be traced back. This is only to validate the engine path. It is not four-window research or a profit conclusion, and it generates no approval. The budget went from the original 19/20 to 20/20. Nothing was zeroed or hidden.
+- The original 10040 sample prefix, 1471 data/protocol/old research assets, original experiments/versions/approvals, the main and original isolated loss states, the original 70.394 second evidence and the LaunchAgent bytes all read back consistent. The main account still holds 5000 USD/0 orders/no active or pending-active version.
+- Real data problem: 180 UTC days, 360 raw pages for the two coins, are all saved. On August 31, each coin has 109 missing/invalid observations, and one native end time anomaly is kept. The first failure evidence reports/v62-history-20261025T212225Z/receipt.json is not deleted. Full-collection and suffix evidence: reports/v62-history-20261025T213037Z/receipt.json. Quality summary: reports/v62-data-quality-20261025.json. The current continuous suffix is 54 days. It does not meet the 90-day research eligibility. Four windows or a review package cannot be faked.
+- The original engineering research job binanceus-control:fa18b6b193d0e89b8de6d07a3adc0ba7e1e5099ef4a781c4294a0907fc1a18d4 was picked up by the real worker and is DEFERRED/WAITING_DATA. The original plan state/studies/binanceus/plan.json is read-only and is not bound to fake qualified data. Normal background data updates continue. Card 36 as a whole is not marked done. This queueing, the engineering tests or the 7-day backtest are not treated as delivery of a new research package.
+- Addition for the user to decide: the existing raw pages also contain 125 shared complete days before April 28—August 31. The recommendation: before any return calculation, pre-register this fixed segment as the research baseline, and keep live simulation on the current source. The original waiting plan/results are kept and explicitly replaced by the newly approved plan. The original data is not changed and the 90-day eligibility is not lowered. The concrete data handling change and the new 15 minute strategy are listed together in v6.3 card 39 below, awaiting confirmation. The approved v6.2 is not expanded.
 
-### v6.3卡39补齐计划（历史版本，当前已由下方v6.3.1修订）
+### v6.3 card 39 completion plan (historical version, now revised by v6.3.1 below)
 
-以docs/research/15m-staged-strategy-plan.md全文为当前具体方案，新增上述125日完整研究片段的明确选择；卡39完整字段读回如下：
+The full text of docs/research/15m-staged-strategy-plan.md is the current concrete plan. It adds the explicit choice of the 125-day complete research segment above. The full card 39 fields read back as follows:
 
-- 编号/标题/版本/状态：39 / 15分钟多闸门策略与有界调参 / v6.3 / 待确认。
-- 目标：把你定的阶段规则变成可追溯的固定基线、逐层对照和有限训练搜索，最终交不可变包供你批准。
-- 范围：上文完整125日片段的预登记数据选择及原卡36剩余对照/待审包、阶段0—4、退出/名义风险预算、15分钟聚合、固定对照、三参数Hyperopt、既有验证/报告/审批路径。复用现有依赖和工作进程，保持v6.2 Binance.US场所/费用及原金融保护。
-- Checklist：
-  - [ ] 保存实施前账本/风险锁和代码/数据/协议基线，读回一致；旧实验和封存不改写。
-  - [ ] 按预登记固定较早125个完整日并保存独立数据ID；保留当前54日与旧WAITING_DATA记录，不填缺口、不改90日资格；完成卡36剩余四窗对照/待审包后再实施新15分钟模板。
-  - [ ] 实现已收盘15分钟聚合与阶段1—3的可核验信号，测试放量基准排除当前/未来数据、缺口与恢复后旧信号；阶段0/4失败不能被信号评分抵消。
-  - [ ] 实现固定出场、名义风险预算与冷却，核对原5000/4500、500/1000/2硬上限不放宽，测试异常与未知订单不重复成交。
-  - [ ] 登记同源数据/费用/退出下三版对照及有限搜索，按原持久队列/预算得出真实结果；数据或交易数不足明确报告。
-  - [ ] 验证Hyperopt参数确实作用于每轮指标；保留全部试验及训练/验证边界，候选未经对应审批不能进入执行。
-  - [ ] 保存原始ZIP、数据/代码/参数/费用身份，给出每道闸门和逐笔归因；实际接口/界面及对抗验证完成后才标工程交付。
-- 验收标准：固定规则、数据、搜索和每道闸门可读可查，代码/工程与研究结论分别验收；无需承诺正收益。具体版本未获用户批准不得启用，主账户自然交易未发生则不称闭环完成。
-- 关键假设：以上是15分钟、持仓数小时的首版建议，参数是待检验起点；全部硬风控和额外压力不交由优化器放宽，BTC/ETH首轮共享参数以减少过拟合。
-- 必要依赖：v6.2同源行情/费用适配、完整可用原生历史、当前v6.3开发确认；实际启用另需具体包批准。不新增服务/依赖/付费API/实盘，也不要求重启Mac或连续24小时。
-- 待澄清：用户已选择15分钟信号、持仓数小时。上文起始参数、8小时/冷却与10美元名义风险预算随本方案确认；当前没有实施授权，待用户审阅调整或确认。
+- No./title/version/status: 39 / 15 minute multi-gate strategy and bounded tuning / v6.3 / Awaiting confirmation.
+- Goal: turn the stage rules you set into a traceable fixed baseline, layer-by-layer comparisons and a limited training search. Finally deliver an immutable package for your approval.
+- Scope: the pre-registered data choice of the complete 125-day segment above and the remaining card 36 comparison/review package, stages 0—4, exit/notional risk budget, 15 minute aggregation, fixed comparisons, three-parameter Hyperopt, the existing validation/report/approval path. Reuse existing dependencies and worker processes. Keep the v6.2 Binance.US venue/fees and the original financial protections.
+- Checklist:
+  - [ ] Save the pre-implementation ledger/risk lock and code/data/protocol baseline, and read them back as consistent. Old experiments and the seal are not rewritten.
+  - [ ] Fix the earlier 125 complete days as pre-registered and save an independent data ID. Keep the current 54 days and the old WAITING_DATA record. Do not fill gaps or change the 90-day eligibility. Finish the remaining card 36 four-window comparison/review package before implementing the new 15 minute template.
+  - [ ] Implement closed 15 minute aggregation and verifiable signals for stages 1—3. Test that the volume baseline excludes current/future data, gaps and old signals after recovery. A stage 0/4 failure cannot be offset by the signal score.
+  - [ ] Implement fixed exits, the notional risk budget and cooldown. Check that the original 5000/4500 and the 500/1000/2 hard caps are not relaxed. Test that anomalies and unknown orders do not fill twice.
+  - [ ] Register three comparison versions under the same-source data/fees/exits and a limited search. Get real results through the original persistent queue/budget. Report clearly when data or trade count is insufficient.
+  - [ ] Verify that Hyperopt parameters really act on each round's indicators. Keep all trials and the training/validation boundaries. A candidate cannot enter execution without the matching approval.
+  - [ ] Save the raw ZIPs and data/code/parameter/fee identities. Give each gate and trade-by-trade attribution. Mark engineering delivery only after the actual interfaces/UI and adversarial validation are done.
+- Acceptance criteria: fixed rules, data, search and each gate are readable and checkable. Code/engineering and research conclusions are accepted separately. No positive return needs to be promised. A specific version cannot be enabled without user approval. If natural main account trading has not happened, the loop is not called done.
+- Key assumptions: the above is the first-version recommendation for 15 minutes with holds of several hours. Parameters are starting points to test. None of the hard risk controls or extra stress is handed to the optimizer to relax. BTC/ETH share parameters in the first round to reduce overfitting.
+- Needed dependencies: the v6.2 same-source market data/fee adaptation, complete usable native history and the current v6.3 development confirmation. Actual enabling needs separate approval of a specific package. No new services/dependencies/paid APIs/live trading, and no requirement to reboot the Mac or wait 24 continuous hours.
+- Open questions: the user chose 15 minute signals and holds of several hours. The starting parameters above, the 8 hours/cooldown and the 10 USD notional risk budget are confirmed together with this plan. There is no implementation authorization now. Awaiting the user's review, adjustment or confirmation.
 
 
-## LTL-001 v6.3.1 / 卡39批准计划（历史开发清单，最终验收见末尾）
+## LTL-001 v6.3.1 / Card 39 approved plan (historical development list; final acceptance at the end)
 
-已按用户本轮明确选定内容更新同一方案 docs/research/15m-staged-strategy-plan.md；只改策略与精确执行定义，其余已确认边界保留。本次仅更新计划和看板，未改业务代码、运行配置、金融状态或任务/预算。用户本轮“正常推进开发”记录为选定方向；遵照其AGENTS，当前新版仍待明确执行确认，不能将引用文字或历史批准作为本版授权。
+The same plan docs/research/15m-staged-strategy-plan.md was updated with the content the user explicitly chose in this round. Only the strategy and the exact execution definitions changed. All other confirmed boundaries are kept. This time only the plan and the kanban were updated. No business code, run config, financial state or jobs/budgets were changed. The user's "proceed with development normally" in this round is recorded as the chosen direction. Per the user's AGENTS, the current new version still needs explicit execution confirmation. Quoted text or historical approvals cannot be used as authorization for this version.
 
-本次变化：增加收盘价>快EMA；分开行情false→true与系统/账户闸门并持久消费信号；10美元预算纳入双边费用和未计入估价的执行成本；首次实际成交起8小时、入场固定2ATR/3%止损、状态式趋势退出、关闭固定/移动止盈、全平后4个完整周期且等待新触发。放量对照按用户最新内容为1.2/1.5/1.8与取消放量消融，首轮仍最多20次训练搜索，硬风控不参与优化。
+Changes this time: add close > fast EMA. Separate the market false→true transition from the system/account gates, and consume signals persistently. The 10 USD budget includes fees on both sides and execution costs not counted in the valuation. 8 hours from the first actual fill. Fixed 2ATR/3% stop-loss at entry. State-based trend exit. Fixed/trailing take-profit turned off. After a full close, wait 4 complete periods and for a new trigger. Per the user's latest content, the volume comparisons are 1.2/1.5/1.8 plus an ablation with the volume gate removed. The first round still has at most 20 training searches. Hard risk controls are not part of the optimization.
 
-保持：5000美元原账本、4500美元权益持久线、500/1000/2上限、全部原始记录/旧拒绝/封存/审批、Binance.US每边0.02%与原额外压力分列、125完整UTC日的固定数据研究及原样本外规则、原共享20单位/UTC日预算、不重启Mac/不再等24小时、未经具体版本批准不启用。125日包含训练与验证/封存，不全称独立样本外。卡36工程已交付但研究仍PARTIAL，卡39未实现。
+Kept: the 5000 USD original ledger, the 4500 USD persistent equity line, the 500/1000/2 caps, all raw records/old rejections/seal/approvals, Binance.US 0.02% per side listed separately from the original extra stress, fixed-data research on 125 complete UTC days and the original out-of-sample rules, the original shared 20 units/UTC day budget, no Mac reboot/no more waiting for 24 hours, and no enabling without approval of a specific version. The 125 days include training and validation/seal. They are not all independent out-of-sample. Card 36 engineering is delivered but its research is still PARTIAL. Card 39 is not implemented.
 
-- 编号/标题/版本/状态：39 / 15分钟多闸门策略与有界调参 / v6.3.1 / 待确认。
-- 目标：把你定的阶段规则变成可追溯的固定基线、逐层对照和有限训练搜索，最终交不可变包供你批准。
-- 范围：上文完整125日片段的预登记数据选择及原卡36剩余对照/待审包、阶段0—4、持久信号/退出/含成本风险预算、15分钟聚合、固定对照、三参数Hyperopt、既有验证/报告/审批路径。复用现有依赖和工作进程，保持v6.2 Binance.US场所/费用及原金融保护。
-- Checklist：
-  - [ ] 保存实施前账本/风险锁和代码/数据/协议基线，读回一致；旧实验和封存不改写。
-  - [ ] 按预登记固定较早125个完整日并保存独立数据ID；保留当前54日与旧WAITING_DATA记录，不填缺口、不改90日资格；完成卡36剩余四窗对照/待审包后再实施新15分钟模板。
-  - [ ] 实现已收盘15分钟聚合与EMA20/80、收阳且收盘价>快EMA、前20根量比≥1.5及ATR14区间；逐项边界/预热/缺口/无未来数据测试可回查。持久信号触发与消费，验证风险阻挡、冷却、重启或恢复不会补买/重复买。
-  - [ ] 实现成交时固定2ATR/3%止损、最早部分成交起8小时、状态式趋势退出、关闭固定/移动止盈及全平后4完整周期冷却；订单/首次成交/止损/冷却重启读回一致。含费用及执行预留风险≤10美元、原5000/4500与500/1000/2硬上限不放宽；测试最小量/向下取整、并发预留、部分/未知订单及退出优先级，不重复成交。
-  - [ ] 登记同源数据/费用/退出下三版对照及有限搜索，按原持久队列/预算得出真实结果；数据或交易数不足明确报告。
-  - [ ] 验证Hyperopt参数确实作用于每轮指标；保留全部试验及训练/验证边界，候选未经对应审批不能进入执行。
-  - [ ] 保存原始ZIP、数据/代码/参数/费用身份，给出每道闸门和逐笔归因；实际接口/界面及对抗验证完成后才标工程交付。
-- 验收标准：固定规则、数据、成本、信号消费、首次/末次成交、止损/退出/冷却和每道闸门可读可查，代码/工程与研究结论分别验收；无需承诺正收益。具体版本未获用户批准不得启用，主账户自然交易未发生则不称闭环完成。
-- 关键假设：以上是15分钟、持仓数小时的首版建议，参数是待检验起点；全部硬风控和额外压力不交由优化器放宽，BTC/ETH首轮共享参数以减少过拟合。
-- 必要依赖：v6.2同源行情/费用适配、完整可用原生历史、当前v6.3.1开发确认；实际启用另需具体包批准。不新增服务/依赖/付费API/实盘，也不要求重启Mac或连续24小时。
-- 待澄清：用户已选定15分钟信号、持仓数小时，以及上文具体策略、退出与含成本10美元风险预算，并保留125日方案/其余规则。无新增关键问题；按用户AGENTS的当前版本执行门槛，卡39 v6.3.1待明确“确认无误，开始执行”，之后在获批范围连续完成，不逐项重复确认；具体策略包启用仍另须批准。
+- No./title/version/status: 39 / 15 minute multi-gate strategy and bounded tuning / v6.3.1 / Awaiting confirmation.
+- Goal: turn the stage rules you set into a traceable fixed baseline, layer-by-layer comparisons and a limited training search. Finally deliver an immutable package for your approval.
+- Scope: the pre-registered data choice of the complete 125-day segment above and the remaining card 36 comparison/review package, stages 0—4, persistent signals/exits/cost-inclusive risk budget, 15 minute aggregation, fixed comparisons, three-parameter Hyperopt, the existing validation/report/approval path. Reuse existing dependencies and worker processes. Keep the v6.2 Binance.US venue/fees and the original financial protections.
+- Checklist:
+  - [ ] Save the pre-implementation ledger/risk lock and code/data/protocol baseline, and read them back as consistent. Old experiments and the seal are not rewritten.
+  - [ ] Fix the earlier 125 complete days as pre-registered and save an independent data ID. Keep the current 54 days and the old WAITING_DATA record. Do not fill gaps or change the 90-day eligibility. Finish the remaining card 36 four-window comparison/review package before implementing the new 15 minute template.
+  - [ ] Implement closed 15 minute aggregation with EMA20/80, a green candle with close > fast EMA, a volume ratio ≥1.5 over the previous 20 bars and the ATR14 range. Tests for each boundary/warm-up/gap/no future data can be traced back. Trigger and consume signals persistently. Verify that risk blocks, cooldown, restart or recovery do not cause late buys/duplicate buys.
+  - [ ] Implement the fixed 2ATR/3% stop-loss at fill, 8 hours from the earliest partial fill, the state-based trend exit, fixed/trailing take-profit turned off, and a cooldown of 4 complete periods after a full close. Orders/first fill/stop-loss/cooldown read back consistently across restart. Risk including fees and execution reserve ≤10 USD. The original 5000/4500 and the 500/1000/2 hard caps are not relaxed. Test minimum size/rounding down, concurrent reservation, partial/unknown orders and exit priority. No double fills.
+  - [ ] Register three comparison versions under the same-source data/fees/exits and a limited search. Get real results through the original persistent queue/budget. Report clearly when data or trade count is insufficient.
+  - [ ] Verify that Hyperopt parameters really act on each round's indicators. Keep all trials and the training/validation boundaries. A candidate cannot enter execution without the matching approval.
+  - [ ] Save the raw ZIPs and data/code/parameter/fee identities. Give each gate and trade-by-trade attribution. Mark engineering delivery only after the actual interfaces/UI and adversarial validation are done.
+- Acceptance criteria: fixed rules, data, costs, signal consumption, first/last fills, stop-loss/exit/cooldown and each gate are readable and checkable. Code/engineering and research conclusions are accepted separately. No positive return needs to be promised. A specific version cannot be enabled without user approval. If natural main account trading has not happened, the loop is not called done.
+- Key assumptions: the above is the first-version recommendation for 15 minutes with holds of several hours. Parameters are starting points to test. None of the hard risk controls or extra stress is handed to the optimizer to relax. BTC/ETH share parameters in the first round to reduce overfitting.
+- Needed dependencies: the v6.2 same-source market data/fee adaptation, complete usable native history and the current v6.3.1 development confirmation. Actual enabling needs separate approval of a specific package. No new services/dependencies/paid APIs/live trading, and no requirement to reboot the Mac or wait 24 continuous hours.
+- Open questions: the user chose 15 minute signals, holds of several hours, the specific strategy and exits above and the cost-inclusive 10 USD risk budget, and kept the 125-day plan/other rules. No new key questions. Per the current-version execution gate in the user's AGENTS, card 39 v6.3.1 awaits an explicit "Confirmed correct, start execution". After that, finish continuously within the approved scope, without repeated confirmation item by item. Enabling a specific strategy package still needs separate approval.
 
 
-### v6.3.1执行授权与实施基线（历史，已完成验收）
+### v6.3.1 execution authorization and implementation baseline (historical, acceptance done)
 
-用户明确回复“确认无误，开始执行。按 LTL-001 v6.3.1 推进卡39”，本范围现为执行中；不再重复申请本卡开发批准。具体版本启用仍须用户另批。实施前凭证reports/v631-baseline-20261025T235252Z-f653ff9b.json，SHA256 fb608b0eb020f6b9fde093a67094a206ea1bfdeba427bbfe6f26e76f717444f3；84源码/文档文件、1850数据资产、10305原观察前缀、主5000/0订单与原隔离亏损锁已保存验证。原UTC日20/20预算不重置，先预登记125日数据及卡36剩余对照。
+The user explicitly replied: "Confirmed correct, start execution. Push card 39 forward per LTL-001 v6.3.1". This scope is now in development. No repeated request for this card's development approval. Enabling a specific version still needs separate user approval. Pre-implementation evidence reports/v631-baseline-20261025T235252Z-f653ff9b.json, SHA256 fb608b0eb020f6b9fde093a67094a206ea1bfdeba427bbfe6f26e76f717444f3. 84 source/document files, 1850 data assets, the 10305 original observation prefix, the main 5000/0 orders and the original isolated loss lock were saved and verified. The original UTC day 20/20 budget is not reset. First pre-register the 125-day data and the remaining card 36 comparison.
 
 
-## LTL-001 v6.3.1 / 卡39最终验收与交付
+## LTL-001 v6.3.1 / Card 39 final acceptance and delivery
 
-- 编号/标题/计划版本/状态：39 / 15分钟多闸门策略与有界调参 / v6.3.1 / 已完成工程、实际研究及待审交付。研究结论REJECTED，具体包未获用户批准，不代表主账户自然交易闭环或盈利资格通过。
-- 目标：把用户指定的EMA20/80、收阳且收盘>快EMA、前20根量比1.5、ATR14区间0.15%—1.2%落地为可复核的策略、持久状态和研究流程；实际结果已保存。
-- 范围：仅已批准的125日独立研究选择、原卡36剩余工程对照、多闸门/固定退出/含成本10美元预算/资金原子预留、三版训练对照、有限原生搜索、三窗验证和人工审阅路径。复用原依赖、队列和服务，原模型/实盘边界不变。
-- Checklist：
-  - [x] 实施前保存并核对10305条原观察前缀、1850份原数据/研究资产、主账本/审批和原隔离亏损锁；最终读回一致，原70.394秒凭证与LaunchAgent字节保留。
-  - [x] 预登记并独立保存2026-04-28至2026-08-31前125个完整UTC日；两币各36000根原生5分钟K线，数据ID b37019022930f927e1444159f1ec6de504489305bc82a060cc72cf08bf824400。不填缺口、不移动实时指针，旧等待计划与失败记录保留，旧任务明确SUPERSEDED。
-  - [x] 先完成卡36真实四窗对照及实验待审包d227cc6d93fb2fed7cb1f62230693524905a9a5b6462dfcadac16d7ebf7a2466；验证86笔、压力后-166.04美元，原研究REJECTED且无审批/启用。
-  - [x] 新模板以连续3根已收盘原生5分钟K线生成15分钟信号；过去20根均量不包含当前；首次false→true与账户/恢复/冷却分离，信号消费和订单意图持久保存，过期/被拦截信号不补买。
-  - [x] 实现首次实际成交固定2ATR/3%止损、8小时上限、全平后4完整15分钟周期冷却与新触发；无固定ROI/移动止盈。部分成交时间不明时保护退出/禁止新开仓，未知意图先核对。
-  - [x] 含原生双边0.02%费用、额外每边0.15%压力预留和未包含的盘口成本的单笔风险≤10美元；原500/1000/2、5%名义额度缓冲、5000/4500不放宽，待成交/并发资金与意图同事务预留。步长向下取整与最小订单冲突则跳过。
-  - [x] 原worker真实执行三版训练对照、5次Hyperopt和固定基线训练+三验证窗；新UTC日累计16/20单位（含原四窗对照4），没有清零。5个参数样本均无压力后正收益，未据训练loss自动晋级；预先固定基线仅作诊断。
-  - [x] 保存原生ZIP、逐笔费用/退出、JSONL风控理由、全部训练试验和冻结选择。实际审核625笔重叠范围内原生交易的成本预算/持仓时长/冷却，没有ROI或移动止盈；此计数不是主账户交易或累计投资收益。
-  - [x] 229后端测试、JS语法与差异检查通过；真实认证API、桌面/手机12项界面检查、独立Freqtrade SQLite两次全新Python进程读回通过。原不健康检查及303.48秒自然恢复记录保留，未重启/清保护来通过。
-- 验收标准：固定规则、预算、数据/代码/协议身份、真实原生研究和具体待审包可回查，已达到；独立验证96笔、0/3正收益，原生费用后-40.87133072美元、额外压力137.05863929625美元、压力后-177.92997001625美元，盈利筛选仍拒绝。
-- 关键假设与限制：125日包含训练、三窗验证和封存，并非全部样本外；本轮实际搜索5/27组，不宣称最优。封存/原生前视/递归分支未因本次拒绝而打开，不冒称通过。休眠/离线不能成交，10美元是事前模型预算，不保证实际跳空损失；本轮未实测新版物理冷登录/移动唤醒。原工程模板K线分析期间曾保守等待303.48秒后自然恢复，该记录不改判为无中断运行。
-- 必要依赖：原本地服务、免费公开行情与已有Freqtrade；没有新增依赖、常驻服务、付费API、交易凭据或实盘路径。研究与数据更新由本地后台继续，具体新策略仍须用户批准后才允许主账户执行。
-- 待澄清/人工决定：开发无未决问题；仅等待用户审阅具体实验包。用户本轮批准开发不代替策略启用或亏损恢复批准。
+- No./title/plan version/status: 39 / 15 minute multi-gate strategy and bounded tuning / v6.3.1 / Engineering, actual research and the review delivery are done. The research conclusion is REJECTED. The specific package is not approved by the user. This does not mean a natural main account trading loop or profit eligibility passed.
+- Goal: turn the user's EMA20/80, a green candle with close > fast EMA, a volume ratio of 1.5 over the previous 20 bars and the ATR14 range 0.15%—1.2% into a reviewable strategy, persistent state and research flow. Actual results are saved.
+- Scope: only the approved 125-day independent research choice, the remaining original card 36 engineering comparison, multi-gate/fixed exits/cost-inclusive 10 USD budget/atomic fund reservation, three-version training comparison, a limited native search, three-window validation and the human review path. Reuse the original dependencies, queue and services. The original model/live boundaries do not change.
+- Checklist:
+  - [x] Before implementation, save and check the 10305 original observation prefix, 1850 original data/research assets, the main ledger/approvals and the original isolated loss lock. The final readback matches. The original 70.394 second evidence and the LaunchAgent bytes are kept.
+  - [x] Pre-register and save independently the 125 complete UTC days before 2026-04-28 to 2026-08-31. Each of the two coins has 36000 native 5 minute candles. Data ID b37019022930f927e1444159f1ec6de504489305bc82a060cc72cf08bf824400. Do not fill gaps or move the live pointer. The old waiting plan and failure records are kept. The old job is explicitly SUPERSEDED.
+  - [x] First finish the real card 36 four-window comparison and the experiment review package d227cc6d93fb2fed7cb1f62230693524905a9a5b6462dfcadac16d7ebf7a2466. Validation had 86 trades, -166.04 USD after stress. The original research is REJECTED, with no approval/enabling.
+  - [x] The new template builds 15 minute signals from 3 consecutive closed native 5 minute candles. The past 20 bar average volume excludes the current bar. The first false→true transition is separate from account/recovery/cooldown. Signal consumption and order intents are saved persistently. Expired/blocked signals do not cause late buys.
+  - [x] Implement the fixed 2ATR/3% stop-loss from the first actual fill, the 8 hour cap, a cooldown of 4 complete 15 minute periods after a full close, and a new trigger. No fixed ROI/trailing take-profit. When the partial fill time is unclear, take the protective exit/block new positions. Unknown intents are reconciled first.
+  - [x] Single-trade risk ≤10 USD, including the native 0.02% fee on both sides, an extra 0.15% per side stress reserve and order book costs not otherwise included. The original 500/1000/2, the 5% notional buffer and 5000/4500 are not relaxed. Pending/concurrent funds and intents are reserved in the same transaction. If rounding down to the step size conflicts with the minimum order, skip.
+  - [x] The original worker really ran the three-version training comparison, 5 Hyperopt runs and the fixed baseline training + three validation windows. The new UTC day total is 16/20 units (including 4 for the original four-window comparison). Nothing was zeroed. None of the 5 parameter samples had a positive return after stress. Nothing was promoted automatically based on training loss. The pre-fixed baseline is only for diagnosis.
+  - [x] Save the native ZIPs, trade-by-trade fees/exits, JSONL risk reasons, all training trials and the frozen selection. An actual audit of the cost budget/hold time/cooldown of 625 native trades within the overlapping range found no ROI or trailing take-profit. This count is not main account trades or cumulative investment return.
+  - [x] 229 backend tests, JS syntax and diff checks passed. The real authenticated API, 12 desktop/phone UI checks and the independent Freqtrade SQLite readback in two fresh Python processes passed. The original unhealthy check and the 303.48 second natural recovery record are kept. Nothing was restarted and no protection was cleared to pass.
+- Acceptance criteria: the fixed rules, budget, data/code/protocol identities, real native research and the specific review package can be traced back. This is met. Independent validation had 96 trades, 0/3 positive-return windows, -40.87133072 USD after native fees, extra stress 137.05863929625 USD, -177.92997001625 USD after stress. The profit screen still rejects it.
+- Key assumptions and limits: the 125 days include training, three-window validation and the seal. They are not all out-of-sample. This round actually searched 5/27 groups. It does not claim an optimum. The seal/native lookahead/recursive branch were not opened because of this rejection, and are not falsely claimed as passed. No fills during sleep/offline. 10 USD is an ex-ante model budget. It does not guarantee the actual gap loss. This round did not measure the new version's physical cold login/mobile wake. During the original engineering template candle analysis, it once waited conservatively for 303.48 seconds and then recovered naturally. That record is not re-judged as uninterrupted running.
+- Needed dependencies: the original local services, free public market data and the existing Freqtrade. No new dependencies, resident services, paid APIs, trading credentials or live paths. Research and data updates continue in the local background. A specific new strategy still needs user approval before the main account may execute it.
+- Open questions/human decisions: development has no pending questions. Only waiting for the user to review the specific experiment package. The user's development approval in this round does not replace approval of strategy enabling or loss recovery.
 
-具体策略包：state/versions/4ecd56b231c59f3f3a850e3e22240188872310e94a25929785b2f7be8c2dd87e/STAGED-REVIEW.zh-CN.md；完整结果reports/staged-strategy-study.json；最终凭证reports/v631-final-20261026T003734Z/receipt.json。首个旧worker误领新任务类型的失败在reports/card39-control-first-enqueue-failure.json保留，已在同任务上受控恢复；没有通过新建重复任务或隐藏失败来交付。
+Specific strategy package: state/versions/4ecd56b231c59f3f3a850e3e22240188872310e94a25929785b2f7be8c2dd87e/STAGED-REVIEW.zh-CN.md. Full results reports/staged-strategy-study.json. Final evidence reports/v631-final-20261026T003734Z/receipt.json. The failure where the first old worker wrongly picked up the new job type is kept in reports/card39-control-first-enqueue-failure.json. It was recovered in a controlled way on the same job. Delivery was not done by creating a duplicate job or hiding the failure.
 
-面向用户的精简版本审阅：reports/card39-review-20261025.zh-CN.md；原包内不可变审阅原字节保留。
+Condensed version review for the user: reports/card39-review-20261025.zh-CN.md. The original bytes of the immutable review inside the package are kept.
 
 
-## LTL-001 v6.4 v1 / 卡40—42：等待原因、评估收尾和自动排队
+## LTL-001 v6.4 v1 / Cards 40—42: waiting reasons, evaluation wrap-up and automatic queueing
 
-计划版本：v6.4 v1；状态：已完成代码与隔离验证；常驻服务未重载，运行生效待另行确认。用户明确批准“确认无误，开始执行。按 LTL-001 v6.4 v1 推进卡40—42，保留5000/4500约束、旧任务和全部原始记录，不重启Mac、不启用策略。完成代码与隔离验证后先汇报验收结果，常驻服务重载另行确认。”
+Plan version: v6.4 v1. Status: code and isolated validation done. The resident service was not reloaded. Making it take effect at runtime needs separate confirmation. The user explicitly approved: "Confirmed correct, start execution. Push cards 40—42 forward per LTL-001 v6.4 v1. Keep the 5000/4500 constraints, the old jobs and all raw records. Do not reboot the Mac and do not enable strategies. After code and isolated validation are done, report the acceptance results first. Reloading the resident service needs separate confirmation."
 
-共同边界：仅代码与隔离验证；不重载常驻服务、不启用策略、不回填/删除/迁移主库旧任务、不清预算、不补旧信号。保留90日研究门槛、封存/盈利资格、全部失败和5000/4500持久风控。保持现有栈、工作台布局与待审包支持源码；无新增依赖。Git仅保留本地改动，不提交或推送。
+Shared boundaries: code and isolated validation only. Do not reload the resident service, enable strategies, backfill/delete/migrate old jobs in the main database, clear budgets or replay old signals. Keep the 90-day research gate, seal/profit eligibility, all failures and the 5000/4500 persistent risk control. Keep the existing stack, the workbench layout and the source that supports review packages. No new dependencies. Git keeps local changes only. No commit or push.
 
-### 卡40：准确显示任务原因与今日预算
-- 编号/计划版本/状态：40 / v6.4 v1 / 已完成代码与隔离验证；未重载。
-- 目标：简报、接口与界面反映完整队列及真实等待原因。
-- 范围：src/trading_lab/reports.py、web/app.js及必要测试。
-- Checklist：
-  - [x] 从完整任务表统计总数，最近任务单独展示；超过20条时总数仍与SQLite一致。
-  - [x] 区分数据、预算、失败及未知原因；DEFERRED不再一律显示预算延期。
-  - [x] 按当前UTC日期读取预算；无本日记账行明确说明，不引用旧日或llm预算。
-- 验收标准：混合原因、超过20条、UTC跨日及无预算行用例通过；保留桌面/手机可用性。
-- 关键假设：job.result是实际原因来源；不能解释的结果显示未知。
-- 必要依赖：现有SQLite状态、隔离测试及本地界面资源。
-- 待澄清：无；常驻服务生效另行确认。
+### Card 40: Show job reasons and today's budget accurately
+- No./plan version/status: 40 / v6.4 v1 / Code and isolated validation done. Not reloaded.
+- Goal: the briefing, interfaces and UI reflect the full queue and the real waiting reasons.
+- Scope: src/trading_lab/reports.py, web/app.js and the needed tests.
+- Checklist:
+  - [x] Count the total from the full jobs table and show the recent jobs separately. With more than 20 rows, the total still matches SQLite.
+  - [x] Separate data, budget, failure and unknown reasons. DEFERRED is no longer always shown as a budget deferral.
+  - [x] Read the budget by the current UTC date. When there is no ledger row for today, say so clearly. Do not cite an old day or the llm budget.
+- Acceptance criteria: test cases for mixed reasons, more than 20 rows, UTC day rollover and no budget row pass. Desktop/phone usability is kept.
+- Key assumptions: job.result is the actual source of the reason. Results that cannot be explained show unknown.
+- Needed dependencies: existing SQLite state, isolated tests and local UI resources.
+- Open questions: none. Making the resident service take effect needs separate confirmation.
 
-### 卡41：修复评估结果被后续收尾错误覆盖
-- 编号/计划版本/状态：41 / v6.4 v1 / 已完成代码与隔离验证；未重载。
-- 目标：完成的拒绝评估不因另一份短数据被重新解释为等待。
-- 范围：src/trading_lab/worker.py、validation.py及必要测试。
-- Checklist：
-  - [x] 已完成REJECTED结果直接返回，跳过不适用收尾；169日旧评估加当前65日的隔离反例不花新预算、不丢原拒绝结果。
-  - [x] 收尾先确认候选，再检查其对应数据、代码及协议；不隐式串用当前场所或窗口。
-  - [x] 保留原封存资格与一次开启规则；无合格候选不创建协议、不开封存、不产生审批。
-- 验收标准：反例及封存、预算、版本审批相关回归通过；主库旧任务不手工回填。
-- 关键假设：研究评估与可选封存收尾是不同阶段，原盈利资格不能变化。
-- 必要依赖：原始评估结果、不可变协议与既有封存防护。
-- 待澄清：无。
+### Card 41: Fix evaluation results being wrongly overwritten by a later wrap-up
+- No./plan version/status: 41 / v6.4 v1 / Code and isolated validation done. Not reloaded.
+- Goal: a finished rejection evaluation is not reinterpreted as waiting because of another short dataset.
+- Scope: src/trading_lab/worker.py, validation.py and the needed tests.
+- Checklist:
+  - [x] A finished REJECTED result returns directly and skips the wrap-up that does not apply. The isolated counterexample of an old evaluation of 169 days plus the current 65 days spends no new budget and does not lose the original rejection result.
+  - [x] The wrap-up first confirms the candidate, then checks its matching data, code and protocol. It does not implicitly mix in the current venue or window.
+  - [x] Keep the original seal eligibility and the open-once rule. Without a qualified candidate, no protocol is created, the seal is not opened and no approval is produced.
+- Acceptance criteria: the counterexample and the regressions related to the seal, budget and version approval pass. Old jobs in the main database are not backfilled by hand.
+- Key assumptions: research evaluation and the optional seal wrap-up are different stages. The original profit eligibility cannot change.
+- Needed dependencies: the original evaluation results, immutable protocols and the existing seal protection.
+- Open questions: none.
 
-### 卡42：停止数据不足期间持续堆积自动任务
-- 编号/计划版本/状态：42 / v6.4 v1 / 已完成代码与隔离验证；未重载。
-- 目标：每日补数据继续，减少必然等待的新增自动任务。
-- 范围：src/trading_lab/service.py、必要测试及旧任务只读诊断清单。
-- Checklist：
-  - [x] 未满90日不为每份短数据追加Hyperopt，不重复堆积周期研究任务；重复调度队列不增长。
-  - [x] 日历史下载、个人见解入口、用户原文及已有任务保持。
-  - [x] 实际满90日后按合格数据ID正常登记并去重；不替换旧输入、不补交易信号。
-  - [x] 列明旧固定短数据任务ID、输入与解除条件；不删除或改SUPERSEDED。
-- 验收标准：不足/达到90日、重复调度、下载失败用例通过；原任务字段不变。
-- 关键假设：原完整同源90日门槛保持；最新数据增长不能改变旧固定输入。
-- 必要依赖：现有历史下载、队列去重和20单位/UTC日预算。
-- 待澄清：无；历史任务处置与常驻服务重载均不在本轮执行范围。
+### Card 42: Stop piling up automatic jobs while data is insufficient
+- No./plan version/status: 42 / v6.4 v1 / Code and isolated validation done. Not reloaded.
+- Goal: daily data backfill continues, with fewer new automatic jobs that are bound to wait.
+- Scope: src/trading_lab/service.py, the needed tests and a read-only diagnostic list of old jobs.
+- Checklist:
+  - [x] Before 90 days are reached, do not append Hyperopt for each short dataset, and do not pile up periodic research jobs. Repeated scheduling does not grow the queue.
+  - [x] The daily history download, the personal insight entry, the user's original text and existing jobs are kept.
+  - [x] After 90 days are actually reached, register normally by the qualified data ID with dedup. Do not replace old inputs. Do not replay trading signals.
+  - [x] List the old fixed short-data job IDs, their inputs and release conditions. Do not delete them or change them to SUPERSEDED.
+- Acceptance criteria: test cases for below/at 90 days, repeated scheduling and download failure pass. Original job fields are unchanged.
+- Key assumptions: the original 90-day complete same-source gate stays. Growth of the latest data cannot change old fixed inputs.
+- Needed dependencies: the existing history download, queue dedup and the 20 units/UTC day budget.
+- Open questions: none. Handling of historical jobs and reloading the resident service are both outside this round's execution scope.
 
-实施前基线已保存为reports/v64-20261106T021640Z/baseline.json（UTC目录日期；Chicago仍为2026-11-05），SHA256 67932f51c3290a3958a5fd4ba914159f8a0d0f7fa59876af279fd2dc5e2e990e；源码3053548c7711345151bfd890c5a3b14bb1558d3f8b1ac810bebd4831b30562da，37042条原采样、73条任务、5000美元/零原生订单/零审批。
+The pre-implementation baseline is saved as reports/v64-20261106T021640Z/baseline.json (the directory date is UTC; in Chicago it is still 2026-11-05), SHA256 67932f51c3290a3958a5fd4ba914159f8a0d0f7fa59876af279fd2dc5e2e990e. Source 3053548c7711345151bfd890c5a3b14bb1558d3f8b1ac810bebd4831b30562da, 37042 original samples, 73 jobs, 5000 USD/zero native orders/zero approvals.
 
 
-### v6.4 v1 / 本轮实际交付（Chicago 2026-11-05）
+### v6.4 v1 / This round's actual delivery (Chicago 2026-11-05)
 
-卡40—42代码与隔离验收完成：256后端测试通过（零失败/错误/跳过）、JS语法与差异检查通过；1440/768/390三种真实Chrome宽度的队列、预算切日、文本安全及新静态资源配旧常驻API兼容检查通过。页面使用明确标注的隔离夹具，不作为主账户交易证据。临时测试服务/浏览器均已停止。
+Code and isolated acceptance for cards 40—42 are done. 256 backend tests passed (zero failures/errors/skips). JS syntax and diff checks passed. At three real Chrome widths, 1440/768/390, the checks of the queue, budget day rollover, text safety and new static assets with the old resident API compatibility passed. The pages used clearly labeled isolated fixtures. They are not evidence of main account trading. The temporary test services/browsers have all been stopped.
 
-新代码只读派生真实主库成功：73条任务中DONE34、WAITING_DATA36、SUPERSEDED1、FAILED2；当天UTC2026-11-06无实验预算行。最新合格原生历史仍65日，UTC2026-11-06历史任务也因URLError/DNS失败；该失败及原2026-10-26失败保留，未重试或修改网络。旧固定输入处置清单只读交付，未手工改任务状态、payload或result。
+The new code's read-only derivation on the real main database succeeded. Of 73 jobs: DONE34, WAITING_DATA36, SUPERSEDED1, FAILED2. The current day UTC2026-11-06 has no experiment budget row. The latest qualified native history is still 65 days. The UTC2026-11-06 history job also failed with URLError/DNS. That failure and the original 2026-10-26 failure are kept. No retry and no network change. The handling list for old fixed inputs is delivered read-only. Job status, payload or result were not changed by hand.
 
-最终29项保全核对通过：原73条任务、全部预算/实验/版本/审批/意图行、37042条原采样前缀、原生账本、5000现金零订单、4500持久线及原隔离正例亏损锁保持；待审包4ecd…dd87e仍完整且审批门禁拒绝启用。卡39仍REJECTED，封存未打开。
+The final 29 preservation checks passed: the original 73 jobs, all budget/experiment/version/approval/intent rows, the 37042 original sample prefix, the native ledger, 5000 cash with zero orders, the 4500 persistent line and the original isolated positive-case loss lock are kept. The review package 4ecd…dd87e is still complete, and the approval gate refuses to enable it. Card 39 is still REJECTED. The seal is unopened.
 
-磁盘新源码a87b4f72b3016eb6413ee506aa4836f87d9ad60b2a331a73cd44ea6d85e31604；三常驻角色仍登记原3053548c…源码，PID/创建时间均与实施前相同，未重载。静态app.js可能随页面刷新被FileResponse读取，新旧API兼容已隔离验证；本次不宣称v6.4常驻运行生效。没有Mac重启、策略启用、主库测试交易、提交或推送。
+The new source on disk is a87b4f72b3016eb6413ee506aa4836f87d9ad60b2a331a73cd44ea6d85e31604. The three resident roles still register the original 3053548c… source. PIDs/creation times are all the same as before implementation. Not reloaded. The static app.js may be read by FileResponse when the page refreshes. New/old API compatibility was validated in isolation. This time we do not claim v6.4 is in effect in the resident run. No Mac reboot, strategy enabling, test trades in the main database, commit or push.
 
-原始测试夹具错误、旧断言/沙箱失败、初次截图标签拉伸，以及真实只读派生发现的统计变量覆盖缺陷均保留在reports/v64-20261106T021640Z/；最后缺陷已由含历史拒绝实验的夹具复现并修复，再次通过256测试、三尺寸浏览器及真实主库只读检查。最终验收索引receipt.json、补丁changes-final.patch、保全protected-state-final.json、旧任务task-audit.json；所有早期候选材料保留，不冒称首次即通过。
+The original test fixture errors, old assertion/sandbox failures, the stretched labels in the first screenshots, and the stats variable overwrite defect found by the real read-only derivation are all kept in reports/v64-20261106T021640Z/. The last defect was reproduced with a fixture containing historical rejected experiments and fixed. Then the 256 tests, the three-size browser check and the real main database read-only check passed again. Final acceptance index receipt.json, patch changes-final.patch, preservation protected-state-final.json, old jobs task-audit.json. All earlier candidate materials are kept. We do not falsely claim it passed the first time.
 
-常驻服务重载与其后新源码运行验收须另行确认；策略启用仍需精确包独立批准。
+Reloading the resident service and the run acceptance of the new source after it need separate confirmation. Strategy enabling still needs independent approval of an exact package.
 
 
-## 2026-11-06 / 已批准精确包与进入实验模拟运行
+## 2026-11-06 / Exact package approved and experimental paper run started
 
-本轮是现有操作路径的运行授权与读回，无新增业务代码。用户要求“现在直接进入策略模拟运行阶段”；在展示精确包、原负结果和受控重载范围后，用户明确选择“批准该精确包实验模拟，并批准本项目受控重载”。批准目标唯一为`4ecd56b231c59f3f3a850e3e22240188872310e94a25929785b2f7be8c2dd87e`，用途experimental_paper，原研究结论仍REJECTED。
+This round is run authorization and readback on the existing operation path. No new business code. The user asked: "Go straight into the strategy paper run stage now." After being shown the exact package, the original negative results and the controlled reload scope, the user explicitly chose "Approve experimental paper trading for this exact package, and approve a controlled reload of this project". The only approval target is `4ecd56b231c59f3f3a850e3e22240188872310e94a25929785b2f7be8c2dd87e`, purpose experimental_paper. The original research conclusion is still REJECTED.
 
-- [x] 启用前核对5000美元现金/零订单/空仓、无未核对意图、研究空闲及主风险锁；完整SQLite快照校验ok，原37507条采样前缀与74条任务保存。
-- [x] 只对本项目既有LaunchAgent做一次受控重载，原plist字节保持；三角色均加载v6.4源码`a87b4f72b3016eb6413ee506aa4836f87d9ad60b2a331a73cd44ea6d85e31604`。物理boot身份保持，未重启Mac。
-- [x] 经现有loopback鉴权、Origin与CSRF接口执行approve_experimental，持久审批ID1；没有直接写active_version或pending_version。
-- [x] 既有空仓切换流程于`2026-11-06T09:36:13.195019-06:00`（Chicago）激活精确包；pending_version为空，实际原生进程使用StagedStrategy及该包目录，dry_run=true、spot、每边模拟费0.0002，原500/1000/2与10美元预算保持。
-- [x] 两币启动信号均持久SKIPPED/execution_recovering，未补旧信号。最新健康12/12、入口硬门无当前阻塞；26项启用与保全核对通过。
-- [x] 原任务、预算、实验、采样前缀、其他版本、封存、原生账本及原隔离已触发亏损锁保留；只增加本次精确实验审批并由控制器正常激活。原研究未改为PASSED，不批准其他包、亏损恢复或实盘。
+- [x] Before enabling, check 5000 USD cash/zero orders/flat, no unreconciled intents, research idle and the main risk locks. The full SQLite snapshot check is ok. The original 37507 sample prefix and 74 jobs are saved.
+- [x] Do one controlled reload of this project's existing LaunchAgent only. The original plist bytes are kept. All three roles load the v6.4 source `a87b4f72b3016eb6413ee506aa4836f87d9ad60b2a331a73cd44ea6d85e31604`. The physical boot identity is kept. The Mac was not rebooted.
+- [x] Run approve_experimental through the existing loopback auth, Origin and CSRF interface. Persistent approval ID1. active_version or pending_version were not written directly.
+- [x] The existing flat-position switch flow activated the exact package at `2026-11-06T09:36:13.195019-06:00` (Chicago). pending_version is empty. The actual native process uses StagedStrategy and this package directory, dry_run=true, spot, a simulated fee of 0.0002 per side. The original 500/1000/2 and the 10 USD budget are kept.
+- [x] The startup signals of both coins are persistently SKIPPED/execution_recovering. No old signals were replayed. Latest health 12/12. The entry hard gate has no current block. 26 enabling and preservation checks passed.
+- [x] The original jobs, budgets, experiments, sample prefix, other versions, seal, native ledger and the original isolated fired loss lock are kept. Only this exact experimental approval was added, and the controller activated it normally. The original research was not changed to PASSED. No other package, loss recovery or live trading was approved.
 
-当前主账户现金/权益仍5000美元，原生订单/交易均0。系统已进入实验模拟运行，等待新的自然行情触发；尚无主账户自然成交或完整买卖闭环，不冒称盈利、连续无中断运行或合盖期间成交。运行无需聊天保持打开；正常合盖暂停，恢复后仍按既有核对硬门接续。
+Current main account cash/equity is still 5000 USD. Native orders/trades are both 0. The system has entered the experimental paper run and waits for new natural market triggers. There is no main account natural fill or full buy-sell loop yet. We do not falsely claim profit, continuous uninterrupted running or fills during lid close. The run does not need the chat to stay open. A normal lid close pauses it. After recovery it continues through the existing reconciliation hard gate.
 
-实际凭证：reports/paper-start-20261106T153250Z/receipt.json；分步原件baseline.json、reload-command.json、post-reload-readiness.json、exact-package-approval.json、activation-readiness.json、activation-verification.json。v6.4原交付“未重载”记录按2026-11-05历史范围保留，本段补记本次明确授权后的实际加载和启用，不倒改旧收据。
+Actual evidence: reports/paper-start-20261106T153250Z/receipt.json. Step-by-step originals baseline.json, reload-command.json, post-reload-readiness.json, exact-package-approval.json, activation-readiness.json, activation-verification.json. The original v6.4 delivery record "not reloaded" is kept within its 2026-11-05 historical scope. This section adds the actual loading and enabling after this explicit authorization. It does not rewrite old receipts.
 
 
-## LTL-001 下一阶段 v1 / 卡43—44（2026-11-10 Chicago）
+## LTL-001 next stage v1 / Cards 43—44 (2026-11-10 Chicago)
 
-用户确认执行卡43—44，首轮仅 1.5× 对 1.2× 放量的离线训练对照。主模拟保持已批准精确包、5000/4500 和自然新信号。策略切换、常驻重载、提交及推送均不在本次授权内。
+The user confirmed execution of cards 43—44. The first round is only an offline training comparison of 1.5× against 1.2× volume. The main paper run keeps the approved exact package, 5000/4500 and natural new signals. Strategy switching, resident reload, commits and pushes are not in this authorization.
 
-### 卡43 · 自然闭环与信号诊断
+### Card 43 · Natural loop and signal diagnosis
 
-- 计划版本及状态：下一阶段 v1。实现与首轮核对通过，11 月 12 日节点读回待执行。
-- 目标与范围：用现有信号、订单意图、原生账本和复盘核验首笔自然交易，分开实际跳过记录和同源历史门槛复算。
-- [x] 第一笔 BTC/USD 自然信号、两边成交、独立止损触发和净亏 2.96536214 美元可逐项追溯。
-- [x] 原复盘卖单字段沿用入场上下文，在只读审计中单独引用实际触发，原始记录留存。
-- [x] 同源完整历史 BTC/USD、ETH/USD 各 321 个窗口。合计 44 通过趋势价格，7 再过放量，1 再过 ATR。按币对保存实际日志与覆盖差异。
-- 验收依赖已批准版本、原生账本及完整 K 线。遇到缺项需显示证据缺口。滚动复核按芝加哥日期读回。
+- Plan version and status: next stage v1. Implementation and the first-round check passed. The November 12 milestone readback is pending.
+- Goal and scope: use existing signals, order intents, the native ledger and reviews to verify the first natural trade. Separate the actual skip records from the recomputation of gates on same-source history.
+- [x] The first BTC/USD natural signal, the fills on both sides, the independent stop-loss trigger and the net loss of 2.96536214 USD can be traced item by item.
+- [x] The original review sell order fields reuse the entry context. The read-only audit cites the actual trigger separately. The raw records are kept.
+- [x] Same-source complete history has 321 windows each for BTC/USD and ETH/USD. In total, 44 passed the trend price gate, 7 also passed the volume gate and 1 also passed ATR. Actual logs and coverage differences are saved per pair.
+- Acceptance depends on the approved version, the native ledger and complete candles. Missing items must be shown as evidence gaps. The rolling recheck reads back by Chicago date.
 
-### 卡44 · 单变量离线对照
+### Card 44 · Single-variable offline comparison
 
-- 计划版本及状态：下一阶段 v1。两组训练回测与隔离验收通过，11 月 14 日节点汇报待执行。
-- 目标与范围：冻结同一训练输入与成本口径，仅比较 1.5× 和 1.2×。沿用现有原生回测入口，在独立目录中留证。
-- [x] 复用原训练协议，5 日预热及 55 日统计，训练输入硬截断。规格只差 volume_ratio，2 次试验计入已有 UTC 日预算。
-- [x] 信号 192→218，成交 96→101，压力后 −194.57→−215.25 美元，原生最大回撤 1.57%→1.84%。1.2× 本轮证据不支持推进。
-- [x] 两组原生 ZIP、逐笔成本、配置、日志和决策轨迹读回。保留基线监督权限异常，复用完整原生导出。256 个后端隔离测试通过。
-- 验收依赖现有 Freqtrade、已冻结历史、行情规则和共享预算。独立验证仍待合格的新冻结数据。
+- Plan version and status: next stage v1. Both training backtest groups and the isolated acceptance passed. The November 14 milestone report is pending.
+- Goal and scope: freeze the same training input and cost basis, and compare only 1.5× and 1.2×. Reuse the existing native backtest entry and keep evidence in a separate directory.
+- [x] Reuse the original training protocol, with 5 days of warm-up and 55 days of statistics. The training input is hard-truncated. The specs differ only in volume_ratio. The 2 trials count against the existing UTC day budget.
+- [x] Signals 192→218, fills 96→101, after stress −194.57→−215.25 USD, native max drawdown 1.57%→1.84%. This round's evidence does not support moving forward with 1.2×.
+- [x] The native ZIPs, trade-by-trade costs, configs, logs and decision traces of both groups were read back. The baseline supervision permission anomaly is kept, and the complete native exports are reused. 256 isolated backend tests passed.
+- Acceptance depends on the existing Freqtrade, the frozen history, market rules and the shared budget. Independent validation still waits for qualified new frozen data.
 
-11 月 16 日周验收将读回主模拟和数据门槛，并汇总继续观察的依据。实际凭证见 reports/ltl-next-v1-20261110/验收.md。
+The November 16 weekly acceptance will read back the main paper run and the data gate, and summarize the basis for continued observation. Actual evidence: reports/ltl-next-v1-20261110/验收.md.
 
-## LTL-002 起的看板
+## Kanban from LTL-002 on
 
-LTL-002 起的卡片（卡45 起）只记在 [KANBAN.md](KANBAN.md)，本文件不再追加。
+Cards from LTL-002 on (from card 45) are recorded only in [KANBAN.md](KANBAN.md). This file gets no further additions.

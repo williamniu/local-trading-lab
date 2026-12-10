@@ -1,35 +1,35 @@
-# 实际架构
+# Actual architecture
 
-独立 Git 根目录 local-trading-lab，原项目与父仓库没有加入本项目。
+The project has its own Git root: local-trading-lab. The original project and the parent repository were not added to this project.
 
 ```mermaid
 flowchart LR
-  Public[Coinbase 公开行情] --> Data[原始响应 / 质量检查 / 哈希]
-  Ideas[个人见解原文] --> Planner[本地 Qwen / 有界 JSON]
+  Public[Coinbase public market data] --> Data[Raw responses / quality checks / hashes]
+  Ideas[Personal ideas, original text] --> Planner[Local Qwen / bounded JSON]
   Data --> Planner
-  Planner --> Queue[SQLite 预算与持久任务]
-  Queue --> Research[Freqtrade 回测 / Hyperopt / FreqAI 候选]
-  Research --> Evidence[滚动验证 / 封存测试 / 前视检查]
-  Evidence --> Human[人工审批不可变版本]
+  Planner --> Queue[SQLite budgets and persistent jobs]
+  Queue --> Research[Freqtrade backtest / Hyperopt / FreqAI candidates]
+  Research --> Evidence[Rolling validation / sealed test / lookahead check]
+  Evidence --> Human[Human approval of immutable versions]
   Human --> Trader[Freqtrade spot dry-run]
-  Trader --> Ledger[订单意图 / 引擎账本]
-  Ledger --> Monitor[核对 / 固定亏损锁 / 复盘]
-  Monitor --> Reports[中文简报与控制台]
+  Trader --> Ledger[Order intents / engine ledger]
+  Ledger --> Monitor[Reconcile / fixed loss lock / review]
+  Monitor --> Reports[English briefs and console]
   Monitor --> Trader
   Reports --> Planner
 ```
 
-- LaunchAgent 启动一个监督服务；监督服务独立管理模拟执行和研究进程。研究阻塞不会阻止监督与风险核对。
-- 控制器 state/control.sqlite 使用 WAL 和显式事务。Freqtrade state/trades.sqlite 是模拟交易原始账本；核对器只读引擎表，按实际成交量而非委托量核算。
-- 先保存订单意图，再调用唯一 Freqtrade dry-run 下单口。未确定的退出不盲目重卖；未知状态使核对失败并禁止新开仓。
-- 成交前硬门检查批准版本、快照哈希、单次策略决定、已关闭K线、行情新鲜度、风险锁和敞口。策略回调异常不能绕过硬门。
-- 全部私有交易端点、实盘/合约配置和交易凭据被拒绝。引擎只读允许的 Coinbase 公开 HTTPS 路径，禁止重定向。模型仅能访问固定本地生成接口。
-- 候选源代码、参数、验证报告和导出哈希绑定。人工批准只对完全通过的版本有效，等账户空仓、订单核对后激活。亏损锁与版本切换无关，始终保留。
-- 研究实验独立进程、目录和数据版本。每个窗口原始日志和导出保留；超时、失败和原生搜索的失败试次都入账。
-- 父进程崩溃后依据 PID、创建时间、模块和项目路径接管已有子进程。独占文件锁阻止重复。研究进程崩溃时只清理已验证的遗留研究子进程，从窗口检查点恢复。
-- 本机 UI 仅绑定系统分配并保持监听的 127.0.0.1 端口；私有原子端点记录及进程/监听/启动身份核验后，由本机 App 发起60秒一次性配对。会话绑定端口和启动实例，经 Authorization header 发送，存于当前 origin 的 sessionStorage；不新增跨端口 Cookie，不将长期本地密钥放入链接。Host/Origin/CSRF 与请求大小边界继续保护修改操作。
-- .local/ 是日志、临时浏览器配置与 uv 缓存；state/ 包含持续状态和 auth.key。普通清缓存不应删除持续数据或解释器安装。
-- 这不是操作系统沙箱：可信模板和控制器仍有本机进程权限。防线限制研究模型可输出的内容与程序可调用的路径，不抵御拥有本机文件修改权限的人篡改程序。
+- A LaunchAgent starts one supervisor service. The supervisor service manages paper (simulated) execution and research processes separately. A blocked research process does not stop supervision or risk reconciliation.
+- The controller database state/control.sqlite uses WAL and explicit transactions. The Freqtrade database state/trades.sqlite is the raw ledger of paper (simulated) trades. The reconciler only reads engine tables. It counts the actual filled amount, not the ordered amount.
+- The system saves the order intent first. Then it calls the single Freqtrade dry-run order entry point. It does not blindly sell again after an uncertain exit. An unknown state fails reconciliation and blocks new entries.
+- Before a fill, hard gates check the approved version, the snapshot hash, a single-use strategy decision, closed candles, quote freshness, risk locks and exposure. An exception in a strategy callback cannot bypass the hard gates.
+- All private trading endpoints, live/futures configurations and trading credentials are rejected. The engine reads only allowed Coinbase public HTTPS paths. Redirects are forbidden. The model can access only a fixed local generation endpoint.
+- Candidate source code, parameters, validation reports and export hashes are bound together. A human approval is valid only for a version that fully passed. The version activates after the account is flat and orders are reconciled. The loss lock does not depend on version switches. It always stays.
+- Research experiments use separate processes, directories and data versions. Raw logs and exports for each window are kept. Timeouts, failures and failed trials from native search are all recorded.
+- After a parent process crash, the system adopts existing child processes by PID, creation time, module and project path. An exclusive file lock prevents duplicates. When a research process crashes, the system cleans up only verified leftover research child processes. It then resumes from the window checkpoint.
+- The local UI binds only to a 127.0.0.1 port that the system assigns and that stays listening. First, the private atomic endpoint record is written, and the process, listener and startup identity are verified. Then the local App starts a one-time pairing that lasts 60 seconds. The session is bound to the port and the startup instance. It is sent in the Authorization header. It is stored in sessionStorage for the current origin. No new cross-port cookie is added. No long-term local key is put in a link. Host/Origin/CSRF checks and request size limits still protect modifying operations.
+- .local/ holds logs, temporary browser profiles and the uv cache. state/ holds persistent state and auth.key. A normal cache cleanup should not delete persistent data or the interpreter installation.
+- This is not an operating system sandbox. Trusted templates and the controller still have local process permissions. The defenses limit what the research model can output and which paths the program can call. They do not protect against a person who has permission to modify local files and tampers with the program.
 
 ## v6.1 recovery and experimental purpose
 

@@ -213,7 +213,7 @@ def test_report_routing_keeps_legacy_rounds_and_plain_split_summary(tmp_path,mon
     assert current["protocol"]==3 and current["recovery"]["status"]=="PASSED"
     assert raw["protocol"]==2 and raw["status"]=="SOURCE_CHANGED"
     brief=reports.report_brief({"observation":current})
-    assert any("70.394" in line and "无需再次重启" in line and "历史健康" in line for line in brief)
+    assert any("70.394" in line and "No need to restart the Mac again" in line and "Healthy time in this run" in line for line in brief)
 
 
 def test_short_reload_excludes_unready_seconds_and_keeps_previous_healthy_work(tmp_path,monkeypatch):

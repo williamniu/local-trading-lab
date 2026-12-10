@@ -1,112 +1,112 @@
 > Historical v1 entries follow; current v2 engineering results and remaining real-time gates are recorded in the final section.
 
-# 验收记录
+# Acceptance record
 
-记录日：2026-10-21 Chicago / 2026-10-22 UTC。所有数值来自本机实际运行；持续观察以 reports/acceptance-final.json 为最终凭证。当前尚未完成实际 24 小时与真实 Mac 重启验收。
+Record date: 2026-10-21 Chicago / 2026-10-22 UTC. All values come from actual runs on this machine. For continuous observation, reports/acceptance-final.json is the final receipt. The actual 24 hour acceptance and the real Mac reboot acceptance are not complete yet.
 
-## 环境和隔离
+## Environment and isolation
 
-- 独立仓库 /Users/williamniu/AI/projects/local-trading-lab，分支 codex/local-trading-lab；未配置远端，未推送。
-- Apple M1 Max / 64 GB / macOS 26.5.1 ARM64；项目 Python 3.12.13，Freqtrade 2026.9，已锁定依赖。
-- 原生安装、实际回测、Hyperopt、FreqAI 训练和 dry-run 已执行。原生 ARM64 和 coinbaseexchange 通用 CCXT 接口不等于上游全面支持认证；见 [Freqtrade 安装说明](https://www.freqtrade.io/en/stable/installation/)。
-- 未启动 Docker，未改变既有 Ollama、其他交易项目、系统睡眠或安全设置。
-- 本机 auth.key 与入口文件权限 600，state/ 权限 700。日常运行无交易密钥、付费 API、云模型或 Codex 运行依赖。
+- Separate repository ~/AI/projects/local-trading-lab, branch codex/local-trading-lab. No remote is configured. Nothing was pushed.
+- Apple M1 Max / 64 GB / macOS 26.5.1 ARM64. Project Python 3.12.13, Freqtrade 2026.9. Dependencies are locked.
+- Native installation, actual backtests, Hyperopt, FreqAI training and dry-run were executed. Native ARM64 and the generic coinbaseexchange CCXT interface do not equal full upstream support certification. See [Freqtrade installation guide](https://www.freqtrade.io/en/stable/installation/).
+- Docker was not started. The existing Ollama, other trading projects, system sleep and security settings were not changed.
+- The local auth.key and the entry files have permission 600. state/ has permission 700. Daily operation has no runtime dependency on trading keys, paid APIs, cloud models or Codex.
 
-## 历史数据
+## Historical data
 
-Coinbase Exchange 公开 5m BTC/USD 与 ETH/USD；原请求 180 天。原始返回在早期存在缺口，定向重取仍不完整。保留原始 gzip、源 Feather、缺口统计，剔除前14天，未补零、填平或拼接其他来源。
+Coinbase Exchange public 5m BTC/USD and ETH/USD. The original request was 180 days. The raw responses had gaps in the early period. Targeted re-fetches were still incomplete. We kept the raw gzip, the source Feather and the gap statistics. We dropped the first 14 days. We did not zero-fill, forward-fill or splice in other sources.
 
-实际共同连续区间：2026-05-09 00:00:00 UTC 至 2026-10-22 00:00:00 UTC（右端不含），166天、每币47,808根。数据集：
+Actual common continuous range: 2026-05-09 00:00:00 UTC to 2026-10-22 00:00:00 UTC (right end excluded). 166 days, 47,808 candles per coin. Dataset:
 
 b56768e635483145b4ad4b6691304a063dc48d16021c910f3cff6518dd8038f6
 
-检查清单在 data/latest.json 及 data/manifests/同一ID.json；自动任务固定引用原数据版本，重启/跨天不静默替换。
+The checklist is in data/latest.json and data/manifests/<same ID>.json. Automated jobs pin the original data version. Restarts and day changes do not silently replace it.
 
-预登记训练前60天，随后三段滚动验证，最后30天封存。验证边界purge一小时。封存集目前未打开；不会拿它反复调参。
+Pre-registered split: the first 60 days for training, then 3 rolling validation segments, and the last 30 days sealed. Validation boundaries use a purge of 1 hour. The sealed set is not opened yet. It will not be used for repeated tuning.
 
-## 实际研究结果
+## Actual research results
 
-|研究|滚动验证交易数|额外成本压力后损益|结论|
+|Research|Rolling validation trades|P&L after extra cost stress|Conclusion|
 |---|---:|---:|---|
-|初始趋势模板|401|-$2,885.82|拒绝|
-|初始RSI均值回归|252|-$1,803.51|拒绝|
-|本地模型自动提出的新候选|252|-$1,803.51|拒绝|
+|Initial trend template|401|-$2,885.82|Rejected|
+|Initial RSI mean reversion|252|-$1,803.51|Rejected|
+|New candidate proposed automatically by the local model|252|-$1,803.51|Rejected|
 
-第三项来自实际无人值守研究队列；参数差异不影响该均值回归路径时，结果可能相同，不能当作独立收益证据。
+The third item comes from the actual unattended research queue. When the parameter differences do not affect this mean-reversion path, the results can be identical. They cannot count as independent evidence of returns.
 
-初始训练回测157笔、损益-$1,062.69。这些是研究账户、每个窗口重新起始的原始策略测试，未应用主模拟账户累计$500亏损清仓线；不能解读为主账户已经发生该亏损。
+The initial training backtest had 157 trades and P&L of -$1,062.69. These are raw strategy tests in a research account that restarts in each window. They did not apply the cumulative $500 loss liquidation line of the main paper (simulated) account. Do not read them as a loss that already happened in the main account.
 
-真实 Qwen 结构化提案：qwen3.8:27b-mlx，经本地 /api/generate 返回，36.266秒，状态 VALIDATED 只表示schema/来源ID/有效期检查通过，不表示策略有效。原输入哈希、输出和失败原因入 events。另有6.08秒小探针，只证明生成通路。
+Real Qwen structured proposal: qwen3.8:27b-mlx, returned through local /api/generate in 36.266 seconds. The status VALIDATED only means the schema, source ID and validity period checks passed. It does not mean the strategy is valid. The original input hash, the output and the failure reasons go into events. There was also a separate small probe of 6.08 seconds. It only proves that the generation path works.
 
-实际原生 Hyperopt：
-- 开发探针3轮10.12秒，保留 .fthypt 原始全部试次；
-- 自动队列再完成3轮，已登记 HYPEROPT_TRAIN_ONLY；没有任何直接参数导出到运行策略；
-- 当前自动试次预算19/20，后续滚动验证和研究任务已延期到下一UTC日。不能提高限额伪装连续工作。
+Actual native Hyperopt:
+- Development probe: 3 rounds in 10.12 seconds. All raw .fthypt trials are kept.
+- The automated queue completed 3 more rounds. They are registered as HYPEROPT_TRAIN_ONLY. No parameters were exported directly to a running strategy.
+- The current automated trial budget is 19/20. Later rolling validation and research jobs are deferred to the next UTC day. We cannot raise the limit to fake continuous work.
 
-## 模拟执行与风险
+## Paper (simulated) execution and risk
 
-主账户实际净权益$5,000，订单0、已完成交易0，账本核对一致，没有已批准策略。拒绝的候选不能为“演示交易”而上线。
+The main account has actual net equity of $5,000, 0 orders and 0 completed trades. The ledger reconciles. There is no approved strategy. Rejected candidates cannot go live for "demo trades".
 
-独立工程账户用真实Coinbase公开订单簿完成实际Freqtrade dry-run买入/退出。进一步通过同一自动清仓分支测试：注入$4,500阈值、退出仓位、重开数据库仍保留亏损暂停。阈值是明确标记的合成触发，并非真实损失$500。最新完整订单簿、引擎账本、净权益和哈希见 reports/lifecycle-latest.json 引用的 receipt。
+A separate engineering account completed an actual Freqtrade dry-run buy/exit with the real Coinbase public order book. We then tested the same automatic liquidation branch: we injected a $4,500 threshold, exited the position and reopened the database. The loss pause was still kept. The threshold is a clearly labeled synthetic trigger. It is not a real loss of $500. The latest full order book, engine ledger, net equity and hashes are in the receipt that reports/lifecycle-latest.json references.
 
-部分成交、重复、未知订单意图、拒绝、过期报价等使用隔离数据与故障注入测试。没有真实交易所订单、资金或密钥。不能将dry-run归纳为真实撮合、Maker执行或实盘可用性。
+Partial fills, duplicates, unknown order intents, rejections and stale quotes are tested with isolated data and fault injection. There are no real exchange orders, funds or keys. Do not generalize the dry-run to real matching, Maker execution or live-trading readiness.
 
 ## FreqAI
 
-实际LightGBM候选37.577秒，CPU训练，3个可解释特征、1小时标签、训练尾部purge12根，无随机内部切分。保存8个实际模型文件，SHA清单在 reports/ml-benchmark.json；文件存在和训练完成不是预测能力证据。
+Actual LightGBM candidate: 37.577 seconds, CPU training, 3 explainable features, a label of 1 hour, a purge of 12 candles at the training tail, and no random internal split. 8 actual model files are saved. The SHA list is in reports/ml-benchmark.json. File existence and completed training are not evidence of predictive ability.
 
-同一首个验证区间基础趋势126笔，模型过滤后0笔。没有足够的成本后增量证据，状态 DISABLED_NO_VALIDATED_INCREMENT，运行侧禁止自动接入或替换模型。
+On the same first validation interval, the base trend had 126 trades. After the model filter, it had 0 trades. There is not enough after-cost incremental evidence. The status is DISABLED_NO_VALIDATED_INCREMENT. The runtime side forbids automatic hookup or replacement of the model.
 
-## 工程检查
+## Engineering checks
 
-最后一次已执行pytest：60 passed，1项第三方Starlette/httpx弃用提示；没有测试失败。最终退出码、源码哈希、JS语法、真实浏览器、认证接口、备份和引擎探针统一记录于 reports/verification.json，只有全部步骤通过才是工程通过。
+Last executed pytest: 60 passed, with 1 third-party Starlette/httpx deprecation warning. No test failed. The final exit code, source hash, JS syntax, real browser, authenticated APIs, backup and engine probes are all recorded in reports/verification.json. Engineering passes only when all steps pass.
 
-已运行官方lookahead-analysis，趋势和均值回归均无检测到的前视偏差；至少20目标信号，原始CSV及日志保留。最新稳定源码复测引用 reports/lookahead-latest.json。此外有自身前缀不变性、标签purge和封存唯一性测试。未宣称这些测试可以证明不存在所有研究偏差。
+The official lookahead-analysis was run. It detected no lookahead bias in trend or in mean reversion. There were at least 20 target signals. The raw CSV and logs are kept. The latest stable-source retest references reports/lookahead-latest.json. There are also tests for own-prefix invariance, label purge and sealed-set uniqueness. We do not claim that these tests prove the absence of all research bias.
 
-Chrome私有临时profile通过CDP检查1440桌面和390手机实际页面，验证实际状态读取、报告窗口与无横向溢出；截图在 reports/ui-desktop.png 和 ui-mobile.png。不使用固定前端演示数据。
+A private temporary Chrome profile checked the actual pages at 1440 desktop and 390 mobile through CDP. It verified actual state reads, the report window and no horizontal overflow. Screenshots are in reports/ui-desktop.png and ui-mobile.png. No fixed front-end demo data is used.
 
-启动服务：
-- LaunchAgent ai.william.local-trading-lab 已安装且实际运行，RunAtLoad/KeepAlive；
-- 首次75秒就绪检查失败，保留 reports/recovery-first-attempt.json；
-- 稳定源码恢复复测通过，总85.67秒（冷启动和随后父进程强制结束/接管合计）；
-- 冷启动后核对一致，杀监督进程后接管同一子进程，监督/执行/研究各一份，账户和风险状态保持；见 reports/recovery-check.json；
-- 以上均是进程恢复，不能代替Mac重启。
+Startup service:
+- LaunchAgent ai.william.local-trading-lab is installed and actually running, with RunAtLoad/KeepAlive.
+- The first readiness check, at 75 seconds, failed. reports/recovery-first-attempt.json is kept.
+- The stable-source recovery retest passed in 85.67 seconds in total (cold start plus the later forced parent-process kill/takeover combined).
+- After cold start, the reconcile matched. After the supervisor process was killed, the new supervisor took over the same child processes. There was 1 process each for supervisor/execution/research. Account and risk state were kept. See reports/recovery-check.json.
+- All of the above is process recovery. It cannot replace a Mac reboot.
 
-备份通过SQLite备份API、完整性与哈希检查；隔离恢复比较kv/审批/订单意图。测试证实：恢复旧备份不能清掉较新亏损锁/事件时间；恢复中断保持隔离；越界路径被拒绝。主环境最新备份验证见 reports/backup-check.json。未为测试而回滚主账本。
+Backup passed through the SQLite backup API, integrity checks and hash checks. An isolated restore compared kv/approvals/order intents. Tests confirmed these points: restoring an old backup cannot clear a newer loss lock/event time; an interrupted restore stays isolated; out-of-bounds paths are rejected. The latest backup verification of the main environment is in reports/backup-check.json. The main ledger was not rolled back for testing.
 
-## 尚未完成的验收
+## Acceptance not yet complete
 
-- 至少24小时实际活动观察；
-- 用户正常重启Mac并登录一次，自动恢复各进程/研究/账本；
-- 满足以上观察、当前源码工程凭证、最新健康状态与空档限制后，由后台自动写入 reports/acceptance-final.json。
+- At least 24 hours of actual activity observation.
+- The user reboots the Mac normally and logs in once. Processes/research/ledger recover automatically.
+- When the above observation, the current-source engineering receipt, the latest health state and the gap limits are all met, the background writes reports/acceptance-final.json automatically.
 
-实际观察只累计有效样本间隔。程序不会把离线一天当连续运行，不把进程重启当机器重启，也不会预填最终通过。观察开始后源代码变化会失效这版证据。
+Actual observation only counts valid sample intervals. The program does not count 1 day offline as continuous operation. It does not treat a process restart as a machine reboot. It does not prefill a final pass. A source code change after observation starts invalidates this version of the evidence.
 
-本机运行的持续研究与模拟结果不能证明未来盈利或实盘适用。当前实际结论是“基础候选拒绝，继续研究”，没有收益承诺。
+Continuous research and paper (simulated) results on this machine cannot prove future profit or live-trading suitability. The current actual conclusion is "base candidates rejected, research continues". There is no promise of returns.
 
-## 工程凭证与持续观察启动
+## Engineering receipt and start of continuous observation
 
-reports/verification.json 已全部9项通过（60项pytest、JS、doctor、桌面/手机浏览器、认证接口、备份、恢复、前视和隔离订单证据）。该次汇总用时20.23秒。
+reports/verification.json passed all 9 items (60 pytest cases, JS, doctor, desktop/mobile browser, authenticated APIs, backup, recovery, lookahead and isolated order evidence). This summary run took 20.23 seconds.
 
-首次汇总曾发生Chrome CDP导航10秒超时及认证探测30秒超时，已保留 reports/verification-first-failure.json 和 browser-first-failure.txt。随后同一运行源码下，直接状态计算0.231秒，实际health/页面/会话/状态接口分别0.082/0.063/0.077/0.824秒；三个完整认证循环成功，统一检查复测通过。没有将首次超时改写成成功；具体系统负载原因仍未证实。浏览器驱动增加方法级计时、失败凭证与30秒导航等待，未改变服务或引擎。长期稳定性仍由真实观察判断。
+The first summary run had a Chrome CDP navigation timeout of 10 seconds and an auth probe timeout of 30 seconds. reports/verification-first-failure.json and browser-first-failure.txt are kept. Later, under the same running source, direct status computation took 0.231 seconds. The actual health/page/session/status APIs took 0.082/0.063/0.077/0.824 seconds. 3 full authentication loops succeeded. The unified check retest passed. The first timeout was not rewritten as a success. The specific system-load cause is still unconfirmed. The browser driver added method-level timing, failure receipts and a navigation wait of 30 seconds. The service and the engine were not changed. Real observation still decides long-term stability.
 
-正式观察已于2026-10-22 04:33:37 UTC（2026-10-21 23:33:37 Chicago）启动。当前源码哈希：
+Formal observation started at 2026-10-22 04:33:37 UTC (2026-10-21 23:33:37 Chicago). Current source hash:
 
 77d798deccade2db881100c16c0b432dbfc9b25e37422f9820c258ead8ce3c00
 
-实际状态为 OBSERVING；尚未产生 acceptance-final.json。满足实际时长及真实Mac重启条件后，后台会自动生成最终凭证。
+The actual state is OBSERVING. acceptance-final.json is not produced yet. When the actual duration and the real Mac reboot conditions are met, the background will generate the final receipt automatically.
 
-## 2026-10-22 用户真实Mac重启/login核查
+## 2026-10-22 user real Mac reboot/login check
 
-真实bootsessionuuid从FAC2F694-EBCD-4B09-AE06-D99054C64257变为6EED283F-3EC2-4947-8743-D1425D7B2FBF。launchd服务及监督/执行/研究三进程已经自动恢复，各仅一份；本次检查只读核对，没有执行service start、install、kickstart或任何交易控制。
+The real bootsessionuuid changed from FAC2F694-EBCD-4B09-AE06-D99054C64257 to 6EED283F-3EC2-4947-8743-D1425D7B2FBF. The launchd service and the 3 supervisor/execution/research processes recovered automatically, with only 1 of each. This check was a read-only reconcile. It did not run service start, install, kickstart or any trading control.
 
-与重启前验证备份20261022T043152Z-d4a77839逐表/哈希比较，5研究任务、6实验、3策略版本、审批、个人见解、订单意图和预算完全一致；主交易/订单表一致；21个版本/回测证据文件一致。工作台真实认证接口HTTP200、读取总计0.49秒。
+We compared it table by table and by hash with the verified pre-reboot backup 20261022T043152Z-d4a77839. 5 research jobs, 6 experiments, 3 strategy versions, approvals, personal ideas, order intents and budgets matched exactly. The main trade/order tables matched. 21 version/backtest evidence files matched. The real authenticated API of the workbench (dashboard) returned HTTP200, with a total read time of 0.49 seconds.
 
-主模拟净权益5000美元，无仓位、无订单、核对一致。主亏损暂停原为false，重启后仍false；不将此单独解释为已触发主账户锁的实测。此前隔离清仓验证账户的loss_pause=true及liquidate=true在本次真实重启后仍保持，形成已触发锁的分层证据。
+Main paper (simulated) net equity is 5000 USD, with no positions and no orders, and it reconciles. The main loss pause was false before and stayed false after the reboot. This alone is not read as a measured test of a triggered main-account lock. The earlier isolated liquidation-verification account kept loss_pause=true and liquidate=true after this real reboot. This forms layered evidence for a triggered lock.
 
-仍有问题：机器01:02 Chicago启动，macOS last显示01:16 console登录；服务进程01:17:05创建，01:21:14记录启动。服务进程创建到启动事件249.6秒偏慢，具体原因未确认。监督样本之间1237.8秒的重启空档超过现有600秒门槛；当前观察虽然显示OBSERVING，保留该空档时不能达到VERIFIED，不能只等待时间经过就宣称最终验收。
+Open issues: the machine booted at 01:02 Chicago. macOS last shows a console login at 01:16. The service process was created at 01:17:05. It recorded startup at 01:21:14. The 249.6 seconds from service process creation to the startup event is slow. The specific cause is unconfirmed. The reboot gap of 1237.8 seconds between supervisor samples exceeds the existing threshold of 600 seconds. The current observation shows OBSERVING. But while this gap is kept, it cannot reach VERIFIED. We cannot just wait for time to pass and claim final acceptance.
 
-本次没有重置观察或修改代码/风险状态。完整机器可读凭证为 reports/reboot-check-20261022.json。该凭证automatic_recovery_verified=true，full_24h_acceptance_verified=false。历史验收记录保留，以上新实测更新之前的“真实重启待发生”状态。
+This check did not reset observation or change code/risk state. The full machine-readable receipt is reports/reboot-check-20261022.json. That receipt has automatic_recovery_verified=true and full_24h_acceptance_verified=false. The historical acceptance records are kept. The new measurements above update the earlier "real reboot pending" status.
 
 ## LTL-001 v2 / 2026-10-22 current engineering acceptance
 
@@ -195,7 +195,7 @@ Corrected engineering result: 84 tests and all 10 unified steps passed at 2026-1
 
 ## LTL-001 v3 / 2026-10-22 engineering delivered, operational observation pending
 
-- Approved by the user for the current plan: “好，没有问题，执行吧。” Baseline/verified backup: reports/ltl-v3-baseline.json / 20261022T230621Z-1fcd5222. The baseline was made read-only before business-code edits.
+- Approved by the user for the current plan: “OK, no problem, go ahead.” Baseline/verified backup: reports/ltl-v3-baseline.json / 20261022T230621Z-1fcd5222. The baseline was made read-only before business-code edits.
 - Frozen runtime source: fb5ce624f3c6c00a4e41af4c0d815d801edba1917c96c8071f341cfcbc37bd3a.
 - Final unified verification passed all12steps at2026-10-22T23:24:22.290560Z. Pytest103passed, including19new isolated negative/trace cases; native trend/RSI lookahead passed; authenticated runtime and backup verification passed. Freqtrade and dependencies/strategy trading rules/risk floor are unchanged.
 - Both desktop1440px and mobile390px passed actual Chrome CDP checks for readable experiment and personal-idea detail, authentication/history, timing and overflow. An earlier472px mobile overflow failure is retained in reports/verification-20261022T231920Z-49abc80c.json and its logs; the final check passes at390px. Screenshots: reports/ui-research-desktop.png / ui-research-mobile.png.

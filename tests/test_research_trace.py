@@ -28,7 +28,7 @@ def lab(tmp_path,monkeypatch):
 
 
 def proposed(template="mean_reversion"):
-    return Proposal(hypothesis="检验RSI均值回归是否能覆盖交易成本",invalidation="成本后净收益非正则拒绝",
+    return Proposal(hypothesis="Test whether RSI mean reversion covers trading costs",invalidation="Reject if net return after costs is not positive",
         evidence_ids=["fixture-data"],pair="BTC/USDT+ETH/USDT",
         valid_until=(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat(),
         spec=Spec(template=template),idea_support="SUPPORTED")
@@ -148,21 +148,21 @@ def metrics(net=10,count=20,dd=.02):
 def test_report_explains_failures_without_confusing_training_or_account():
     folds=[{"metrics":metrics(1000)}]+[{"metrics":metrics(-10)} for _ in range(3)]
     s=explain({"status":"REJECTED","folds":folds})
-    assert s["recommendation"]=="放弃当前配置"
+    assert s["recommendation"]=="Discard this configuration"
     assert s["validation_totals"]["net_usd"]==-30
     assert s["validation_totals"]["extra_cost_stress_usd"]==3
     assert len(s["validation_failure_reasons"])==2
-    assert "不是主模拟账户" in s["limits"][0]
-    assert explain({"status":"HYPEROPT_TRAIN_ONLY","metrics":metrics()})["recommendation"]=="证据不足"
+    assert "not main paper account P&L" in s["limits"][0]
+    assert explain({"status":"HYPEROPT_TRAIN_ONLY","metrics":metrics()})["recommendation"]=="Insufficient evidence"
     assert outcome([metrics(10,1)]*3)["status"]=="INSUFFICIENT"
 
 
 def test_sealed_failure_cannot_look_like_a_passing_candidate():
-    report={"status":"REJECTED","reason":"封存失败","folds":[{"metrics":metrics()}]*4,
+    report={"status":"REJECTED","reason":"sealed test failed","folds":[{"metrics":metrics()}]*4,
             "sealed_test":{"metrics":metrics(-1)},"lookahead":{"status":"FAILED"}}
     s=explain(report)
-    assert s["recommendation"]=="放弃当前配置"
-    assert {c["name"] for c in s["criteria"] if not c["passed"]}=={"封存成本后净收益(USD)","前视检查"}
+    assert s["recommendation"]=="Discard this configuration"
+    assert {c["name"] for c in s["criteria"] if not c["passed"]}=={"Sealed-test net after costs (USD)","Look-ahead check"}
 
 
 def test_detail_read_requires_auth_and_preserves_risk(lab,tmp_path,monkeypatch):

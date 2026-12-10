@@ -5,12 +5,112 @@ LTL-001 及卡01—44 的历史记录见 [TASKS.md](TASKS.md)。本文件从卡4
 
 | 列 | 卡片 |
 |---|---|
-| 待确认 | — |
+| 待确认 | 卡60（Ground Truth GT-0 + 分层清理，取代卡56）、卡57（安全检查点：提交 + 离机备份） |
 | 已确认待开发 | — |
-| 开发中 | 卡51（①已提交，②进行中）、卡52（案例页与帖子已完成，演示片待做） |
-| 验证中 | 卡47（含收尾 H4：三个假设均 REJECTED）、卡48（NO_CANDIDATE，封存未开） |
-| 完成 | 卡45 修订版 V0—V6、卡46（R0—R7）：用户 2026-11-14 确认完成（“Yes, mark done”）。验证报告 `reports/ltl002-card45-20261114/verification.html` |
+| 开发中 | 卡58（2026-11-28 获批：W1/W3/W6 由 agent 做，W4/W5 等你点头）、卡59（2026-11-28 获批：`lab-v2` 美股数据契约骨架）、卡54（v6 已交付 2026-11-22：你确认保留 3 个取舍；M6、M9 完成，M5 统一皮肤仍未做） |
+| 验证中 | 卡55（全英文，E1—E7 已验证，等你确认）、卡47（含收尾 H4：三个假设均 REJECTED）、卡48（NO_CANDIDATE，封存未开）、卡51（`c49b767`、`39a13e3`）、卡52（案例页、帖子草稿、82 秒演示片） |
+| 完成 | 卡53（工作台与案例页重设计；用户 2026-11-16 确认“done”）、卡45 修订版 V0—V6、卡46（R0—R7）：用户 2026-11-14 确认完成（“Yes, mark done”）。验证报告 `reports/ltl002-card45-20261114/verification.html` |
 | 路线（未拆解） | LTL-003 美股 / Alpaca（你审阅 Phase 1 交付后再拆解）；卡49、卡50 取消 |
+
+## 卡60 · Ground Truth GT-0 + 分层清理（待确认，2026-11-26 UTC；取代卡56）
+
+- 目标：一份共识文件当唯一事实来源；以它为准，识别并清掉过时文件 / 数据，避免数据和记忆污染。用户 2026-11-26（语音转写）："梳理出一版 ground truth……看看什么东西是陈旧的、过时的，然后统统删掉。轻装上阵。"
+- 已交付草稿（未确认）：`GROUND_TRUTH.md`（决策登记表：DECIDED / PROPOSED / OPEN / FACT，含被取代的历史链）；审阅页 `reports/cleanup-20261126/review.html`（10 个待决问题 + 25 行清理清单，可点选后"Copy my answers"）。来源：子 agent 只读挖掘全部文档与卡片（约 35 个主题、12 处文档矛盾、15 个未决问题）+ 实测目录大小。
+- 与用户原话的差异（需确认）：不"直接删"，改为分层。原因：① 还没有离机备份（卡57 未执行）；② 加密服务仍在运行，`data/`、`state/`、`.local/*.log` 被进程占用；③ state/ 里的账本是唯一证据，只能加密归档后删除。
+检查清单：
+- [ ] C1 你确认 GROUND_TRUTH.md 内容（审阅页 A 部分答案）。验收：§3 中 PROPOSED 项按你的答案改为 DECIDED，状态行改为 GT-1。
+- [ ] C2 Tier 0 立即删除（无信息、可再生）：`.local/chrome-cdp-*`（45 个）+ `chrome-qa`（共 399 MB）、`.local/chrome-qa`、`__pycache__`（不含 .venv）、`.pytest_cache`、`.DS_Store`、`打开工作台.webloc`。并修 `scripts/ui_check.py:29`：运行后删除临时浏览器配置。验收：删除前后 `du`；`lsof +D .local` 无占用；测试全过。
+- [ ] C3 Tier 1（卡58 W4 停服之后）：先把 `reports/showcase-ltl002/`、`phase2-rules-check-20261115.md`、红队报告、卡53/54/55 验证报告移入 `evidence/phase1-closeout/`；再把 `data/`、`state/`、`reports/`、`backups/`、`.local/*.log` 做**全树**归档（每个文件，含所有 sqlite，带 sha256 清单）进加密 DMG；挂载读回、逐文件 sha256 对照全部一致后，才从工作区删除。`uv-cache` 在 Tier 3 后删；Trading Lab.app 与 webloc 在收尾后删。验收：清单对照 0 不一致；删除后 `du`。
+- [ ] C4 Tier 2（打 git 标签 `phase1-final` 后）：从工作区移除 HANDOFF、TASKS、docs/ 五份旧文档、docs/research/、docs/archive-zh/；README 改短；KANBAN 只留 Phase 2 + 10 行 Phase 1 摘要；AGENTS.md 随卡58 改写。验收：`git show phase1-final:<path>` 可读回每个被移除文件。
+- [ ] C5 Tier 3 → 新卡61（单独拆解与确认）：保留的核心（versions、service、startup、web、ops、reports）现在都导入 Freqtrade 层，必须先解耦重构，再移除 Freqtrade 层与加密研究代码（约 25 个模块）。验收：保留模块可导入，测试全过。
+- [ ] C6 独立检查：全新子 agent 核对 GROUND_TRUTH 事实与清理清单安全性。
+- [ ] C7 记忆：写一条记忆指向 GROUND_TRUTH.md；`~/.codex/memories` 里的旧项目摘要按你的选择处理（推荐：不动）。
+- 待澄清：审阅页 A 部分 10 题，均已预选推荐默认。
+
+## Phase 1 → Phase 2 过渡（2026-11-26 UTC，待确认）
+
+- 来源：用户 2026-11-26 粘贴的过渡指令（安全备份 → 加密收尾与范围对齐 → `lab-v2` 数据契约骨架，暂不写策略）+ 2026-11-25 红队审查 `reports/redteam-20261125/index.html`。
+- 草案：`docs/equities/LAB_V2_PROPOSAL.md`（只是提案，未批准）。本次只读核对 + 写草案与卡片；未改代码、未碰进程 / LaunchAgent / AGENTS.md。
+- 只读核对结果（2026-11-26）：全量测试 384 通过（37.5 s）；待提交 31 改 + 5 新（无 state/、data/、reports/、密钥、个人信息；密钥模式命中均为鉴权代码）；无远端；state/ 中 JSON 的 key/secret/password 字段全部为空；唯一真实密钥 `state/auth.key`（另 4 份在 `state/verification/`）。
+- 新发现：`lab backup create` 不含 `state/signal-lab/`（试验账本）、`state/experiments/`、`evidence/`（`ops.py:145-182`）；`lab service stop` 后 plist 仍在，下次登录监督进程会自启并继续每 30 s 写样本（`service.py:173-199`）→ 收尾需 `launchctl disable`。
+
+### 卡57 · 安全检查点：提交 + 离机备份（待确认）
+- [ ] S1 提交检查点（你运行，命令见对话）：`git add -A`；暂存区禁止路径检查；全量测试；提交。验收：`git log -1`、`git show --stat` 读回；禁止路径检查输出 OK。
+- [ ] S2 离机备份（你运行，服务运行中）：git bundle（含全部历史）+ `lab backup create/verify` + 其余每个 *.sqlite 的一致性副本（signal-lab 账本、state/verification 等）+ state/evidence/data/reports 打包（排除 auth.key、sqlite、锁文件）→ 加密 DMG 写到外置盘（密码你自己输入）。2026-11-26 独立检查发现原配方漏了 state/verification/*.sqlite、data/ 与非 JSON 报告，已修订。现成脚本：`bash reports/cleanup-20261126/phase1_backup.sh /Volumes/<你的外置盘>`（2026-11-26 干跑：133 个 SQLite 副本校验通过、SHA256 全对、无 auth.key，约 90 秒、1.3 GB，未含 lab backup 与 DMG 两步）。验收：`git bundle verify` OK；备份回执 `controller_state_equal: true`；包内 0 个 auth.key；`hdiutil verify` OK。
+- [ ] S3 是否加私有远端（推送需你另行明确同意）。推荐：先只做加密 DMG。
+- 待澄清：① 把红队报告复制进 `evidence/phase1-closeout/` 一起提交？推荐：是（reports/ 被 gitignore）。
+
+### 卡58 · 加密 Phase 1 收尾 + LTL-003 范围（开发中，2026-11-28 获批）
+- 批准原文（2026-11-28，语音转写）：“before week 3 approve a board card in local……US stock migration，我觉得都可以啊，我现在就可以批准……压缩在今天一天内……开始执行吧，开启对抗式审查就好。” 两个待澄清按推荐默认：① 收尾；② 等自然退出（2026-11-28 实测已空仓，W2 自动满足）。
+- 与原卡的差异：W1、W3 原写“你运行”，本次由 agent 运行（可逆、不删任何东西）。W4、W5 会停掉 LaunchAgent 并写入持久的 launchctl 配置，仍等你单独点头。W0（卡57 提交 + 离机备份）仍由你做，它不挡收尾（收尾不删任何东西）。
+- [x] W1 `lab control pause`（agent 运行）。验收：`risk.manual_pause: true`。结果：2026-11-28T18:56:02Z `lab status` 读回 `manual_pause True`。
+- [x] W2 空仓。验收：positions、pending_orders 为空。结果：同一次读回 `positions []`、`pending []`，模拟权益 4,951.13。
+- [x] W3 最终快照 `lab backup create` + `verify`（agent 运行）。验收：回执读回。结果：备份 `20261128T185606Z-e71626e5`（910 个文件）；verify `database_integrity: ok`、`controller_state_equal: true`、`manual_pause: true`。
+- [ ] W4 `lab service stop`（等你点头）。验收：无 `trading_lab.` 进程。
+- [ ] W5 `launchctl disable gui/$(id -u)/ai.william.local-trading-lab`（等你点头；可逆：enable）。验收：`launchctl print-disabled` 显示 disabled。
+- [x] W6 文档：AGENTS.md 换成 LTL-003 范围（草案第 1 节原文 + 过渡说明：W4/W5 完成前加密模拟服务仍在跑）；本看板加 Phase 1 收尾节。验收：读回。加密文档标“已归档”、卡56 改写留给卡60 一起做。结果：`AGENTS.md:3-15` 为 LTL-003 范围（含第 3 节默认值与 Keychain 服务名），Phase 1 规则保留为历史行（`AGENTS.md:19`）；本卡即 Phase 1 收尾节。
+- 收尾本身不删除任何 state/、data/、backups/、evidence/ 或代码；删除只在卡60 全树归档校验之后进行。
+
+### 卡59 · `lab-v2` 美股数据契约骨架（开发中，2026-11-28 获批）
+- 只建数据层，不写策略：日历、公司行动、按时点股票池、日线 / 15m 面板、成本模型、全局试验账本、清醒时间假设。设计见 `docs/equities/LAB_V2_PROPOSAL.md` 第 2 节。
+- 批准：同卡58 原文。草案第 3 节 6 项全部按推荐默认：① 首个协议不含 ETF；② 模拟资金 5,000 USD、亏损线 4,000；③ 封存起点 2024-07-01；④ 首次 Sharadar 确认前试验预算 ≤ 100；⑤ 账本 = `signal_lab` 里的新协议 `lab-v2`；⑥ 先日线（1—15 个交易日），日线全链路通过后才做 15m。
+- 边界：只新增文件（`src/trading_lab/equities/`、`tests/test_equities_*.py`、`docs/equities/DATA_CONTRACT_LAB_V2.md`），不改正在运行的加密模块；测试不联网、不读 Keychain；不下单；不提交（commit 等你说）。
+- [x] E1 `contract.py` + `DATA_CONTRACT_LAB_V2.md`：窗口（§2.7）、标签、清洗/禁区、成本档、门槛、预算常量。验收：测试核对文档与常量一致（漂移检查）。 结果：`test_document_and_constants_agree`（窗口表、§9 的 39 行关键数字、成本表、Bonferroni 例子）+ `test_drift_check_catches_a_changed_number`（10 种改动都能抓到）。
+- [x] E2 `keys.py` + `net.py`：调用时从 Keychain 读 paper key，不打印、不返回、不进异常文本；白名单只放 `data.alpaca.markets`、`paper-api.alpaca.markets`；`api.alpaca.markets` 直接拒绝。验收：测试用假 Keychain，确认 live 主机报错、key 不出现在日志 / repr / 异常里。 结果：`test_keys_never_show_in_repr_str_format_or_copies`、`test_http_errors_and_retry_logs_never_contain_keys`、`test_live_host_and_anything_off_the_allow_list_is_refused`（21 例）、`test_allow_list_has_no_order_account_or_position_endpoint_and_no_order_code`。另加：key id 不是 `PK` 开头（paper）就拒绝；值正好 128 字符就拒绝（防 Keychain 截断）。
+- [x] E3 `calendar.py`：解析 `/v2/calendar`（原始 JSON + sha256），美东→UTC（含夏令时切换），13:00 半日；网格 26 / 14 根。验收：夏令时切换日和半日（如 2023-11-24）的测试。 结果：`test_dst_switch_days_have_correct_utc_offsets`（2023-11、2024-03、2024-11）、`test_half_day_closes_at_13_et_with_14_bars`（2023-11-24、2024-07-03）、`test_full_day_grid_has_26_bars_ending_at_close`。
+- [x] E4 `alpaca_data.py`：原始（raw）日线 / 15m、分页、资产（含 inactive）、公司行动；传输层可注入；429 有上限的退避；原始数据 gz + sha256 清单，标签“real public market data (free, survivorship-biased)”；可续传。验收：假传输层测分页、429、清单不可变。 结果：分页、429 退避有上限、gz + sha256、清单只写一次且只读、断点续传、损坏分片重下、含 inactive 资产，均有测试（`test_equities_alpaca_data.py`）。
+- [x] E5 `corporate_actions.py`：拆股 / 分红表；只用除权日 ≤ D 的事件做按时点复权；总收益。验收：X 日的拆股不影响 X 日之前的决策。 结果：`test_split_on_day_x_never_changes_anything_visible_before_x` 等 3 项。
+- [x] E6 `universe.py`：`us-pool-v1` 月度规则，只用月初之前的数据；价格 ≥ 5、60 日成交额中位数 ≥ 20M、前 500、排除 ETF。验收：改动月初之后的数据，当月成员不变。 结果：`test_changing_data_on_or_after_the_month_start_never_changes_that_month`、`test_rule_thresholds_exchanges_and_etf_exclusion`。风险：Alpaca 资产接口没有 ETF 字段，按名称判定普通股（未知类型排除），E11 要看 `type_counts`。
+- [x] E7 `panel.py`：日线面板、次日开盘成交、标签 `log(TR_open[D+1+h]/TR_open[D+1])`、缺交易日为 NaN、按最长标签 purge + 1 日 embargo、封存截断；复用 `research_data.assert_causal`。验收：因果测试通过；封存之后的数据读不到。 结果：次日开盘成交、缺交易日 NaN、purge + embargo、封存截断、`assert_causal` 通过且故意泄漏能被抓到（`test_equities_panel.py`）。
+- [x] E8 `costs.py`：按成交额 2 / 5 / 10 bps 每边 + 监管费 + 2× 压力。验收：单元测试。 结果：`test_equities_costs.py` 5 项，含 5,000 USD 卖单 0.13 USD 监管费手算核对。
+- [x] E9 试验账本：`lab-v2` 协议族单独计 N；门槛 NW t ≥ max(2.5, Bonferroni z(5%/N))；超过 100 次预算拒绝。验收：单元测试。 结果：`trials.py` 包一层 `signal_lab.Ledger`（未改 signal_lab.py）；只数 `lab-v2` 族；第 101 次拒绝；并发不会超额；N=20/100/1000 门槛 3.023/3.481/4.056。
+- [x] E10 回归：现有全量测试仍全过；`git status` 只显示新增文件 + 文档 / 看板 / AGENTS.md。 结果：2026-11-28 我复跑 `.venv/bin/python -m pytest -q -p no:cacheprovider`：538 passed（新 154，原 384 全过），36.6 s。已有的 31 个改动文件 mtime 都是 2026-11-15 或更早，今天只动了 AGENTS.md、KANBAN.md；`state/lab-v2`、`data/equities` 不存在（没写任何数据）。
+- [ ] E11 真实数据冒烟（BLOCKED：等你在 Keychain 存 Alpaca paper key）：拉日历 + 1 只股票日线，写出清单。
+- [ ] E12 对抗式审查：全新子 agent 只拿产物和验收标准做独立审查；问题修完再复核。 进展（2026-11-28）：Codex（gpt-6.2-sol，跨模型、只读、盲审，未读 Keychain、未调 Alpaca）结论 **UNSOUND**：4 严重、8 主要、2 次要。严重项：① 日线成交量含盘后成交，收盘时的特征会看到收盘后的交易；② 封存（seal）只是过滤，下载器和读取器仍能读到封存期数据；③ 闸门直接相信调用方给的 N、t 值和各折结果，N=20 能放行实际 N=100 该拒的结果；④ 100 次试验预算和协议可由调用方改。另：E9 的"第 101 次拒绝"只在默认参数下成立：调用方可以换数据库、改预算，审查在内存里用真实 SQL 让 101 次 claim 通过。全文在会话暂存目录 `reviews/lab-codex.md`。修复中：全新子 agent 只改 `equities/`、对应测试和 `docs/equities/`，不动 `signal_lab.py` 等 Phase 1 模块。设计类问题（① 盘后成交量、⑥ 开盘成交、⑦ 公司行动可知时间、⑧ 历史身份、⑭ 费用）按保守默认处理，修完列给你确认。
+  - 修复结果（子 agent 报告，我复跑核对）：14 条都改了。我复跑 `.venv/bin/python -m pytest -q -p no:cacheprovider`：**611 passed**（原 538，新增或改了 73 个测试）。子 agent 报告：新测试对旧代码有 57 个失败，审查给的数字在旧代码上都能复现（如 N=20 放行、101 次 claim、半日成交额 52.7M → 2.63B）。我核对过：`signal_lab.py` 没改；11-27 之后改过的非 equities 文件只有 AGENTS.md、KANBAN.md（我改的）和 `tests/fixtures/equities/`；`state/lab-v2`、`data/equities` 不存在；加密服务 3 个进程仍在跑。
+  - 等你确认的默认做法（写在 `docs/equities/DATA_CONTRACT_LAB_V2.md` 第 11 节）：① D 日决策用的成交量、成交额只用 D-1 及以前；⑥ 日线结果一律 screen-only（只能筛选，不能当结论），开盘成交未验证，缺失的入场 / 出场会计数、不丢弃；停牌或退市时持仓怎么处理还没定；⑦ 特征只用 process_date ≤ D、当时已知的公司行动；2020 年以前的区间要先过拆股交叉核对才能用；13 类公司行动都下载，不支持的类型会标记出来；⑧ 只写 "Class A/B" 的名字一律排除，入池需要截止前 5 个交易日每天都有成交，历史代码身份报 UNKNOWN；⑤ 每折 IC 覆盖率低于 0.6 判 INCONCLUSIVE；⑭ 费用标为"固定保守情景（2026 费率），不是券商对账"。
+  - 未完全解决（子 agent 报告）：开盘成交规则没有定（日线看不出停牌）；还没有组合 P&L 代码；闸门只检查、不重算因果和成本证据（还没有 runner 和数据）；13 类公司行动的名称、`*_symbol` 字段、日线 00:00 ET 时间戳都是没核实的供应商事实，等 E11 用真数据核对。
+  - 复核第二轮（Codex 盲审）：仍 **UNSOUND**。原 14 条：6 条已修好，8 条部分修好。新增 4 严重：① 闸门会给编造的指标判 PASS（缩短日历后覆盖率 100%，t = 42）；② 封存只在下载包装层生效，底层 client 仍能取到封存期数据；③ fixture 可以不发请求就被改标成 research 数据；④ 底层账本可以超过 100 次，闸门照样给 PASS。另有 4 主要、2 次要。修复中（第三轮）：同一个子 agent。决定：v0 还没有 runner，也没有真实数据，所以闸门一律不能给 PASS，只返回 UNVERIFIED。统计函数保留，用测试覆盖。
+  - 第三轮修复结果（子 agent 报告，我复跑核对）：**636 passed**（原 611）；`signal_lab.py` 没改；11-27 之后改过的非 equities 文件只有 AGENTS.md、KANBAN.md 和 `tests/fixtures/equities/`；没写任何数据；加密服务 3 个进程仍在跑。我直接查了代码：`VERIFIED_RUNNERS` 为空，`gate()` 里根本没有 "PASS"。改动：每个请求在发出前就绑定到一个数据集，并检查封存；入库时逐条检查页面内容的日期；fixture 和 research 分目录存放，fixture 不能被改标成 research；`TrialLedger` 不再暴露底层账本，`integrity()` 会报告超预算、外来协议和无效试验；特征代码只能看到"决策视图"（没有 D 日成交量，也没有标签）；2020 年以前的区间要有覆盖全部交易日、至少 20 天的核对证书；封存日之后才处理的公司行动不会影响封存前的数据；协议哈希里加入了窗口日期。
+  - 新的待你确认的默认（文档第 11 节）：v0 闸门对任何试验都返回 UNVERIFIED；2020 年前核对证书至少覆盖 20 个交易日；封存日之后才处理的公司行动不影响封存前的标签；被标记的决策日不输出标签；同一个代码对应多条资产记录时排除；某一折的交易日太少时报 `calendar_incomplete`。
+  - 已知限制（子 agent 报告）：除了导入 signal_lab 直接写账本这条路，没别的办法绕开账本；绕开了也会被 `integrity()` 查出来，闸门仍是 UNVERIFIED。一个拆股如果在封存前生效、封存后才处理，会被忽略，它造成的价格跳变会留在封存前的标签里，而且不会被标记。往回看的自定义特征如果碰到被标记的行，目前还没有 runner 来强制排除。
+  - 复核第三轮（Codex，只报告）：**UNSOUND**。审查确认闸门在 v0 里返回不了 PASS：它用编造的证据、截短的日历、101 行账本、往 runner 白名单里塞 ID 都试过，结果都是 UNVERIFIED。但闸门以外还有 4 个严重问题，原文在会话暂存目录 `reviews/lab-r3-codex.md`：
+    1. 封存在请求和响应两头仍能绕过：`net.get`、`urllib_transport`、`Client.get` 能取到 7 月的 bar；`-10:00` 时区的时间戳能骗过截止检查；公司行动的生效日和处理日可以落在封存期之后。
+    2. 重复的 JSON 键能把封存期数据和凭证藏进归档的原始字节里。
+    3. "research" 来源和 2020 年前核对证书都是调用方自己声明的：换掉 transport、复制 fixture 页面、手工拼一个 frame，都能产出 research 面板，还能得到可用的标签。
+    4. 试验缓存能把伪造的 PASS 原样返回（闸门本身做不到）。
+    另有 4 主要：公司行动标记漏掉一部分受影响的标签（周六的除权日、没有处理日的拆股）；因果检查能被会泄漏的回调骗过；公司行动的响应没有绑定所请求的代码和时间范围；`overrides=` 能放行 ETF。1 次要：合约文档写的比代码实际做到的多。
+    审查建议：**先修好请求端封存和凭证处理，再做 E11 冒烟**。冒烟测试要单独批准、隔离运行：只用封存前的日期，从空的临时归档开始，带一个已知的公司行动样例；它只证明供应商接口能对上、归档能读回，不证明数据可以用于研究。
+- [ ] E13 修复第三轮的 4 个严重问题和 4 个主要问题（E11 之前必须完成）。验收：每条修复都有能复现审查探针的回归测试，并且这些测试在当前代码上会失败；全量测试全过；`signal_lab.py` 不改；然后再做一次独立复核。状态：等你决定今天做还是下次做。
+
+## 卡56 · Ground Truth：项目全景页（已由卡60 取代，2026-11-26；GT6 漂移检查脚本仍待做）
+
+- 目标：一个长期维护的文件。你每次打开它，就能在宏观 / 中观 / 微观三层看懂项目：在做什么、怎么做、做到哪、用什么数据和工具、怎么回测与验证、怎么迭代改进、全流程怎么搭。
+- 背景：用户 2026-11-25 请求（语音转写）："maintain a file … ground truth about the current project … 每次只要看到这个文件，就可以对当前项目产生微观、中观、宏观的详细、全面、深刻的认知"。需要流程图 / 思维导图 + 文字 + 数字 / 图表。
+- 动手前只读核对（2026-11-25）：
+  - 现有信息分散在 README（139 行）、HANDOFF（360 行）、TASKS（824 行）、KANBAN（451 行）、docs 9 份。没有一页能同时回答"做到哪 + 全流程 + 数据工具"。
+  - 已发现过时：`docs/ARCHITECTURE.md:7` 流程图写的数据源仍是 Coinbase（现为 Binance.US USDT）；`README.md:3—9` 仍以 LTL-001 v6.3.1 / BTC/USD / 5000 USD 叙述。
+  - `lab status` 读回（2026-11-26 03:21 UTC）：service / trader / research 三个进程在跑；模式 `SPOT_PAPER_ONLY`；场所 binanceus、USDT。
+- 范围：描述"现在是什么"（含数字、来源、核实日期）。LTL-003 美股只作路线出现。不改运行时代码、不重载服务、不改钉住的 10 个文件、不修过时文档（只列出）。
+
+检查清单：
+- [ ] GT1 事实清单：从源头读出每个关键事实（目标、阶段、数据源、标的池、工具、闸门、试验数、权益、风险线、进程、测试数、卡片状态）。每条带来源 `文件:行` 或命令，以及核实时间。验收：清单里每个数字都能按来源复查。涉及：只读。
+- [ ] GT2 页面 `GROUND_TRUTH.html`（项目根目录，单文件）：内联 SVG 流程图 + 思维导图 + 数字卡 + 图表；离线可开，不加载任何外部资源（项目只在本地运行）。验收：`file://` 打开正常；`grep` 无外部 `src=` / `href=`；浏览器截图核对。
+- [ ] GT3 三层结构：① 宏观一屏（目标、当前阶段、健康状态、下一步）；② 中观（全流程图、数据 / 工具 / 平台、研究—回测—闸门—模拟—对账的闭环、看板进度、时间线）；③ 微观（关键数字、闸门阈值、文件地图、常用命令）。页尾放"你的问题 → 在哪一节"对照表。验收：你这次提的 8 个问题，每个都对上一节。
+- [ ] GT4 "与源头冲突 / 已过时"一节：列出发现的过时文档，带 `文件:行`。验收：每条可点开核对。不在本卡修。
+- [ ] GT5 维护规则：在项目 `AGENTS.md` 加 2—3 行："卡片进入验证中或完成、你定下新方向、提交检查点之前，同步更新 GROUND_TRUTH.html 并改页首 as-of"。同时写一条记忆。验收：规则与记忆读回。
+- [ ] GT6 漂移检查脚本 `scripts/ground_truth_check.py`：页面内嵌一段机器可读的关键事实 JSON；脚本从源头重算（`lab status`、试验账本、KANBAN 列表）并报告不一致，退出码非 0。验收：新页面 PASS；改掉临时副本里的一个数字后 FAIL。
+- [ ] GT7 独立检查：派一个全新子 agent，只给页面和验收标准，抽查 ≥ 20 条事实对源头。验收：P0 / P1 为 0（或已修）。
+- [ ] GT8 验证报告 `reports/ground-truth-20261125/verification.html`：改了什么、风险、每项验证证据。
+
+待澄清（附推荐默认，可直接回"确认无误，开始执行"）：
+1. 语言？推荐：英文正文，与卡55"全英文项目"一致；关键术语不翻译。备选：中文为主。
+2. 能否在页面里直接编辑？推荐：不做页内编辑。手改会让页面和源头分叉，GT6 也无法检查。你想改什么，在对话或看板里说，我更新。备选：加一个可编辑的"我的批注"区（存在浏览器本地）。
+3. 放哪、叫什么？推荐：项目根目录 `GROUND_TRUTH.html`，README 第一行加链接。不接进工作台（要改 web 代码并受控重载）。
+4. 数字是快照还是实时？推荐：快照，每个数字标核实时间。实时数字仍看工作台（它需要本机配对登录，静态文件取不到）。
+5. 过时文档本卡只列不修？推荐：是。修 ARCHITECTURE / README 另开一张小卡。
+6. Git？推荐：页面和脚本进仓库，但本卡不提交，等你说。
+7. GT6 漂移检查脚本做不做？推荐：做轻量版（只查 10—15 个关键事实）。理由：页面会长期维护，没有检查就会悄悄过时。
 
 ## 用户已定方向（2026-11-13 Chicago 对话）
 
@@ -82,16 +182,16 @@ LTL-001 及卡01—44 的历史记录见 [TASKS.md](TASKS.md)。本文件从卡4
 ### 卡51 · LTL-002 Git 检查点（待确认）
 
 检查清单：
-- [ ] C1 清理：删除 KANBAN.md 第 14—62 行误入的旧聊天文字（需你同意，见待澄清 5）。
-- [ ] C2 证据包：新建 `evidence/ltl002/`，复制体积小的验证报告（卡45、卡47 的 verification.html，实验室两份 report.json + index.html，数据质量 report.json）。另写 `LEDGER_HASHES.json`：用 SQLite 备份接口给 trades.sqlite、control.sqlite、trials.sqlite 做一致快照，只记 sha256、行数、权益，不提交数据库本身。验收：清单里的哈希可由脚本复算。
-- [ ] C3 提交前检查：`git status` 中不得出现 `state/`、`data/`、`.env`、`auth.key`、任何密钥；全量测试通过；`git diff --cached --stat` 读回。
-- [ ] C4 两次提交：①卡45/46（USDT 研究池、重建路径、USDT 切换）；②卡47（+ 卡48 结论）。只提交，不推送（本仓库无远端）。验收：`git log` 与 `git show --stat` 读回。
+- [x] C1（已做）清理：删除 KANBAN.md 第 14—62 行误入的旧聊天文字（需你同意，见待澄清 5）。
+- [x] C2（已做：11 个文件，`scripts/evidence_pack.py --check` 0 处不一致；控制库快照 holdout 0 条；试验库 19 次全部 DONE）证据包：新建 `evidence/ltl002/`，复制体积小的验证报告（卡45、卡47 的 verification.html，实验室两份 report.json + index.html，数据质量 report.json）。另写 `LEDGER_HASHES.json`：用 SQLite 备份接口给 trades.sqlite、control.sqlite、trials.sqlite 做一致快照，只记 sha256、行数、权益，不提交数据库本身。验收：清单里的哈希可由脚本复算。
+- [x] C3（已做：两次提交都对索引原样导出跑全量测试，321 / 366 项通过；无禁止路径、无密钥、无个人信息）提交前检查：`git status` 中不得出现 `state/`、`data/`、`.env`、`auth.key`、任何密钥；全量测试通过；`git diff --cached --stat` 读回。
+- [x] C4（已做：① `c49b767`、② `39a13e3`；未推送，本仓库无远端）两次提交：①卡45/46（USDT 研究池、重建路径、USDT 切换）；②卡47（+ 卡48 结论）。只提交，不推送（本仓库无远端）。验收：`git log` 与 `git show --stat` 读回。
 
 ### 卡52 · 展示素材（Phase 1.2，待确认）
 
 检查清单：
-- [ ] D1 60—90 秒演示：分镜脚本 + 画面清单（工作台 4,986.16 USDT、看板与 verification.html 审计链、泄漏检查与试验计数、模拟运行状态机），用 demo-film 技能制作。验收：成片 MP4 + 字幕；画面中无密钥、无个人信息。
-- [ ] D2 X 长推（英文）、D3 LinkedIn（英文）、D4 小红书（中文）成品草稿。验收：逐条核对事实与报告一致；不声称盈利、不声称实盘资格、不声称未观察到的过夜运行。
+- [x] D1（已做：成片 `~/AI/projects/demo-films/ltl002-demo-film/out/ltl002-demo-v5.mp4`，82 秒 1920×1080 30fps，SHA-256 bfddef09…；字幕 `ltl002-demo-v5.en.srt`；封面 `ltl002-demo-v5-cover.png`；回执 `qa/receipt-v5.md`。验证：码流、完整解码、−14.0 LUFS / −2.0 dBTP、ASR 174/174 全过；6 个冻结界面与实时截图逐像素 0.000%（单页与合成舞台）；约 40 帧目检。配音 1,517 / 2,000 字符。待你全速观看并决定是否发布）60—90 秒演示：
+- [x] D2—D4（已做：`reports/showcase-ltl002/posts.md`，已按 H4 与卡48 结论更新）X 长推（英文）、D3 LinkedIn（英文）、D4 小红书（中文）成品草稿。验收：逐条核对事实与报告一致；不声称盈利、不声称实盘资格、不声称未观察到的过夜运行。
 - [ ] D5 只交草稿。发布由你本人操作，我不代发。
 
 待澄清（Phase 1，附推荐默认）：
@@ -103,6 +203,136 @@ LTL-001 及卡01—44 的历史记录见 [TASKS.md](TASKS.md)。本文件从卡4
 6. 提交范围：代码、测试、文档、KANBAN、HANDOFF、`evidence/ltl002/`（小文件 + 账本哈希）。推荐不提交数据库和 70 MB 的 reports/。
 7. 展示素材放哪？推荐：`reports/showcase-ltl002/`（本地，不进 Git），你审阅后自己发布。主线讲“agent 研究的验证与防过拟合”，契合你的求职主线，不讲“交易策略”。
 8. 顺序：推荐 卡47 收尾 → 卡48（G0 或 G1—G6）→ 卡51 提交 → 卡52 素材 → 你审阅 → 再开 LTL-003 卡。
+
+## 卡53 · 前端重设计：工作台 + 案例页（完成，2026-11-16 UTC 用户确认）
+
+目标：把本地工作台（`web/`）和案例页（`reports/showcase-ltl002/case-study.html`）提升到“作品级”视觉与信息层次；确认后再据此重拍演示片（卡54）。
+背景：用户看过 v5 演示片，认为“不错”，但前端设计是短板。现状读取（2026-11-15）：
+- 工作台是原生 HTML/CSS/JS（`web/index.html` 27 行、`web/style.css` 3 行压缩、`web/app.js` 161 行），由 `src/trading_lab/web.py` 直接读盘提供，无构建步骤、无外部请求。
+- 首屏被“恢复计时 / 历史验收”运维细节占据；没有权益曲线；研究闸门结论不在首屏；全中文。
+- 配色接近 `frontend-design` 技能点名的“AI 生成默认风格”（米白底 #f5f4ef + 深绿）。
+约束（已核实）：
+- `web/` 的 .js/.css/.html 计入 `reports.source_hash()`；改动会改变实验室源码身份哈希（不影响运行中策略包 `85997716…` 的 10 个钉住文件）。
+- 旧 v4 验收的允许变更清单不含 `web/style.css`。已核实（2026-11-15）：相对 v4 基线已有 44 个文件变化、37 个在允许清单外，旧检查早已不兼容（工作台已显示“旧协议验收 受阻”）；改 `style.css` 不会新增阻断。它不在 `scripts/recovery_check.py` 的就绪路径上。
+- 权益曲线数据源已核实：`state/trades.sqlite` 的 `wallet_history` 有 25 行每日快照（最新 2026-11-15 00:00 UTC 4,986.16 USDT）；需在 `web.py` 加一个只读接口（不在钉住的 10 个文件内）。曲线基本持平（仅 4 笔成交），会如实显示。
+- `scripts/ui_check.py` 依赖现有元素 id 与对话框行为（桌面 1440×1100、手机 390×844）。
+- 仅本地：不加 CDN、不加在线字体、不引入 npm 构建。字体与图表库如需下载，先单独征得同意。
+
+检查清单（每项可独立验证）：
+- [ ] R0 工具（只读审计已做；你未批准安装，本卡未装 Impeccable，用 frontend-design 代替）：保留已装 `frontend-design`（Anthropic 官方）、`webapp-testing`、`dataviz`；新增 Impeccable（审计 / 评审 / 打磨命令）。安装前先读其仓库与安装脚本，向你报告后由你批准。验收：`/impeccable` 可调用；安装记录写入 `~/.claude/skills/_INSTALLED.md`。
+- [x] R1 基线审计：截取工作台、案例页、H2 闸门报告的桌面与手机截图；跑 Impeccable audit + critique 与 frontend-design 自查。验收：一页 HTML 审计报告，问题按影响排序，每条附截图位置。
+- [x] R2 设计方向（你选 A）：用真实数据做 2—3 个首屏静态样稿（不接后端），你选一个。验收：你的选择记录在本卡。
+- [x] R3 设计令牌与骨架：重写 `web/style.css`、`web/index.html` 结构；保留 `app.js` 与 `ui_check.py` 依赖的全部 id。验收：`ui_check.py` PASSED；全量测试通过。
+- [x] R4 信息层次：首屏 = 模拟权益 + 权益曲线（内联 SVG，无新库）+ 风险状态 + 研究闸门结论；恢复 / 历史验收移入可折叠区。验收：页面数值与 `/api` 返回逐项一致（脚本比对）。
+- [x] R5 案例页：用同一套令牌重排，重新发布到同一 artifact 链接。验收：桌面 / 手机截图、无乱码、无横向溢出。
+- [x] R6 验证：桌面 + 手机前后对比；对比度检查；网络请求仅 127.0.0.1；全量测试；恢复读回 9/9 READY；交付 HTML 验证报告。
+
+澄清问题（附推荐默认）：
+1. 工作台主要给谁看？**已定（用户 2026-11-15“English, one for both”）**：英文界面，你日常使用与视频观众共用同一个界面；中文切换不在本卡范围。
+2. 已记录的研究报告（闸门报告、验证报告）是否重排版？推荐：不动已存档报告（证据包已哈希）；只改以后生成的模板。
+3. 字体：推荐系统字体栈（零下载）；若要特定字体，需你同意下载并本地托管。
+4. 明确不做：不改交易逻辑、不改运行中包、不加实盘入口、不改 React/构建链、不发布。
+
+评论 / 记录：
+- 2026-11-15 · 用户回复“确认无误，开始执行”（针对卡53）。移入开发中。方案 A（原地重排，不换技术栈）；澄清 2—4 按推荐默认执行（已存档报告不动、系统字体、明确不做清单）。
+- 顺序：R0 只读审计 Impeccable 仓库（安装需你另行批准）→ R1 基线审计 → R2 首屏样稿，你选一个后才动 `web/`。R0 的安装批准不阻塞 R1/R2。
+- 2026-11-15 · R0 只读审计完成（未安装）：pbakaus/impeccable，Apache-2.0，110.7k stars，commit 2b86d9c。风险：检测器是从 GitHub releases 下载的 Rust 二进制（按钉住的 SHA-256 校验）；其仓库配置在每次 Edit/Write 和 Stop 时运行它；“新设计”模式会请求 impeccable.style（关遥测也会）；遥测默认开。推荐：只复制技能文件夹、关遥测、不加 hook、不用新设计模式，只用 audit / critique；二进制另行批准。等你批准。
+- 2026-11-15 · R1 基线审计完成：`reports/ltl002-card53-20261115/baseline/`（8 张整页截图 + /api 只读数据 + wallet_history）。前 7 个问题按影响排序见 `review-r0-r2.html`。关键发现：卡47 的 H1/H2/H4 闸门结论不在 /api/state、页面上也没有（只在 `evidence/ltl002/research/H*/report.json`）→ R3 需在 web.py 加第二个只读接口（闸门结论），与权益历史接口一起，均不在钉住的 10 个文件内。范围仍在 R4 原意内。
+- 2026-11-15 · R2 三个首屏样稿完成（真实数据，英文，系统字体，390 px 无横向溢出）：A 仪表（权益曲线 + 4,000 亏损线为主角，推荐）、B 账本（“No strategy has passed the gate.” 陈述 + 判决账本）、C 夜间仪表（暗色，亏损线距离条）。文件 `reports/ltl002-card53-20261115/mockups/`。等你选一个。
+- 2026-11-15 · 用户选定 A（仪表）。Impeccable 未获批准，本卡不安装、不使用（用 frontend-design 自查）。
+- 2026-11-15 · R3/R4 已实现（未验收）：
+  - 新增 `src/trading_lab/dashboard.py`（只读：wallet_history 以 mode=ro 打开；读取 `evidence/ltl002/research/H1/H2/H4` 报告，附 12 位文件哈希作收据）与 web.py 两个需登录的 GET 接口 `/api/equity`、`/api/verdicts`。不碰钉住的 10 个文件。测试 `tests/test_dashboard.py` 5 项（含“读后数据库字节不变”“真实证据包 3 个 REJECTED”“未登录 401”）。全量 371 通过。
+  - `web/index.html` 按 A 重排：首屏 = 状态灯 + 权益/距亏损线 + 权益曲线 + 闸门判决表；Freqtrade 实验与版本审批、恢复与运维折叠。原 37 个 id 全部保留（脚本核对）。`web/style.css` 全部重写（系统字体，DIN 用于数字）。
+  - `web/app.js` 213 处界面文字译为英文（脚本逐条命中、零中文残留、node --check 通过）；新增曲线 / 判决 / 状态灯渲染；两个新接口单独失败不影响页面其余部分。
+  - `scripts/ui_check.py` 的 10 处中文断言改为对应英文，新增首屏检查（3 行判决、曲线已画、距亏损线文字）。
+  - 现状核对（只读）：运行中服务从磁盘读 web 文件，新界面已生效；新接口要等重载才有（页面显示“unavailable: Not Found”，不报错）。恢复 9/9 READY、无版本错误、0 持仓、权益 4,986.16、已对账。页面高度 8,603 → 2,496 px（桌面）、13,667 → 4,694 px（手机）。
+  - 未做 / 范围说明：服务端生成的句子（研究简报、恢复说明、建议理由等）仍是中文，来自 reports.py 等 Python 代码，翻译需改受测的报告代码——列为后续，不在本卡静默扩大。
+  - 待你批准：一次受控重载（按卡45/46 既有流程：核空仓 → `lab service stop` → `lab service start` → 读回 9/9）。之后跑 ui_check、页面数值对 /api 脚本比对、R5、R6。
+- 2026-11-16 · 用户批准“Yes, reload”。受控重载：00:00:42 UTC 核空仓（0 持仓 0 挂单 已对账 无人工暂停）→ 00:00:48 `lab service stop` → 00:00:49 `lab service start` → 约 4 秒恢复 READY 9/9 → 00:01:12 新开仓限制自动解除、trader 存活。包 85997716… 无版本错误。
+- 2026-11-16 · R3/R4 验收：ui_check PASSED（桌面 + 手机，12 项含新首屏检查，两次）；页面数值对 /api 脚本比对 38/38（权益、距亏损线、曲线末点与点数、闸门 0/3、19 次试验、三行数字 / 判决 / 卡片与收据、风险灯、无横向滚动、首屏无中文）；网络请求只到 127.0.0.1（桌面 8、手机 7）；桌面首屏在 900 px 窗口内（止于 661 px）；页面 8,603 → 2,722 px。修了 2 处小问题（名称首字母小写、备注列多余横线）。
+- 2026-11-16 · R5：案例页换成工作台令牌（浅色 + 深色），去掉 6 处大写等宽标签，数字瓦片改为横线排列，判决改为“Rejected”框；测试数 360 → 371（当前全量）。重新发布到原链接（版本 4）。其余文字未改。
+- 2026-11-16 · R6：对比度 15 组全部 WCAG AA（最低 4.64）；恢复读回 READY 9/9、已对账、权益 4,986.16。报告 `reports/ltl002-card53-20261115/verification.html`。移入验证中，等你确认完成。
+- 后续（未做）：服务端生成的中文句子（研究简报、恢复说明等）翻译；`GATES` 新增假设需改一行。
+
+
+## 卡55 · 全英文项目：运行时文本、工作台与文档（验证中，2026-11-16 UTC）
+
+目标：项目对你可见的一切都是英文——工作台、API 返回、生成的报告、本地模型新写的假设，以及项目文档。
+背景：用户 2026-11-16 指示（语音转写）：“switch to the purely English version of this project and the dashboard… Let's get the dashboard updated… Please go ahead. Execute it with the adversarial review opening.” 视为本卡的明确执行确认（含按既有流程受控重载一次与对抗式复审）。
+约束：钉住的 10 个文件（account、data、engine、ft_runner、models、net、recovery、staged、store、versions）不改，否则运行中的包 `85997716…` 失败关闭、需重建与重新批准。存档的证据与包文件不改写。
+检查清单：
+- [x] E1 非钉住运行时代码的界面文字译为英文（evaluation、research、reports、costs、ml、validation、planner、web、ops、cli、staged_research、scripts）。验收：除 models.py / versions.py 外 src 与 scripts 零中文；全部编译通过。
+- [x] E2 本地模型提示改为要求英文输出（planner.py）。验收：提示文本核对。
+- [x] E3 显示层 `src/trading_lab/english.py`：钉住代码的规则描述与存档历史按精确表 / 正则翻译，所有 JSON 回复经 web.py 中间件；无法翻译的保持原样并可被检出，绝不猜译。验收：tests/test_english.py 6 项；全量 377 通过。
+- [x] E4 受控重载 + 全端点实时扫描。验收：state、costs、staged、equity、verdicts、30 个实验、20 份报告、观察历史共 0 处中文；恢复 9/9。
+- [x] E5 文档译为英文：README、HANDOFF、TASKS、docs/*.md、docs/research 两份计划；原文完整移入 `docs/archive-zh/`（同名路径）。验收：译文零中文；数字 / 哈希 / 命令 / 路径与原文逐项一致（脚本比对）；“开发看板”对话框无中文。
+- [x] E6 独立对抗式复审（卡53 + 卡55 全部代码改动），P0/P1 清零。
+- [x] E7 ui_check、页面对 /api 比对复跑；HTML 验证报告。
+说明：KANBAN.md 是你我协作的工作看板，暂保持中文（如需也改英文，告诉我）。
+记录：
+- 2026-11-16 · E1—E4 完成。重载第一次在 `lab service stop` 前失败：cli.py 的英文提示里撇号打断了单引号字符串（测试未导入 cli.py，没发现）。服务未被中断（PID 88352 一直在跑）；修复后全部文件 py_compile 通过，再重载成功（00:47:52 停、00:47:54 起、约 4 秒 READY 9/9，新开仓限制随后自动解除，无版本错误）。
+- 旧桌面快捷文件“打开工作台.webloc”保留未删；新代码写“Open Trading Lab.webloc”。
+- 2026-11-16 · E5 完成（两个子代理翻译，我独立复核）：11 份文档（README、HANDOFF、TASKS、docs 5 份、docs/research 3 份）行数逐一相同；原文中所有与中文不粘连的数字 / 路径 / ID 在译文中都在；所有 8 位以上十六进制哈希出现次数相同；原文存档 `docs/archive-zh/` 11 份 + SHA256SUMS 校验全部 OK。仅剩 2 处中文是真实文件名（README 第 15 行旧快捷文件、TASKS 第 820 行 `reports/ltl-next-v1-20261110/验收.md`），未改名。README 与 ARCHITECTURE 里“中文简报”两处改为英文（事实已变）。
+- 2026-11-16 · E6 独立对抗式复审第 1 轮：FAIL（P0 1、P1 2、P2 若干）。我逐条核实后全部处理：
+  - P0 权益曲线把 Freqtrade wallet_history 每币种一行误当成每天一点（今天恰好只有现金才没出错）→ 按天求和，空值日标为不完整、不画；加两币种 / 空值测试。
+  - P1 costs.py 在 filter_study 的代码哈希里，改文字会让 H4 重跑变成新试验 #20 → costs.py 与 staged_research.py 还原；filter 哈希恢复 1b205b10（= 试验 19）；文字由显示层翻译。
+  - P1 折叠区写死“全部拒绝或搁置”不实（1 个运行中、2 个待你批准）→ 按版本状态实时生成并高亮。
+  - P2：封存测试一句改为读试验账本（0 次）；接口错误显示；曲线注明“每日 00:00 UTC 快照”和 USD→USDT 切换；措辞（“real-time stops”“available market data”“New paper entries allowed”“cannot be activated”）；加“4,000 亏损暂停跨重启保留，只有你能解除”；单复数；“$”改 USDT；中间件保留重复 Set-Cookie；新增中间件头测试与 cli 导入测试；两条空断言改为“简报无中文”。
+  - 旧报告：137 个报告文件离线扫描，未翻译从 293 处降到 6 个旧文件 23 处（研究探针里本地模型写的旧假设 + 1 份早期日报），这些文件不在界面列表里；记为已知限制。
+  - 第 3 次受控重载 01:07:52（空仓核对 → 停 → 起 → 7 秒 READY 9/9、无版本错误）；ui_check PASSED；页面对 /api 38/38；全量 384 通过。第 2 轮复审进行中。
+- 2026-11-16 · E6 第 2 轮复审（同一审查者）：PASS——P0 与两个 P1 关闭（附证据），修复未引入新 P0/P1。余下 4 个 P2 也已修：折叠区只把能批准的包算作“待你批准”（另列“2 个旧场所包不能运行”）；封存阶段命名约定写进代码注释；中间件回退路径也保留原始响应头；两条测试加回“continue automatically 不出现”。
+- 2026-11-16 · E7：第 4 次受控重载 01:13:10（空仓核对 → 停 → 起 → 14 秒 READY 9/9、无版本错误）；界面可达的全部 API 0 处中文；ui_check PASSED；页面对 /api 38/38；全量 384 通过；钉住 10 文件与 evidence/ 未变。报告 `reports/ltl002-card55-20261116/verification.html`。移入验证中。
+
+## 卡54 · demo-film 技能 + 工具包升级，然后重拍 LTL-002 v6（开发中，2026-11-15 UTC 用户确认）
+
+目标：把样片里可复用的方法写进 `~/.claude/skills/demo-film` 和 `~/AI/projects/demo-film-kit`，以后每个项目的 demo 片都受益；卡53 完成后用新工具包重拍 LTL-002 v6。
+样片拆解（2026-11-15，笔记在 Obsidian `Media-Digest/notes/2026-11-15-*`，汇总 `digests/digest-2026-11-15.md`）：
+- 样片 4 = 开源 skill `Vincentwei1021/video-talkcraft`（2,347 stars，PolyForm **非商用**许可）的自证片：配音 → 字级时间戳 → 分镜层矩阵 → Remotion → 三重验收（静止 / 音效 / 独立 agent 审片）。
+- 实测（ffmpeg，2026-11-15）：样片 4 53.5 秒、0 次静止（freezedetect n=0.003 d=0.8）、−13.0 LUFS；我们 v5 82 秒、23 次静止共 68.9 秒、−14.0 LUFS。两者都没有硬切。
+- 样片 1–3：竖屏（720×1280 / 720×960）；真人 + 界面交替、中英双字幕、计数器动画；固定顶部标题带的论文 / 新闻快讯模板。
+决定：只学方法、自己实现，不复制 video-talkcraft 代码（许可证）；保留 HyperFrames + GSAP，不换 Remotion。
+
+检查清单（每项可独立验证；先在 v5 素材上做前后对比，再用于 v6）：
+- [x] M0 参照基准脚本：`kit/teardown.mjs <mp4>` 输出时长、硬切数、静止段、响度、平均镜头长度；对样片 4 与 v5 各跑一次。验收：两份 JSON 与上面实测一致。
+- [x] M1 永不静止：`FilmCamera` 每镜加极缓推进（scale 1.00→1.04~1.06，只缩放不平移）；`kit/verify.py` 加 freezedetect 闸（阈值同上，>0.8 s 静止 = FAIL）。验收：v5 重渲后静止总时长从 68.9 s 降到 0 s；对比镜头 S01/S06 在同一推进点取景。
+- [x] M2 字级节拍：用本机 whisper.cpp 出词级时间戳 → `beats.json`；数字与“REJECTED”在念到时才可见；`beat_lint` 校验 |Δ| ≤ 0.1 s。验收：lint 全过；抽 5 帧核对。
+- [x] M3 音效层：本机合成（ffmpeg 正弦 / 噪声包络，零下载）一组 6 个低电平音效（点击、滑入、盖章、计数、转场、落幕）；每个主要入场一条，电平比人声低约 12 dB。验收：mix 后仍 −14 LUFS / ≤ −1 dBTP；逐条 cue 在窗口内可测。
+- [x] M4 转场与让位：镜头边界重叠 12–16 帧，不裸切；新主体进场时旧主体压暗缩小但保留位置。验收：边界帧抽检无空帧、无穿插重叠。
+- [ ] M5 统一皮肤：片子背景、单一强调色、左上章节 kicker、逐字点亮字幕；令牌取自卡53 的新设计。验收：6 张定妆帧，手机 1/3 尺寸可读。
+- [x] M6 独立审片：一个全新子 agent 只拿定妆帧、成片抽帧、字幕和主张表，按 P0/P1/P2 出审片单，给 PASS/FAIL；我修完 P0/P1 再交付。验收：审片单存 `qa/`，P0/P1 清零。
+- [x] M7 配方小库：把本片用到的运动写成可复用 GSAP 函数（计数器滚动、荧光笔扫、盖章、行落定、推进、交叉溶解），每个附参数与“已知坑”。验收：`kit/selftest.mjs` 覆盖每个配方。
+- [x] M8 技能文档：更新 `demo-film` 的 stage-and-motion / sound / verify-and-deliver 三份参考，并加“样片拆解”步骤（william-video-digest + teardown）。验收：文档与工具包一致；新片目录生成后自检通过。
+- [x] M9 v6 重拍（卡53 确认后）：新前端 + M1–M7；仍走脚本审批与样片两道闸。
+  - 2026-11-16 UTC：分镜 v6 获批（"Approve storyboard"）。台词沿用 v5，0 新配音字符。下一步：拍摄英文工作台 / 案例页（浅色）/ 闸门报告 / 卡片 → 冻结比对 → S06→S07 样片待你确认。
+  - 2026-11-16 UTC 拍摄 + 冻结：英文工作台经只读配对抓取 DOM（`capture/src/workbench.html`，sha256 7d22741b…，token/session 均不在文件中，0 中文）；案例页取当前版本并补 artifact 同款 doctype 外壳。冻结比对：单页 5/5 = 0.000%，合成舞台 5/5 = 0.000%（新增 `compare.mjs --stage`）。
+  - 工具包修了 3 个真实缺陷（`kit/capture.mjs`、`kit/freeze.py`、`kit/words.py`）：① `font:` 简写含 var() 被 Chrome 序列化为空 → 未改动的 <style> 保留源文本；② 无 .css 后缀的样式表（Google Fonts css2）被拒 → 自动补 .css；③ 合成舞台只保留首页 CSS → 新增 `freeze.scope_css`（@scope 按状态隔离，body 内 <style> 也提出）；另：beat lint 识别 `B = F.beats` 别名并忽略注释。自测 30/30、语音 14/14、smoke PASS。
+  - 样片：全片时间线渲染后截取 37.4–63.6 s → `out/ltl002-sample-v6.mp4`；音频 −14.0 LUFS、16 个音效 0 被遮蔽；beat lint PASS。待你确认后进入全片构建。
+  - 2026-11-16 UTC 样片获批（"yes, please go ahead and build"）→ 全片 `out/ltl002-demo-v6.mp4`（82 s）。S01 片头标题的 ": REJECTED"、Gate 行与 pass/fail 列表在钩子段按"说到才出现"隐藏，7.3 s 后恢复；S03 代码 ≥ 28 px；S07/S09 收尾不再露出过期的 "371 tests"。
+  - 独立审片 3 轮（每轮全新 agent，只看抽帧 + 字幕 + 主张表）：P0 18 → 2 → 1。修了：S02 镜头带出整块闸门面板（提前 44 s 露出全部结论）→ 隐藏到 40 s；"needs 2.99"、各行 "Failed: …" 改为说到才出现；工作台闸门镜头新增合并标签（回测行 + 模拟盘账户）；5.7/2.46 对比镜头居中；"Rejected"、"19 trials"、"3 tests" 镜头放大到手机可读。
+  - 工具包又修 3 处（`templates/camera.js`、`templates/recipes.js`、`kit/review_pack.py`）：① 换页 dip 改为严格先出后进、标签同步切换（原 2 帧重叠被判为两页叠字）；② 计数器滚动结束后换回原始文字（原来数字基线偏 3–8 px）；③ 审片包只对 film.js 真正揭示的 beat 做前/后检查（8 个计时锚点曾被误判 P0）。自测 30/30、语音 14/14、smoke PASS；七项检查 PASS。第 4 轮审片：0 P0、4 P1、15/15 揭示正确、数字全对；之后修了 P1#2（每个镜头移动提前约 0.25 s 落定，未再审）。
+  - 交付（未发布、未提交）：`out/ltl002-demo-v6.mp4`（sha256 43963899…）、`.en.srt`、`-cover.png`、`qa/receipt-v6.md`、报告 `out/ltl002-demo-v6-report.html`。待你定的 3 个取舍：①紧镜头裁掉行名 vs 宽镜头手机不可读（现：紧）；②"3 rejections" 每行徽章+原因同时落定（现：保持）；③S03 JSON 与整块闸门镜头手机端约 10 px（现：保持）。
+  - 2026-11-22 你确认 "Keep, deliver v6"：3 个取舍按现状保留。v6 定稿 = `out/ltl002-demo-v6.mp4`（sha256 4396389936dfb361…，交付后未再改动）。未发布、未提交。
+
+澄清问题（附推荐默认）：
+1. 极缓推进和已确认口味“相同的东西保持不动”是否冲突？推荐：不冲突——推进是整台相机，元素之间相对静止；对比镜头共享同一推进点。需要你确认后写进 taste.md。
+2. 竖屏：口味规定只做 16:9。推荐：保持 16:9 母版；另做一条 20 秒 9:16 中文剪辑作为实验，不进主流程。
+3. 音效来源：推荐本机合成（零下载、无许可问题）；若要真实采样（如 CC0 音效库），需你同意下载。
+4. 开场电影感空镜（样片 4 的 AI 生图画面）：推荐不做——我们的主张是“真实证据”，生成画面需标 `Vision`，会削弱可信度。
+
+评论 / 记录：
+- 2026-11-15 · 用户回复“确认无误，开始执行”（针对卡54 拆解）。移入开发中。澄清 1—4 按推荐默认执行；澄清 1 写进 taste.md 仍需你单独确认。卡53 仍待你确认（本次确认只针对卡54）。
+- 范围说明：M0—M8 只改 `~/AI/projects/demo-film-kit` 与 `~/.claude/skills/demo-film`（技能目录是工具包 `skill/demo-film/` 的链接），不改本仓库代码；v5 前后对比片写到片子目录的新文件名，不覆盖 v5 成片。工具包里已有 3 个他人未提交改动（av.py、capture.mjs、freeze.py），本卡不碰。
+- 2026-11-15 · 执行记录（测试片 = v5 素材的副本 `~/AI/projects/demo-films/ltl002-v5m-demo-film/`，v5 成片与工作文件未改）：
+  - M0 已验证：`kit/teardown.mjs`。样片 4：静止 0 s / 53.5 s；v5：24 段共 71.27 s。旧数 68.9 s 漏算了片尾未闭合的 2.4 s 静止（freezedetect 只报已闭合段；新脚本按片长闭合）。证据 `qa/teardown-*.json`。
+  - M1 已验证：`FilmCamera.drift`（#drift 层，只缩放，默认 0.01/s，上限 1.06）+ `verify.py` 第 6 项静止闸。v5 素材重渲后静止 71.27 s → 0 s（v1、v2 两次）。对比镜头 5.7 / 2.46 在推进 +2.0 s 处缩放相同（1.009，v1 计划表），截图同一行高。默认速率由 0.006 改 0.01：0.006 时冒烟片 1.6 s 短镜仍判静止。GPU 合成层（will-change）后冒烟双渲 300/300 帧逐位相同（另一次 157/300、最低 51.5 dB，仍过你定的 50 dB）；清晰度 v2 对 v1 边缘能量 4 点中 3 点持平或更高。
+  - M2 已验证：`kit/words.py`（whisper DTW，按 9 个段首实测起音校准，滞后 0.28 s，残差 ≤ 0.12 s）+ `--lint` PASS。独立核对 4 个停顿后单词：误差 −0.17 / +0.11 / +0.04 / +0.02 s。帧核对：5.7、2.46、70%、REJECTED、19 均在念到前为空、念到后出现（前后帧对见 `qa/review/v1/frames`）。
+  - M3 已验证：`kit/sfx.py` 6 种本机合成音效，等响度（不是等峰值：82 Hz 低音同峰值时比 2.4 kHz 轻约 25 LU），两次生成逐位相同。测试片 19 条（0.23/s），每条比人声局部峰值低 11–17 LU，0 条被掩蔽；成片 −14.0 LUFS / −2.0 dBTP。修了一个解析错误：ebur128 静音段输出 `M=nan`，旧正则跳过后所有时间错位。
+  - M4 已验证（有偏差）：`FilmRecipes.demote`；页面切换由 16 帧交叉溶解改为“浸”（旧页 8 帧淡出、新页第 6 帧起 10 帧淡入）——独立审片把 7 处溶解判 P0（两页文字同时可读、标签压在错的页面上）。`FilmCamera.label` 在浸的中点换标签。重叠保留在镜头运动里，不在页面透明度里。
+  - M7 已验证：`templates/recipes.js`：reveal、roll（数字条，靠 transform，经得起 seek——GSAP 的 seek 会屏蔽 onUpdate，文字计数器渲出来会不动）、sweep、stamp、settle、demote，各附参数与已知坑。渲染中发现并修了 3 个坑：页面 CSS 改写插入的 span（改用 film-* 标签）、td 上的 transform 让高亮框消失（改用内层包裹）、多行文本滚动会断行（roll 超 14 字拒绝）。`npm test` 28 + 14 项通过；冒烟 7 项全过。
+  - M8 已验证：SKILL.md（新增第 0 阶段“样片拆解”、第 5/6 阶段闸）、stage-and-motion（永不静止 / 先说后显 / 配方表 / 浸）、sound（音效）、verify-and-deliver（7 项检查、teardown、独立审片流程）、工具包 README。taste.md 未改（澄清 1 仍等你确认）。
+  - M6 工具已建、已跑：`kit/review_pack.py`（67 帧 + 手机尺寸 + 主张表 + 固定评分表）→ 全新子 agent 审 v1 测试片：FAIL，P0 10 / P1 6 / P2 9，数字全部与主张表一致。我逐条对帧核对后分两类：工具包缺陷（溶解叠字、手机上标签约 5 px、评分表没说字幕是否计入前后帧）已修，v2 复查无叠字、标签清晰；剧本 / 分镜缺陷留给 v6（见下）。验收“P0/P1 清零”针对 v6 交付，未勾。
+  - v6 分镜输入（来自审片，M9 必须解决）：①“6 bugs”画面上没有 6，表里只有约 3 行是第二个 agent 发现的——要么改台词，要么给出 6 条的出处；②“3 tests of published ideas”无画面支撑；③2.46 与 2.99 从未同框同尺度；④H2 行名被裁出画面；⑤H1/H4 行的 REJECTED 在念到前已可见；⑥等宽证据（假设 JSON、账本行、assert_causal）手机上不可读；⑦29→31、47→50 两处一拍多变；⑧片尾工作台是中文旧版（卡53 解决）。
+  - 未做：M5（皮肤，等卡53 令牌）、M9（v6，等卡53）。第二轮独立审片留到 v6，避免再花约 19 万 token 审一份已知要重写的片。
 
 ## 卡47 · 信号实验室：论文 → 假设卡 → 闸门
 

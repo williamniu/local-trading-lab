@@ -97,7 +97,7 @@ def finalize_best(store=None, data_id=None):
         metrics["max_drawdown"]<=.10 and bias["status"]=="PASSED"):
         status="PASSED"
     report.update({"status":status,"sealed_test_opened":True,"sealed_test":final,"lookahead":bias,
-                   "reason":"通过预登记验证，等待人工批准；仍不代表未来盈利" if status=="PASSED" else "封存验证或前视检查未达标，不能上线"})
+                   "reason":"Passed the pre-registered validation; waiting for human approval. This does not mean future profit" if status=="PASSED" else "The sealed validation or the look-ahead check failed; it cannot be activated"})
     version=versions.register(report["spec"],status,report,manifest["data_id"],p["protocol_id"],store)
     report["version_id"]=version
     with store.transaction() as db:

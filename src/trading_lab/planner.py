@@ -51,7 +51,7 @@ def generate_proposal(idea=None,store=None,manifest=None):
         "pair is BTC/USDT+ETH/USDT. spec has template (trend or mean_reversion), params "
         "(fast integer 8..32, slow integer 48..200, rsi_buy integer 20..40, "
         "rsi_sell integer 45..70, stoploss number .01..05). Use only allowed evidence IDs. "
-        f"valid_until must be {expires}. Explain the hypothesis and rejection condition in Chinese. "
+        f"valid_until must be {expires}. Write the hypothesis and rejection condition in plain English. "
         "No profitability claims. The template rules are authoritative: trend uses only EMA fast/slow, "
         "mean_reversion uses only RSI(14) buy/sell; no EMA filter for RSI. Both trade both pairs. "
         "No extra features or combined templates exist. If a personal idea requires unsupported "
@@ -79,13 +79,13 @@ def generate_proposal(idea=None,store=None,manifest=None):
         receipt.update({"status":"VALIDATED","validation_scope":"schema_evidence_expiry_only",
                         "output":proposal.model_dump(),"execution_rules":execution_rules(proposal.spec.model_dump())})
         if proposal.pair!="BTC/USDT+ETH/USDT" or (idea and (proposal.idea_support!="SUPPORTED" or proposal.unsupported_conditions)):
-            receipt.update({"status":"NEEDS_CLARIFICATION","detail":"当前模板无法完整表达建议，请核对受支持规则与未支持条件"})
+            receipt.update({"status":"NEEDS_CLARIFICATION","detail":"The current templates cannot fully express this idea; check the supported rules and the unsupported conditions"})
             proposal=None
     except Exception as exc:
         receipt.update({"status":"DEGRADED","error":type(exc).__name__,"detail":str(exc)[:500]})
         proposal=None if idea else Proposal(
-            hypothesis="基于完整真实行情，检验简单趋势或均值回归在扣除交易成本后是否仍然有效。",
-            invalidation="净收益非正、样本不足或回撤超出预设门槛时拒绝。",
+            hypothesis="On complete real market data, test whether a simple trend or mean-reversion rule still works after trading costs.",
+            invalidation="Reject if net return is not positive, the sample is too small, or drawdown exceeds the preset threshold.",
             evidence_ids=[manifest["data_id"]],pair="BTC/USDT+ETH/USDT",valid_until=expires,
             spec=Spec.model_validate(spec))
     receipt["seconds"]=round(time.time()-started,3)

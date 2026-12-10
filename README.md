@@ -1,54 +1,54 @@
 # Local Trading Lab
 
-William 的 BTC/ETH 本地研究与现货模拟工作台。LTL-001 v6.3.1已交付15分钟多闸门策略、独立125日研究与具体实验待审包；盈利筛选仍拒绝，主账户5000美元/0订单，未经具体版本批准不启用。日常合盖正常，连续24小时仅作观察；原70.394秒是历史凭证，新版真实冷登录与移动恢复分别实测。
+William's local workbench for BTC/ETH research and spot paper (simulated) trading. LTL-001 v6.3.1 has delivered a 15-minute multi-gate strategy, an independent 125-day research run and a specific experiment package that awaits review. The profitability screen still rejects it. The main account holds 5000 USD and 0 orders. Nothing is enabled without approval of a specific version. Daily lid closing works normally. The continuous 24 hours is for observation only. The original 70.394 seconds is a historical receipt. The new version's real cold login and mobile recovery were each measured separately.
 
-## 当前交付
+## Current delivery
 
-固定EMA20/80、收阳且收盘>EMA20、前20根放量1.5倍、ATR14/价格0.15%—1.2%；首次成交固定2ATR/3%止损、8小时退出、全平4完整周期冷却且等待新信号。每笔包含预估成本的风险≤10美元，原5000/4500与500/1000/2保持。
+Fixed EMA20/80. The candle closes up and the close is > EMA20. Volume is 1.5 times the previous 20 candles. ATR14/price is 0.15%—1.2%. After the first fill: a fixed 2ATR/3% stop loss, an 8-hour exit, and after a full close a cooldown of 4 full periods plus a wait for a new signal. The risk of each trade, including estimated costs, is ≤10 USD. The original 5000/4500 and 500/1000/2 stay.
 
-真实三版训练对照、5组Hyperopt与三个独立验证窗已完成。样本外96笔，原生费用后亏40.87美元，压力后亏177.93美元；不是盈利策略，未打开封存测试。具体实验包见 [版本审阅](state/versions/4ecd56b231c59f3f3a850e3e22240188872310e94a25929785b2f7be8c2dd87e/STAGED-REVIEW.zh-CN.md)，原始来源见 [研究结果](reports/staged-strategy-study.json)。可在工作台“15分钟多闸门策略”查看，批准动作始终由用户决定。
+Real training comparisons of 3 versions, 5 Hyperopt groups and 3 independent validation windows are done. Out of sample there were 96 trades. After native fees they lost 40.87 USD. After stress they lost 177.93 USD. It is not a profitable strategy. The sealed test was not opened. For the specific experiment package, see [Version review](state/versions/4ecd56b231c59f3f3a850e3e22240188872310e94a25929785b2f7be8c2dd87e/STAGED-REVIEW.zh-CN.md). For the raw source, see [Research results](reports/staged-strategy-study.json). You can view it in the workbench under "15-minute multi-gate strategy". The approval action is always the user's decision.
 
-229后端测试、真实认证接口、桌面/手机界面和隔离SQLite新进程恢复已验证。曾记录一次常规K线分析触发的保守恢复等待303.48秒，随后自行恢复，原失败保留；本轮没有重启Mac、清预算或解除任何亏损锁。
+229 backend tests, the real authentication interface, the desktop/phone UI and new-process recovery on an isolated SQLite are verified. One conservative recovery wait of 303.48 seconds was recorded. A routine candle analysis triggered it. It then recovered by itself. The original failure is kept. This round did not reboot the Mac, clear the budget or release any loss lock.
 
-## 日常使用
+## Daily use
 
-双击桌面的 **Trading Lab.app** 快捷入口（或用户“应用程序”目录中的同名 App）（`~/Applications/Trading Lab.app`），即可启动或复用本项目后台并安全打开中文工作台；页面内的“开发看板”可查看当前任务。端口由系统分配并保持监听，不需要记住端口，也不会抢占其他项目端口。页面关闭或退出 Codex，不影响已经安装的后台服务。旧“打开工作台.webloc”仅保留无密钥的当前页面地址；连接过期或端口变化时请重新双击 App。
+Double-click the **Trading Lab.app** shortcut on the desktop (or the App with the same name in the user's "Applications" folder) (`~/Applications/Trading Lab.app`). It starts or reuses this project's background service and safely opens the workbench. The "Development board" on the page shows the current tasks. The system assigns the port and keeps it listening. You do not need to remember the port. It does not take ports from other projects. Closing the page or quitting Codex does not affect the installed background service. The shortcut file keeps only the current page address, with no key. The code now writes it as "Open Trading Lab.webloc". The old file "打开工作台.webloc" still exists. When the connection expires or the port changes, double-click the App again.
 
-正常登录 macOS 后，用户级 LaunchAgent 自动启动监督服务、研究进程和 Freqtrade 模拟执行进程。任务、订单意图、模拟账本、审批、亏损锁和观察记录均保存在本项目 state/，不会因普通系统缓存清理而主动清空。启动需要加载 Python/行情；页面显示实际心跳和恢复状态。断电、休眠、退出登录或断网期间无法工作。
+After a normal macOS login, the user-level LaunchAgent starts the supervisor service, the research process and the Freqtrade paper (simulated) execution process automatically. Tasks, order intents, the paper ledger, approvals, loss locks and observation records are all saved in this project's state/. A normal system cache cleanup does not clear them. Startup needs to load Python and market data. The page shows the actual heartbeat and recovery status. The system cannot work during a power loss, sleep, logout or network loss.
 
-你平时只需：
+Usually you only need to:
 
-1. 看“研究简报”：已做什么、哪些候选被拒绝、哪里受阻、下一步做什么。
-2. 在“你的研究见解”写下偏好或假设，原文会保留并进入研究队列。无法转成允许的实验时标记待澄清。
-3. 先审阅具体候选证据，再决定“批准版本”或明确标注未证明盈利的“批准实验模拟”。新版本等空仓、订单核对一致后生效；本轮没有替你批准任何版本。
-4. 需要时暂停新开仓，或紧急清仓并暂停。亏损暂停不会随重启解除。
+1. Read the "Research brief": what was done, which candidates were rejected, what is blocked, and what comes next.
+2. Write your preferences or hypotheses in "Your research ideas". The original text is kept and enters the research queue. If it cannot become an allowed experiment, it is marked as needing clarification.
+3. Review the specific candidate evidence first. Then decide on "Approve version", or on "Approve experimental paper run", which is clearly labeled as not proven profitable. A new version takes effect after the position is flat and the orders reconcile. This round did not approve any version for you.
+4. When needed, pause new entries, or liquidate urgently and pause. A loss pause is not released by a restart.
 
-自动流程：每天核对/更新历史行情；每 12 小时一轮本地模型辅助研究；每个新数据与代码版本进行有界 Hyperopt 搜索；候选继续滚动验证，符合条件才打开一次封存测试。最多 20 个自动实验试次/UTC 日、本地模型最多 8 次/UTC 日、同时一个实验、每次最多 15 分钟。额度不够会延期到下一 UTC 日，不需要手动重排。
+Automatic flow: every day it checks and updates historical market data. Every 12 hours it runs one round of research assisted by the local model. For each new data and code version it runs a bounded Hyperopt search. Candidates continue in rolling validation. Only a candidate that meets the conditions opens the sealed test, once. At most 20 automatic experiment trials per UTC day, at most 8 local model calls per UTC day, 1 experiment at a time, and at most 15 minutes each. If the quota runs out, the work is postponed to the next UTC day. You do not need to reschedule it by hand.
 
-## 当前边界
+## Current boundaries
 
-- BTC/USD、ETH/USD，原生5分钟执行；新增由三根聚合的15分钟信号策略待具体包批准，旧工程模板保留，现货模拟。初始资金 $5,000，每次新单最多 $500，两仓，合计新单敞口最多 $1,000；不加杠杆。
-- 现金 + 持仓新鲜买一价估值 - 预计退出费 <= 4,000 USDT 时（2026-11-13 由 4,500 下调），持久锁定新开仓、撤销/退出模拟订单；研究继续。清仓未完成时保留退出意图。恢复必须由你批准，且原固定亏损线与账本核对条件仍成立。
-- 没有实盘功能、交易密钥设置或云模型调用。项目引擎拒绝实盘/合约配置及私有交易端点。无需订阅或新增付费 API。
-- 当前Binance.US普通现货市价场景每侧0.02%，回测另外每侧0.15%价差/滑点压力；旧Coinbase每侧0.6%的原记录保留。不是个人账户实测费率，压力计算不重跑成交路径。
-- 模拟清仓依赖可用行情与进程；阈值不能保证最大亏损恰好 $500。
-- 所有初始候选都可能被拒绝；空仓是正常结果。工程触发买卖使用独立账本，不计入主账户表现。
-- 当前 FreqAI 候选没有验证出增量，保持禁用。训练成功和预测模型有效是两回事。
-- 未来永续合约从 Freqtrade 配置/执行适配边界扩展；本版严格拒绝，不预埋一键实盘开关。
+- BTC/USD and ETH/USD, with native 5-minute execution. The new 15-minute signal strategy, built from 3 aggregated candles, awaits approval of a specific package. The old engineering template is kept. Spot paper (simulated) only. Starting capital is $5,000. Each new order is at most $500, with 2 positions, and total new order exposure is at most $1,000. No leverage.
+- When cash + positions valued at the fresh best bid - estimated exit fees <= 4,000 USDT (lowered from 4,500 on 2026-11-13), new entries are locked persistently and paper (simulated) orders are cancelled or exited. Research continues. If liquidation is not finished, the exit intent is kept. Recovery must be approved by you, and the original fixed loss line and ledger reconcile conditions must still hold.
+- There is no live trading feature, no trading key setup and no cloud model call. The project engine rejects live/futures configurations and private trading endpoints. No subscription or new paid API is needed.
+- The current Binance.US normal spot market order scenario costs 0.02% per side. Backtests add a separate 0.15% per side spread/slippage stress. The original record of the old Coinbase 0.6% per side is kept. These are not measured fee rates of a personal account. The stress calculation does not rerun the fill path.
+- Paper (simulated) liquidation depends on available market data and processes. The threshold cannot guarantee that the maximum loss is exactly $500.
+- All initial candidates may be rejected. A flat position is a normal result. Engineering-triggered buys and sells use a separate ledger and do not count toward main account performance.
+- The current FreqAI candidate has not shown a validated increment, so it stays disabled. Successful training and a valid prediction model are two different things.
+- Future perpetual futures would extend from the Freqtrade configuration/execution adapter boundary. This version strictly rejects them and does not pre-build a one-click live trading switch.
 
-## 安装与维护命令
+## Install and maintenance commands
 
-本机已经创建项目私有 .venv。日常无需终端。开发或迁移时使用已安装的 Python 3.12 和 uv：
+This machine already has a project-private .venv. Daily use needs no terminal. For development or migration, use the installed Python 3.12 and uv:
 
 ```sh
-cd "/Users/williamniu/AI/projects/local-trading-lab"
-UV_CACHE_DIR="$PWD/.local/uv-cache" /Users/williamniu/.local/bin/uv sync --frozen --extra ml
+cd ~/AI/projects/local-trading-lab
+UV_CACHE_DIR="$PWD/.local/uv-cache" ~/.local/bin/uv sync --frozen --extra ml
 .venv/bin/lab doctor
 .venv/bin/lab service install
 .venv/bin/lab service open
 ```
 
-锁文件包含实际版本与来源。运行服务直接使用 .venv/bin/python，不依赖 Codex 对话、uv 在线解析或 Docker。Python 安装目录、.venv、源代码和 state/ 是安装与持久数据，不属于可任意删除的系统缓存。
+The lock file contains the actual versions and sources. The running service uses .venv/bin/python directly. It does not depend on a Codex conversation, online uv resolution or Docker. The Python install directory, .venv, the source code and state/ are installation and persistent data. They are not system cache that you can delete freely.
 
 ```sh
 .venv/bin/lab service status
@@ -61,35 +61,35 @@ UV_CACHE_DIR="$PWD/.local/uv-cache" /Users/williamniu/.local/bin/uv sync --froze
 .venv/bin/lab service start
 ```
 
-stop 是主动卸载本次登录服务并停止本项目进程；存在仓位/订单时默认拒绝。只有明确希望停止管理持仓时才使用 --keep-positions。start 重新启用。LaunchAgent 文件保留，下一次登录重新加载；日常不要用 stop 来模拟进程崩溃。
+stop actively unloads the service for this login and stops this project's processes. By default it refuses when positions or orders exist. Use --keep-positions only when you clearly want to stop managing positions. start enables it again. The LaunchAgent file is kept and reloads at the next login. Do not use stop to simulate a process crash in daily use.
 
-只观察状态：reports/daily-日期.md 是自动生成的中文简报；同名 JSON 是原始状态。实验原始日志、数据哈希和每个窗口在 state/experiments/，逐笔主账户复盘在 reports/trade-*.json。所有事实按 UTC 保存；页面时间使用 America/Chicago。
+To only observe status: reports/daily-date.md is the automatically generated brief (English since card 55). The JSON with the same name is the raw status. Raw experiment logs, data hashes and each window are in state/experiments/. Per-trade main account reviews are in reports/trade-*.json. All facts are saved in UTC. Page times use America/Chicago.
 
-## 备份与恢复
+## Backup and restore
 
 ```sh
 .venv/bin/lab backup create
 .venv/bin/lab backup verify
-.venv/bin/lab backup restore 明确的备份编号
+.venv/bin/lab backup restore <explicit backup ID>
 ```
 
-备份包含两个 SQLite 的一致快照、版本、报告及审批引用的回测导出，并验证哈希和数据库完整性。两个库的快照并非跨库原子事务，所以恢复后先隔离、核对，并保持人工暂停。市场历史仍在 data/；备份不包含 .venv、本机验证密钥及全部原始行情。迁移时需另保留 data/ 以复现同一数据版本，或明确重新下载并生成新版本。
+A backup contains consistent snapshots of the 2 SQLite databases, versions, reports and the backtest exports that approvals reference. It verifies hashes and database integrity. The snapshots of the 2 databases are not one atomic cross-database transaction. So after a restore, first isolate, reconcile, and keep the manual pause. Market history stays in data/. The backup does not contain .venv, the local verification key or all raw market data. For a migration, keep data/ separately to reproduce the same data version, or explicitly download again and create a new version.
 
-恢复前自动创建安全备份；不会清除较新的亏损锁。若旧备份早于最近一次亏损事件，恢复被标记为风险待核对，不能靠旧余额批准恢复；需要恢复包含该事件的安全备份。恢复中断时 RESTORE_PENDING.json 会继续隔离交易，重试同一备份后才能结束隔离。不要手工删哨兵或编辑账本解除锁。
+Before a restore, a safety backup is created automatically. A restore does not clear a newer loss lock. If an old backup is older than the most recent loss event, the restore is marked as a risk that needs reconcile. You cannot approve recovery based on the old balance. You need to restore a safety backup that contains that event. If a restore is interrupted, RESTORE_PENDING.json keeps trading isolated. Isolation ends only after you retry the same backup. Do not delete the sentinel by hand or edit the ledger to release the lock.
 
-## 运行故障
+## Runtime failures
 
-- **没有已批准版本**：继续研究、保持现金；不需要重启。
-- **预算延期**：下一 UTC 日自动接续；不提高额度来追赶。
-- **本地模型降级**：本机 Ollama/Qwen 不可用或输出未通过结构校验。基础模板研究继续；个人见解保留并标记需要澄清，不会偷偷换成另一个意思。
-- **行情不新鲜/不完整**：新开仓受限，公开行情会重试；不会补零制造收益。已有退出仍由执行引擎管理。
-- **未知订单意图/账本不一致**：阻止新开仓与盲目重试，查看事件、订单意图和原始引擎账本；保留现场。
-- **进程被清理**：launchd 重拉监督进程，子进程锁和身份记录防止重复。研究窗口检查点、日预算和亏损锁不清零。
-- **没有可用进程**：在登录用户下检查本项目 LaunchAgent 和 .local/service-error.log。项目目录/解释器被删除、磁盘满或退出登录不是服务能自行修复的条件。
+- **No approved version**: research continues and cash is kept. No restart is needed.
+- **Budget postponed**: work resumes automatically on the next UTC day. The quota is not raised to catch up.
+- **Local model degraded**: the local Ollama/Qwen is unavailable, or its output failed the structure check. Basic template research continues. Personal ideas are kept and marked as needing clarification. They are not quietly changed into another meaning.
+- **Market data not fresh/incomplete**: new entries are restricted, and public market data is retried. No zero-filling is used to create returns. Existing exits are still managed by the execution engine.
+- **Unknown order intent/ledger mismatch**: new entries and blind retries are blocked. Check the events, order intents and the raw engine ledger. Preserve the scene.
+- **Process was killed**: launchd restarts the supervisor process. Child process locks and identity records prevent duplicates. Research window checkpoints, the daily budget and loss locks are not reset.
+- **No usable process**: under the logged-in user, check this project's LaunchAgent and .local/service-error.log. A deleted project directory/interpreter, a full disk or a logout are conditions the service cannot fix by itself.
 
-服务标签：ai.william.local-trading-lab。日志：.local/service.log、service-error.log、trader.log、research.log。Ollama 是原有本机服务；本项目不修改其开机设置或重启其他项目服务。
+Service label: ai.william.local-trading-lab. Logs: .local/service.log, service-error.log, trader.log, research.log. Ollama is an existing local service. This project does not change its startup settings or restart other projects' services.
 
-## 验收与后续修改
+## Acceptance and later changes
 
 ```sh
 .venv/bin/python -m pytest -q
@@ -97,43 +97,43 @@ stop 是主动卸载本次登录服务并停止本项目进程；存在仓位/�
 .venv/bin/lab acceptance report
 ```
 
-以下为 LTL-001 v4 历史协议（保留原结果，不再作为当前开发/模拟前置）：
+The following is the LTL-001 v4 historical protocol (the original results are kept; it is no longer a precondition for current development/paper (simulated) work):
 
-- A：已通过的真实重启恢复 70.394 秒，原始凭证 `reports/reboot-v3-check-20261023T003612Z.json` 保持只读。只修改验收/显示时，逐文件、环境及 LaunchAgent 核对兼容后继承；实际启动、执行、风控或依赖变化会阻止继承，需重新判断测试范围。
-- B：沿用 r0005 原始采样，在同一个不休眠窗口累计 24 个健康小时。真实休眠、物理重启、缺样、未知版本或超过 90 秒的采样/不健康中断会结束当前连续窗口。短暂未就绪区间原样记录并扣除，不清零此前有效时长；保留原窗口至少 1,000 样本、异常比例不超过 5%、最新样本健康且不超过 90 秒等门槛。
+- A: The passed real reboot recovery of 70.394 seconds stands. The raw receipt `reports/reboot-v3-check-20261023T003612Z.json` stays read-only. When only acceptance/display changes, the result is inherited after a per-file, environment and LaunchAgent check confirms compatibility. Changes to actual startup, execution, risk control or dependencies block inheritance, and the test scope must be judged again.
+- B: Reuse the r0005 raw samples and accumulate 24 healthy hours in the same no-sleep window. Real sleep, a physical reboot, missing samples, an unknown version, or a sampling/unhealthy interruption longer than 90 seconds ends the current continuous window. Short not-ready intervals are recorded as they are and deducted. They do not reset the earlier valid duration. The original window thresholds stay: at least 1,000 samples, an anomaly ratio of no more than 5%, and a latest sample that is healthy and no older than 90 seconds.
 
-两项均达标且当前工程检查通过后，后台自动生成 `reports/acceptance-v4-r0005-final.json`，只写一次。原最终凭证尚未生成；不借新移动验收将其改判通过。当前无需重启 Mac、手动新开轮次或打开终端。页面同时展示连续时长和本轮历史健康累计。历史休眠与失败原样保留；任何工程测试都不能代替实际经过的 24 小时。
+After the 2 items meet the standard and the current engineering checks pass, the background service automatically creates `reports/acceptance-v4-r0005-final.json`, written only once. The original final receipt has not been created yet. The new mobile acceptance is not used to change it to passed. Right now you do not need to reboot the Mac, start a new round by hand or open a terminal. The page shows both the continuous duration and this round's historical healthy total. Historical sleep and failures are kept as they are. No engineering test can replace 24 hours that actually pass.
 
-`lab acceptance report` 读取当前独立验收；`lab acceptance report --round r0001` 读取原算法和历史结果。`lab acceptance bind` 仅用于已审查验收修改的证据绑定，重复运行不会清零任何数据；不兼容的业务变更会被拒绝。启用独立验收后，CLI 拒绝用 `start --new-round` 逃避旧记录。旧轮 r0001–r0004 的结果保持不变，r0005 的迁移前 BLOCKED 快照保存在 `reports/ltl-v4-baseline.json`。显式查询 r0005 的旧协议可显示 SOURCE_CHANGED；它不替代当前两项独立验收。
+`lab acceptance report` reads the current independent acceptance. `lab acceptance report --round r0001` reads the original algorithm and historical results. `lab acceptance bind` is only for binding evidence of reviewed acceptance changes. Running it again does not reset any data. Incompatible business changes are rejected. After independent acceptance is enabled, the CLI refuses `start --new-round` as a way to escape old records. The results of old rounds r0001–r0004 stay unchanged. The pre-migration BLOCKED snapshot of r0005 is saved in `reports/ltl-v4-baseline.json`. An explicit query of the r0005 old protocol can show SOURCE_CHANGED. It does not replace the current 2 independent acceptance items.
 
-[架构](docs/ARCHITECTURE.md) · [决策](docs/DECISIONS.md) · [对抗审查](docs/ADVERSARIAL_REVIEW.md) · [任务看板](TASKS.md)
+[Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md) · [Adversarial review](docs/ADVERSARIAL_REVIEW.md) · [Task board](TASKS.md)
 
-实际安装依赖的版本与许可文件归档于 docs/licenses/index.json；Freqtrade 2026.9 原始 GPLv3 文件保留在该归档。此归档只是原始分发信息，不是许可合规认证。
-
-
-### 如何看研究结论与个人见解
-
-实验详情先显示“放弃当前配置 / 继续研究 / 证据不足”，再列出各项门槛、训练与验证窗口、费用、成本压力和基准。放弃只针对该配置及其数据和成本条件；继续研究也不代表可以运行，版本升级仍须你批准。
-
-模型假设是待验证的想法。实际规则由最终模板和生效参数单独展示；自动改选参数或复用旧实验都会留下关联。RSI模板没有均线过滤；未生效参数不应触发新的等价实验。历史实验和版本ID不改写，缺少旧提案关联时明确显示缺失。
-
-点开“你的研究见解”可查看原文、拟测试规则、实验结果和复用来源。当前支持两类基础模板及BTC/ETH共同研究；模板无法表达的条件进入待澄清，不静默加入额外因子。自然语言映射仍可能出错，需核对展示的规则。
-
-各验证窗口独立以5000美元起算。窗口汇总收益不是主账户盈亏；展示的最大回撤是各窗原生回撤最大值，不能当作完整连续净值的成本压力后回撤。各实验协议的原生费用已包含于引擎结果（旧Coinbase每侧0.6%、新Binance.US每侧0.02%），额外每侧0.15%仅为事后成本压力。
+The versions and license files of the actually installed dependencies are archived in docs/licenses/index.json. The original Freqtrade 2026.9 GPLv3 files are kept in that archive. This archive is only original distribution information. It is not a license compliance certification.
 
 
-### 成本归因与低换手对照
+### How to read research conclusions and personal ideas
 
-“成本归因与低换手对照”按钮可查看价格毛收益、原生费用、额外压力、换手和退出原因；单项实验详情包含逐窗归因及原始ZIP/策略哈希、逐笔交易序号。成交结果相同的记录只分组说明，全部实验ID与跨代码/数据来源保留；训练结果不混入验证汇总。
+Experiment details first show "Discard this configuration / Continue research / Insufficient evidence". Then they list each threshold, the training and validation windows, fees, cost stress and benchmarks. Discard applies only to that configuration and its data and cost conditions. Continue research also does not mean it can run. A version upgrade still needs your approval.
 
-卡31的EMA32/200与EMA25/130按共同新数据预登记，只绑定一次数据和原协议，沿用既有持久队列和20单位/UTC日预算。数据或预算未就绪时明确延期，不复用历史25/130冒充新对照，不清预算或自动批准策略。实际两组结果产生前，此对照仍未完成；状态见 reports/low-turnover-study.json。
+A model hypothesis is an idea that still needs validation. The actual rules are shown separately, from the final template and the effective parameters. Automatic parameter changes and reuse of old experiments both leave a link. The RSI template has no moving average filter. Parameters that are not in effect should not trigger a new equivalent experiment. Historical experiments and version IDs are not rewritten. When a link to an old proposal is missing, it is shown clearly as missing.
 
-## 移动恢复与实验模拟（v6.1）
+Open "Your research ideas" to see the original text, the rules proposed for testing, the experiment results and the reuse source. Currently 2 basic templates and joint BTC/ETH research are supported. Conditions the templates cannot express go to needing clarification. Extra factors are not added silently. The natural-language mapping can still be wrong, so check the rules shown.
 
-双击桌面 Trading Lab.app 使用。当前恢复门禁独立于旧24小时协议：先确认新鲜行情/K线、账本、未知订单意图、风险锁和当前执行版本，再允许新开仓；不补下恢复前的过期信号。休眠期间本机停止计算与下单，不能保证即时止损。实验超时按本机清醒时钟计算，保留窗口检查点及原预算。
+Each validation window starts independently at 5000 USD. The window summary return is not the main account profit or loss. The maximum drawdown shown is the largest native drawdown across windows. Do not treat it as the drawdown of a full continuous equity curve after cost stress. The native fees of each experiment protocol are already included in the engine results (old Coinbase 0.6% per side, new Binance.US 0.02% per side). The extra 0.15% per side is only an after-the-fact cost stress.
 
-工作台列出历史已观测健康累计、当前核对状态、可由系统日志确认的睡眠、联网与唤醒后的恢复耗时；未知空档不统一归类为休眠/断网。真正合盖后的新版恢复仍需自然使用补证。
 
-实验模拟有独立不可变版本和“批准实验模拟”动作，始终标明尚未证明盈利。旧REJECTED/训练/封存记录不改写；普通盈利批准不能批准实验包。生成待审包不启用策略；仅在用户批准具体包、空仓且核对一致后切换，4500美元持久亏损线不变。
+### Cost attribution and low-turnover check
 
-[公开策略及芝加哥个人账户成本报告](docs/research/2026-10-25-public-strategies.md)保留适配前的配置核对。当前v6.2已使用Binance.US公开行情和每侧0.02%的市价模拟费率，仍另列每侧0.15%研究压力；现有5000/4500账本与保护保持。最近连续历史54日不足90日研究资格，新四窗研究包尚未生成；更早125日完整研究片段与[15分钟多闸门方案](docs/research/15m-staged-strategy-plan.md)待v6.3确认。
+The "Cost attribution and low-turnover check" button shows gross price returns, native fees, extra stress, turnover and exit reasons. Each experiment's details contain per-window attribution, the raw ZIP/strategy hashes and per-trade sequence numbers. Records with identical fill results are only grouped for explanation. All experiment IDs and cross-code/data sources are kept. Training results are not mixed into the validation summary.
+
+Card 31's EMA32/200 and EMA25/130 were pre-registered on the same new data. They bind the data and the original protocol only once. They reuse the existing persistent queue and the budget of 20 units/UTC day. When data or budget is not ready, the work is clearly postponed. The historical 25/130 is not reused to pose as the new comparison. The budget is not cleared and no strategy is approved automatically. Until the actual results of the 2 groups exist, this comparison stays unfinished. See the status in reports/low-turnover-study.json.
+
+## Mobile recovery and experimental paper (simulated) trading (v6.1)
+
+Double-click Trading Lab.app on the desktop to use it. The current recovery gate is independent of the old 24-hour protocol. It first confirms fresh market data/candles, the ledger, unknown order intents, risk locks and the current execution version. Only then does it allow new entries. It does not place expired signals from before the recovery. During sleep, this machine stops computing and placing orders, so an immediate stop loss cannot be guaranteed. Experiment timeouts use this machine's awake clock. Window checkpoints and the original budget are kept.
+
+The workbench lists the observed historical healthy total, the current reconcile status, the sleep that system logs can confirm, the network connection, and the recovery time after wake. Unknown gaps are not all classified as sleep/network loss. The new version's recovery after a real lid close still needs proof from natural use.
+
+Experimental paper (simulated) trading has its own immutable version and an "Approve experimental paper run" action. It is always labeled as not yet proven profitable. Old REJECTED/training/sealed records are not rewritten. A normal profitability approval cannot approve an experiment package. Creating a package for review does not enable the strategy. It switches only after the user approves the specific package, the position is flat and the reconcile matches. The 4500 USD persistent loss line does not change.
+
+The [Public strategies and Chicago personal account cost report](docs/research/2026-10-25-public-strategies.md) keeps the configuration check from before adaptation. The current v6.2 already uses Binance.US public market data and a 0.02% per side market order paper (simulated) fee rate. It still lists a separate 0.15% per side research stress. The existing 5000/4500 ledger and protections stay. The most recent continuous history of 54 days falls short of the 90-day research eligibility, and the new 4-window research package has not been created yet. The earlier complete 125-day research segment and the [15-minute multi-gate plan](docs/research/15m-staged-strategy-plan.md) await v6.3 confirmation.

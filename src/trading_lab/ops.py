@@ -81,7 +81,7 @@ def open_console(timeout=120):
     from .web import ensure_authkey,issue_token
     with FileLock(ROOT/"state/open.lock",timeout=timeout+5):
         if not PLIST.is_file():
-            raise RuntimeError("本项目登录启动项缺失，请运行 lab service install")
+            raise RuntimeError("This project's login item is missing; run lab service install")
         payload=plistlib.loads(PLIST.read_bytes())
         expected=[str(ROOT/".venv/bin/python"),"-m","trading_lab.service","--launchd"]
         if (payload.get("Label")!=LABEL or payload.get("WorkingDirectory")!=str(ROOT) or
@@ -97,7 +97,7 @@ def open_console(timeout=120):
                 break
             except (OSError,ValueError,PermissionError,psutil.Error,KeyError,http.client.HTTPException):
                 if time.monotonic()>=deadline:
-                    raise RuntimeError("无法确认本项目工作台端点；后台未被重启，请查看 .local/service-error.log") from None
+                    raise RuntimeError("Cannot confirm this project's workbench endpoint; the service was not restarted. See .local/service-error.log") from None
                 time.sleep(.2)
         url=origin(address)
         pairing=issue_token(ensure_authkey(),url,address["instance"])

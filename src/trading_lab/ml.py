@@ -58,9 +58,9 @@ def benchmark():
         report.update({"receipt":receipt,"artifact":artifact,"metrics":metrics,"baseline":baseline,
                        "increment_evidence":increment,
                        "status":"RESEARCH_ONLY_PENDING_INDEPENDENT_VALIDATION" if increment else "DISABLED_NO_VALIDATED_INCREMENT",
-                       "reason":"候选仍须独立封存验证与版本审批" if increment else "没有足够的成本后增量证据，保持禁用"})
+                       "reason":"The candidate still needs an independent sealed validation and a version approval" if increment else "Not enough after-cost evidence of a gain; kept disabled"})
     except Exception as exc:
-        report.update({"status":"BLOCKED","error":str(exc),"reason":"训练或兼容性验证失败，执行侧继续使用已有非 ML 路径"})
+        report.update({"status":"BLOCKED","error":str(exc),"reason":"Training or compatibility check failed; execution keeps the existing non-ML path"})
     (folder/"benchmark.json").write_text(canonical(report))
     (ROOT/"reports/ml-benchmark.json").write_text(canonical(report))
     store.set("ml_status",report)

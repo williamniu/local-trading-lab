@@ -1,3 +1,4 @@
+import re
 import json
 import time
 import pandas as pd
@@ -90,7 +91,9 @@ def test_daily_brief_explains_rejection_wait_reason_and_pending_reboot():
         "jobs":[{"status":"DEFERRED","result":{"status":"WAITING_DATA","reason":"65 < 90"}}],
         "trial_budget":{"day":"2026-11-06","used":0,"limit":20,"recorded":False},"ml":{"active":False}})
     text=" ".join(brief)
-    assert "$5,000.00" in text and "1" in text
+    assert "5,000.00 USDT" in text and "1" in text
     assert "UTC" in text and "Mac" in text
-    assert "等待数据" in text and "无消耗记录" in text and "预算延期" not in text
-    assert "待批准候选" in text
+    assert "waiting for data" in text and "none used" in text
+    assert not re.search(r"[\u3000-\u9fff\uff00-\uffef]", text)  # card 55: the brief is English only
+    assert "continue automatically" not in text
+    assert "No candidate has passed every gate" in text

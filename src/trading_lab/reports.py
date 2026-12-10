@@ -88,8 +88,8 @@ def job_state(job):
                 "BUDGET_PAUSE":"WAITING_BUDGET"}.get(waiting if isinstance(waiting,str) else None,"WAITING_UNKNOWN")
     reason=result.get("reason") or result.get("detail") or result.get("error")
     if not isinstance(reason,str):
-        reason={"WAITING_DATA":"等待符合任务协议的数据","WAITING_BUDGET":"等待每日实验预算",
-                "WAITING_UNKNOWN":"延期原因未记录或无法解释","FAILED":"失败原因未记录"}.get(status)
+        reason={"WAITING_DATA":"Waiting for data that fits the task protocol","WAITING_BUDGET":"Waiting for the daily trial budget",
+                "WAITING_UNKNOWN":"Deferred; the reason was not recorded or cannot be explained","FAILED":"Failure reason not recorded"}.get(status)
     return {"display_status":status,"wait_reason":reason}
 
 
@@ -105,44 +105,47 @@ def report_brief(value):
     approved=sum(v["status"]=="APPROVED" for v in value.get("versions",[]))
     pending=sum(v["status"]=="PASSED" for v in value.get("versions",[]))
     equity=account.get("equity")
-    account_text=("主模拟账户净权益 $" + f"{equity:,.2f}") if equity is not None else "主模拟账户净权益暂时未知"
-    account_text+=f"，已完成 {account.get('closed_trades',0)} 笔模拟往返交易。"
-    research=f"近期 {len(complete)} 项完整验证，{rejected} 项拒绝；另有 {sum(e['status']=='HYPEROPT_TRAIN_ONLY' for e in experiments)} 项仅训练搜索结果。训练结果不能直接批准。"
-    decision=(f"{pending} 个候选通过验证，等待你查看证据并批准。" if pending else
-        "当前没有通过全部门槛的待批准候选；继续研究，保留现金。" if not approved else "已有人工批准版本，按原风险边界运行。")
+    quote=(value.get("execution") or {}).get("quote_currency") or "USDT"
+    account_text=(f"Main paper account equity {equity:,.2f} {quote}") if equity is not None else "Main paper account equity is unknown for now"
+    account_text+=f"; {account.get('closed_trades',0)} simulated round trips closed."
+    train_only=sum(e['status']=='HYPEROPT_TRAIN_ONLY' for e in experiments)
+    research=(f"Recent: {len(complete)} complete validation{'' if len(complete)==1 else 's'}, {rejected} rejected; another {train_only} "
+              f"{'is a training-search result' if train_only==1 else 'are training-search results'} only, which cannot be approved directly.")
+    decision=((f"{pending} candidate passed validation and waits" if pending==1 else f"{pending} candidates passed validation and wait")+" for you to review the evidence and approve." if pending else
+        "No candidate has passed every gate; research continues and the account holds cash." if not approved else "A human-approved version runs within the original risk limits.")
     experimental_pending=sum(v["status"]=="EXPERIMENTAL_PAPER_PENDING" for v in value.get("versions",[]))
     experimental_approved=sum(v["status"]=="EXPERIMENTAL_PAPER_APPROVED" for v in value.get("versions",[]))
-    if experimental_pending:decision+=f" 另有 {experimental_pending} 个实验模拟待审包，尚未证明盈利；未经具体包批准不启用。"
-    if experimental_approved:decision+=" 已批准实验模拟，尚未证明盈利；原亏损暂停线与升级审批不变。"
+    if experimental_pending:decision+=(" 1 experimental paper package waits" if experimental_pending==1 else f" {experimental_pending} experimental paper packages wait")+" for review; not shown to be profitable, and none runs without its own approval."
+    if experimental_approved:decision+=" An experimental paper run is approved; not shown to be profitable. The loss pause and promotion approval are unchanged."
     counts=value.get("task_summary",task_summary(value.get("jobs",[])))["counts"]
     blockers=[]
-    for status,label in (("WAITING_DATA","等待数据"),("WAITING_BUDGET","等待每日实验预算"),
-                         ("WAITING_UNKNOWN","延期原因待核对"),("FAILED","失败，原始错误保留")):
-        if counts.get(status):blockers.append(f"{counts[status]} 个任务{label}")
-    if value.get("risk",{}).get("loss_pause"):blockers.append("亏损暂停已锁定，清仓后仍需你批准恢复")
-    if value.get("model",{}).get("status")=="DEGRADED":blockers.append("本地模型降级，系统保留原因并使用基础研究规则")
-    if not account.get("reconciled"):blockers.append("账本待核对，新开仓保持受限")
-    if not value.get("ml",{}).get("active"):blockers.append("预测模型没有已批准的增量证据，保持禁用")
+    for status,label in (("WAITING_DATA","waiting for data"),("WAITING_BUDGET","waiting for the daily trial budget"),
+                         ("WAITING_UNKNOWN","deferred, reason to check"),("FAILED","failed, raw errors kept")):
+        if counts.get(status):blockers.append(f"{counts[status]} task{'' if counts[status]==1 else 's'} {label}")
+    if value.get("risk",{}).get("loss_pause"):blockers.append("the loss pause is latched; resuming after liquidation needs your approval")
+    if value.get("model",{}).get("status")=="DEGRADED":blockers.append("the local model is degraded; the reason is kept and basic research rules are used")
+    if not account.get("reconciled"):blockers.append("the ledger needs reconciling; new entries stay limited")
+    if not value.get("ml",{}).get("active"):blockers.append("the forecast model has no approved evidence of a gain, so it stays disabled")
     obs=value.get("observation",{})
-    observation_text=f"已累计观察 {obs.get('observed_active_hours',0):.2f} 小时；"
-    observation_text+=("已记录真实 Mac 重启。" if obs.get("real_reboot_verified") else "真实 Mac 重启验收尚未完成。")
+    observation_text=f"Observed for {obs.get('observed_active_hours',0):.2f} hours in total; "
+    observation_text+=("A real Mac reboot is recorded." if obs.get("real_reboot_verified") else "The real Mac reboot acceptance is not done yet.")
     if obs.get("protocol")==2:
         offline=obs.get("pre_login_offline_seconds");recovery=obs.get("after_login_recovery_seconds")
-        timing=f"登录前观测离线 {offline} 秒，登录后恢复 {recovery} 秒" if offline is not None and recovery is not None else "等待新一轮真实重启计时"
-        observation_text+=f" 观察轮 {obs.get('run_id')}：{timing}；离线与恢复不计入有效运行。状态 {obs.get('status')}。"
+        timing=f"offline before login {offline} s, recovery after login {recovery} s" if offline is not None and recovery is not None else "waiting for a new real reboot timing"
+        observation_text+=f" Observation run {obs.get('run_id')}: {timing}; offline and recovery time do not count as healthy running. Status {obs.get('status')}."
     if obs.get("protocol")==3:
         recovery=obs.get("recovery",{});stable=obs.get("stability",{})
-        a=(f"重启恢复已通过，登录后 {recovery['after_login_recovery_seconds']:.3f} 秒完整就绪" if recovery.get("status")=="PASSED" else "恢复证据待核验")
-        observation_text=(f"{a}；连续稳定运行 {stable.get('continuous_hours',0):.2f} / 24 小时。"
-                          f"本轮历史健康累计 {stable.get('historical_active_hours',0):.2f} 小时，原记录保留。无需再次重启 Mac。")
-        if obs.get("evidence_errors"):observation_text="旧版70.394秒恢复与原始观察记录保留。新版启动路径不适用旧兼容协议；实际冷登录耗时待验证，当前开发不再等待连续24小时。旧记录未清零。"
-        elif stable.get("status")=="BLOCKED":observation_text+=" 当前采样不健康或已过期，等待恢复合格采样。"
-    conclusions=[f"候选{e.get('id','未编号')[:10]}：{e.get('recommendation','继续研究')}；{e.get('reason','等待证据')}" for e in complete[:3]]
+        a=(f"Reboot recovery passed: fully ready {recovery['after_login_recovery_seconds']:.3f} s after login" if recovery.get("status")=="PASSED" else "Recovery evidence still to verify")
+        observation_text=(f"{a}; continuous stable running {stable.get('continuous_hours',0):.2f} / 24 hours. "
+                          f"Healthy time in this run: {stable.get('historical_active_hours',0):.2f} hours, original records kept. No need to restart the Mac again.")
+        if obs.get("evidence_errors"):observation_text="The old 70.394 s recovery and the raw observation records are kept. The old compatibility protocol does not apply to the new start-up path; the real cold-login time is still to be verified, and development no longer waits for 24 continuous hours. Old records were not reset."
+        elif stable.get("status")=="BLOCKED":observation_text+=" The current sample is unhealthy or stale; waiting for a healthy sample."
+    conclusions=[f"Candidate {e.get('id','unnumbered')[:10]}: {e.get('recommendation','Keep researching')}; {e.get('reason','Waiting for evidence')}" for e in complete[:3]]
     budget=value.get("trial_budget")
-    budget_text=[] if budget is None else [f"今日实验预算（UTC {budget['day']}）："+
-        (f"已用 {budget['used']}/{budget['limit']}" if budget["recorded"] else f"无消耗记录，上限 {budget['limit']}")]
-    return [account_text,research,decision]+conclusions+budget_text+["当前阻塞："+("；".join(blockers) or "没有新增阻塞。"),
-            observation_text,"下一步：后台补充完整行情、提出可检验假设、执行预算内回测并保留失败结果。你的个人见解可随时进入研究队列。"]
+    budget_text=[] if budget is None else [f"Trial budget today (UTC {budget['day']}): "+
+        (f"used {budget['used']}/{budget['limit']}" if budget["recorded"] else f"none used, limit {budget['limit']}")]
+    return [account_text,research,decision]+conclusions+budget_text+["Current blockers: "+("; ".join(blockers) or "none new."),
+            observation_text,"Next: the service fills in complete market data, proposes testable hypotheses, runs backtests within the budget and keeps failed results. Your own ideas can join the research queue at any time."]
 
 
 def state_view(store=None):
@@ -185,7 +188,7 @@ def state_view(store=None):
     processes={kind:{"alive":process_alive(store.get("process:"+kind),module),"pid":store.get("process:"+kind,{}).get("pid")}
                for kind,module in (("service","trading_lab.service"),("trader","trading_lab.ft_runner"),("research","trading_lab.worker"))}
     staged_path=ROOT/"reports/staged-strategy-study.json"
-    staged=json.loads(staged_path.read_text()) if staged_path.exists() else {"status":"NOT_STARTED","phase":"已批准开发，研究尚未产生结果"}
+    staged=json.loads(staged_path.read_text()) if staged_path.exists() else {"status":"NOT_STARTED","phase":"Development approved; research has no results yet"}
     staged_summary={k:staged.get(k) for k in ("status","phase","study_id","research_status","specific_version","experimental_eligible","data_id","sealed_test_opened")}
     staged_summary["quote"]=quote_of(staged["data_id"]) if staged.get("data_id") else None
     staged_summary["training_trials"]=len(staged.get("training",{}).get("trials",[]))
@@ -277,11 +280,11 @@ def trade_reviews(account,store):
             "entry_price":trade["open_rate"],"exit_price":trade["close_rate"],
             "gross_price_pnl_usd":gross,"recorded_fees_usd":fees,"net_pnl_usd":trade["close_profit_abs"],
             "exit_rule":trade.get("exit_reason"),"decisions":decisions,"orders":orders,
-            "attribution":"成本超过价差收益" if gross>0 and float(trade.get("close_profit_abs") or 0)<0 else "价格变化与已记录费用共同决定本次净结果",
+            "attribution":"Costs exceeded the price gain" if gross>0 and float(trade.get("close_profit_abs") or 0)<0 else "The price move and the recorded fees together set this net result",
             "version_ids":sorted({r.get("version") for r in decisions if r.get("version")}),
             "experimental":any(r.get("version_purpose")=="experimental_paper" for r in decisions),
-            "eligibility_note":"实验模拟不证明盈利；具体版本与每笔订单决策可追溯",
-            "conclusion":"单笔交易不足以判断策略有效性；保留原版本，进入后续汇总研究",
+            "eligibility_note":"An experimental paper run does not prove profit; the version and each order decision are traceable",
+            "conclusion":"One trade is not enough to judge a strategy; the version is kept and goes into later aggregate research",
             "evidence_status":"COMPLETE" if decisions else "MISSING_DECISION_TRACE"}
         path.write_text(canonical(review))
         store.event("TRADE_REVIEW_WRITTEN",{"trade_id":trade["id"],"path":str(path.relative_to(ROOT))})

@@ -132,4 +132,4 @@ def test_brief_separates_experimental_review_from_profitability(candidate):
     from trading_lab.reports import report_brief
     store,_,identity=candidate
     text=" ".join(report_brief({"account":{"equity":5000,"reconciled":True},"experiments":[],"versions":[{"status":"EXPERIMENTAL_PAPER_PENDING"}],"jobs":[],"risk":{}}))
-    assert "实验模拟待审包" in text and "尚未证明盈利" in text and "未经具体包批准不启用" in text
+    assert "experimental paper package" in text and "for review" in text and "not shown to be profitable" in text and "none runs without its own approval" in text

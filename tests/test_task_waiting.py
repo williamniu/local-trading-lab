@@ -1,3 +1,4 @@
+import re
 """v6.4 queue/report regressions use isolated SQLite and never run an experiment."""
 from datetime import datetime,timezone
 import json
@@ -65,9 +66,10 @@ def test_full_summary_is_independent_of_recent_list_and_keeps_original_jobs(repo
     assert value["task_summary"]=={"total":59,"counts":{
         "WAITING_DATA":30,"WAITING_BUDGET":2,"WAITING_UNKNOWN":1,"FAILED":1,"DONE":25}}
     brief="\n".join(value["brief"])
-    for phrase in ("30 个任务等待数据","2 个任务等待每日实验预算","1 个任务延期原因待核对","1 个任务失败"):
+    for phrase in ("30 tasks waiting for data","2 tasks waiting for the daily trial budget","1 task deferred, reason to check","1 task failed"):
         assert phrase in brief
-    assert "下一 UTC 日自动接续" not in brief
+    assert not re.search(r"[\u3000-\u9fff\uff00-\uffef]", brief)  # card 55: the brief is English only
+    assert "continue automatically" not in brief
     assert store.rows("SELECT * FROM jobs ORDER BY id")==before
 
 
@@ -78,11 +80,11 @@ def test_today_budget_excludes_old_and_llm_rows_and_rolls_utc_day(report_store):
     with store.transaction() as db:db.execute("INSERT INTO budgets VALUES (?,?)",("2026-11-06",3))
     value=reports.state_view(store)
     assert value["trial_budget"]["used"]==3 and value["trial_budget"]["recorded"]
-    assert "已用 3/20" in "\n".join(value["brief"])
+    assert "used 3/20" in "\n".join(value["brief"])
     clock[0]=datetime(2026,11,7,tzinfo=timezone.utc)
     value=reports.state_view(store)
     assert value["trial_budget"]["used"]==0 and not value["trial_budget"]["recorded"]
-    assert "UTC 2026-11-07）：无消耗记录" in "\n".join(value["brief"])
+    assert "UTC 2026-11-07): none used" in "\n".join(value["brief"])
 
 
 def test_authenticated_state_api_uses_full_summary(report_store,tmp_path):

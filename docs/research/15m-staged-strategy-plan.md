@@ -1,107 +1,107 @@
-# 15分钟多闸门策略：v6.3.1规则与交付
+# 15-minute multi-gate strategy: v6.3.1 rules and delivery
 
-状态：LTL-001 v6.3.1 / 卡39 / 已完成工程、实际研究和待审包交付；盈利筛选REJECTED，具体版本未经用户批准未启用。原计划全文与原始研究记录保留。
+Status: LTL-001 v6.3.1 / card 39 / engineering, actual research and the pending-review package are delivered. The profitability screen is REJECTED. The concrete version is not enabled without user approval. The full original plan and the original research records are kept.
 
-你的目标是用15分钟数据捕捉信号，持仓数小时。先确定一套可解释规则，以固定参数为起点，再逐步检验和优化。以下数值是用户选定的验证起点，不是文献保证或已经找到的最优值。已批准v6.2的后台工作继续；本次只修订卡39策略、成本/信号状态和风控精确定义，不改原账户或资格规则。
+Your goal is to use 15-minute data to catch signals and hold positions for several hours. First set one explainable rule set and start from fixed parameters. Then test and optimize step by step. The values below are validation starting points chosen by the user. They are not guaranteed by the literature. They are not optimal values that we have already found. Background work under the approved v6.2 continues. This round revises only the card 39 strategy, the cost/signal state and the exact risk-control definitions. It does not change the original account or the eligibility rules.
 
-## 从信号到下单
+## From signal to order
 
-| 阶段 | 要回答的问题 | 起始规则 | 本轮是否交给Hyperopt |
+| Stage | Question to answer | Starting rule | Handed to Hyperopt this round? |
 |---|---|---|---|
-| 0 数据与系统检查 | 当前能否安全判断？ | 新鲜原生行情、完整已收盘15分钟K线、账本核对、无未知订单、已批准的当前版本、恢复核对通过 | 否，硬要求 |
-| 1 双均线方向 | 现在适合找做多机会吗？ | EMA20 > EMA80；两者分别覆盖约5小时和20小时，作为趋势过滤 | 搜索快慢周期 |
-| 2 放量与价格确认 | 是否出现新的买方参与？ | 当前已收盘K线成交量 / 之前20根已收盘K线平均量 ≥ 1.5，并且本根收盘价 > 开盘价且收盘价 > EMA20 | 只搜索放量倍数 |
-| 3 波动率过滤 | 是否太平淡或过于剧烈？ | ATR(14) / 收盘价在0.15%—1.2%之间；区间外不新开仓 | 第一轮固定 |
-| 4 资金与风险 | 这次允许买多少？ | 5000美元原账户；单笔≤500美元、总入场敞口≤1000美元、最多2仓；4500美元持久亏损线；每笔含预估成本的风险预算≤10美元；不加杠杆/不加仓摊平 | 否，不允许优化器放宽 |
+| 0 Data and system check | Can we judge safely now? | Fresh native market data, complete closed 15-minute candles, ledger reconciled, no unknown orders, an approved current version, recovery check passed | No, hard requirement |
+| 1 Dual moving-average direction | Is now a good time to look for a long entry? | EMA20 > EMA80. They cover about 5 hours and 20 hours. They act as a trend filter | Search fast and slow periods |
+| 2 Volume and price confirmation | Is there new buyer participation? | Volume of the current closed candle / average volume of the previous 20 closed candles ≥ 1.5. Also this candle's close > its open and close > EMA20 | Search only the volume multiple |
+| 3 Volatility filter | Is it too quiet or too violent? | ATR(14) / close is between 0.15%—1.2%. Outside this range, no new position opens | Fixed in the first round |
+| 4 Money and risk | How much may this trade buy? | Original account of 5000 USD; single trade ≤500 USD, total entry exposure ≤1000 USD, at most 2 positions; 4500 USD persistent loss line; risk budget per trade including estimated cost ≤10 USD; no leverage/no adding to average down | No, the optimizer may not loosen it |
 
-均线负责方向；放量本身不能证明上涨，所以还要求本根收阳且收盘价在快线上方。波动率只过滤不合适的行情，不把高波动直接解释为更高收益。所有比较使用完整已收盘数据；ATR区间端点均包含，均量为零、指标未预热或非有限数则不产生有效入场信号。
+The moving averages set direction. Volume alone does not prove a rise. So we also require this candle to close up and to close above the fast line. Volatility only filters out unsuitable markets. We do not read high volatility as higher return. All comparisons use complete closed data. Both ATR range endpoints are inclusive. If the average volume is zero, an indicator is not warmed up, or a value is non-finite, no valid entry signal is produced.
 
-入场采用“阶段1—3的组合首次从不满足变为满足”产生一次触发，实际下单还必须通过阶段0与4；连续多根维持满足不重复追买。信号只用已收盘数据，成交量基准排除当前K线，15分钟由同一Binance.US来源连续的3根5分钟K线按UTC边界聚合。缺口不补齐，合盖/恢复后不补下过期信号。
+Entry fires once when the combination of stages 1—3 first changes from not met to met. An actual order must also pass stages 0 and 4. If the condition stays met over several candles, we do not chase and buy again. Signals use only closed data. The volume baseline excludes the current candle. 15 minutes are aggregated on UTC boundaries from 3 continuous 5-minute candles from the same Binance.US source. Gaps are not filled. After a lid close/recovery, expired signals are not placed late.
 
-首版只做并且闸门，不做加权打分。这样能直接回答某一道规则挡掉了什么；等证明各道规则有用，再讨论权重，不同时引入两套决策方式。
+The first version uses only AND gates, not a weighted score. This directly answers what a given rule blocked. Once each rule is shown to be useful, we can discuss weights. We do not bring in two decision methods at once.
 
-### 信号状态：错过一次，不积压补买
+### Signal state: a missed signal is missed; no backlog of late buys
 
-- 只把行情组合（趋势、价格、放量、波动）从false变true视为新触发。批准状态、网络、资金、风险与冷却不加入该组合；这些执行闸门由拒绝变允许，本身不是行情新触发。
-- 每个币对/不可变版本/已收盘K线具有唯一信号身份。行情新触发后，若系统、仓位、预算或冷却不允许，当次记录为跳过并消费；闸门稍后解除不补买，必须等待下一次行情false→true。连续true及重复回调均不能重复下单。
-- 持久保存最后处理K线、行情条件、信号消费/跳过原因、订单意图；已有意图先核对再重试。首次启用或缺口/恢复后建立条件基线，已持续为true不能冒充新触发，历史信号不排队补发；新的同币对持仓也不得加仓摊平。
-- 信号在15分钟收盘后才可见，模拟/回测最早在其后执行，不能用这一根的完整收盘信息再假设于该根开盘成交；回测与模拟采用相同状态/退出规则，成交模型差异明确报告。
+- Only a change of the market combination (trend, price, volume, volatility) from false to true counts as a new trigger. Approval state, network, money, risk and cooldown are not part of that combination. When these execution gates change from reject to allow, that change is not itself a new market trigger.
+- Each pair/immutable version/closed candle has a unique signal identity. After a new market trigger, if the system, position, budget or cooldown does not allow it, that trigger is recorded as skipped and consumed. If the gate clears later, there is no late buy. We must wait for the next market false→true. Staying true and repeated callbacks cannot place repeated orders.
+- Persist the last processed candle, the market conditions, the signal consumption/skip reason and the order intent. An existing intent is reconciled first before any retry. On first enablement or after a gap/recovery, set a condition baseline. A condition that has already stayed true cannot pose as a new trigger. Historical signals are not queued for late sending. A new position on the same pair also may not add to average down.
+- A signal is visible only after the 15-minute close. Paper trading/backtests execute after that at the earliest. They cannot use the full close information of this candle and then assume a fill at this candle's open. Backtest and paper trading use the same state/exit rules. Differences in the fill model are reported clearly.
 
-## 出场也一起固定
+## Exits are fixed at the same time
 
-| 条件 | 精确定义 |
+| Condition | Exact definition |
 |---|---|
-| 初始止损 | 使用入场信号那根已收盘K线的ATR(14)，在首次实际成交时固定绝对止损价：成交价减去min(2×ATR，成交价×3%)。入场后不因ATR、均价、重启或after_fill回调而下移/放宽；本轮不加仓。未能证明初始保护状态时禁止新增入场并核对/保护已有仓位。 |
-| 趋势退出 | 最新完整已收盘K线EMA20 < EMA80即退出；无需刚好抓到下穿事件，等于时不因趋势条件退出。 |
-| 时间退出 | 从最早实际买入成交（包括部分成交）起满8小时，无论盈亏请求退出；不得用提交时间、最后成交时间或恢复时间重置时钟。部分成交余单先撤销并核对，已持数量继续受保护。 |
-| 止盈 | 首轮明确关闭固定ROI止盈和移动止盈。旧工程模板的4%固定ROI不继承到新策略，旧文件/实验/版本不改写。 |
-| 冷却 | 同币对完全退出并核对为零后，等待至少4个完整UTC 15分钟周期。自第一个不早于全平时刻的周期起算，例如10:07全平，四个完整周期至11:15结束；届时仍须出现未被消费的新行情触发，不能补用冷却期间信号。 |
-| 账户暂停 | 包含未实现损益及费用的账户权益≤4500美元，撤销未成交入场、核对并退出已有持仓，持久保存亏损暂停/清仓要求；重启、冷却结束或新策略不得解除，研究/复盘继续，恢复须用户批准。 |
+| Initial stop loss | Use the ATR(14) of the closed candle that gave the entry signal. At the first actual fill, fix an absolute stop price: fill price minus min(2×ATR, fill price×3%). After entry, it is not moved down/loosened because of ATR, average price, restart or the after_fill callback. No adding to positions this round. If the initial protection state cannot be proven, new entries are forbidden and existing positions are reconciled/protected. |
+| Trend exit | Exit when EMA20 < EMA80 on the latest complete closed candle. There is no need to catch the exact cross-down event. When they are equal, the trend condition does not cause an exit. |
+| Time exit | Once 8 hours have passed since the earliest actual buy fill (including partial fills), request an exit, whether in profit or loss. Do not reset the clock with submit time, last fill time or recovery time. Any unfilled remainder of a partial fill is cancelled and reconciled first. The quantity already held stays protected. |
+| Take profit | The first round explicitly turns off fixed ROI take profit and trailing take profit. The 4% fixed ROI of the old engineering template is not carried into the new strategy. Old files/experiments/versions are not rewritten. |
+| Cooldown | After the same pair fully exits and is reconciled to zero, wait at least 4 complete UTC 15-minute periods. Count from the first period that starts no earlier than the full close. For example, if the full close is at 10:07, the four complete periods end at 11:15. At that point there must still be a new, unconsumed market trigger. Signals from the cooldown period cannot be used late. |
+| Account pause | When account equity, including unrealized P&L and fees, is ≤4500 USD: cancel unfilled entries, reconcile and exit existing positions, and persist the loss pause/liquidation request. Restarts, the end of a cooldown or a new strategy may not clear it. Research/review continues. Recovery needs user approval. |
 
-账户清仓、初始止损、8小时上限、趋势退出同时满足时，按这一顺序记录主退出原因，其他触发一并保存，同一仓位只保留一个可核对的退出意图。入场暂停、冷却、无新买入批准不能拦截已有仓位的必要退出；未知退出订单先核对，不能再次卖出。休眠/离线不能成交，唤醒后先核对账本、意图与新鲜行情再补执行仍必要的退出，报告真实延迟，不伪造8小时准点成交。
+When account liquidation, initial stop loss, the 8-hour cap and the trend exit are met at the same time, record the main exit reason in that order. Save the other triggers as well. Keep only one reconcilable exit intent per position. An entry pause, a cooldown or the lack of a new buy approval cannot block a needed exit of an existing position. An unknown exit order is reconciled first. It cannot be sold again. Sleep/offline time cannot produce fills. After wake-up, first reconcile the ledger, intents and fresh market data. Then carry out exits that are still needed. Report the real delay. Do not fake an on-time fill at exactly 8 hours.
 
-### 10美元是包含预估成本的下单风险预算
+### 10 USD is the order risk budget including estimated cost
 
-- 沿用Binance.US市价taker每边0.0002原生手续费；原每边0.0015附加执行压力单列保留。压力不是平台收费，也不会再当作原生费用扣一次。回测原始成交收益、原生费用、附加压力与压力后收益分别展示，事后压力仍不冒称历史真实盘口回放。
-- 下单前按保守估价计算：`预估风险 = 数量×min(2×信号ATR, 3%×预估入场价) + 双边手续费 + 尚未计入估价的点差/滑点预留 ≤ 10美元`。成本假设与原压力协议绑定并逐项保存；已包含在估价中的点差/滑点只计一次，已包含的原生费用不能重复叠加。没有新鲜盘口、完整成本明细或有效ATR，不默认为零成本后下单。
-- 数量同时满足单笔≤500美元、总入场敞口≤1000美元、最多2仓、可用现金含买入费用与原执行额度缓冲；待成交入场也占用资金、敞口和名额。预留和单次信号/意图消耗原子完成，防止BTC/ETH同时信号各自占满同一余额。沿用原5%最坏执行额度缓冲，不把这5%伪称平台手续费或必然发生的滑点损失。
-- 按交易所数量步长向下取整后重新核对各上限与成本；若最小订单要求只能通过向上加量满足，则跳过，不能突破10美元。首次真实成交后以实际金额、费用和固定止损复核，超预算不得放宽止损或追加买入，记录异常并按保护退出处理。
-- 固定止损价、首次成交时间、费用依据、完全退出时间与冷却边界持久保存，重启后读回一致。10美元是给定模型下的事前预算；休眠、离线、跳空或更差成交可造成超额实际亏损，报告如实保留。
+- Keep the Binance.US market taker native fee of 0.0002 per side. Keep the original 0.0015 per side extra execution stress as a separate line. The stress is not a platform charge. It is also not charged again as a native fee. Backtests show raw fill return, native fees, extra stress and post-stress return separately. After-the-fact stress still does not claim to be a replay of the real historical order book.
+- Before an order, calculate with a conservative estimate: `estimated risk = quantity×min(2×signal ATR, 3%×estimated entry price) + fees on both sides + spread/slippage reserve not yet in the estimated price ≤ 10 USD`. Cost assumptions are bound to the original stress protocol and saved item by item. Spread/slippage already in the estimated price counts only once. Native fees already included cannot be added twice. Without a fresh order book, a full cost breakdown or a valid ATR, do not assume zero cost and place the order.
+- Quantity must meet all of these at once: single trade ≤500 USD, total entry exposure ≤1000 USD, at most 2 positions, and available cash covering the buy fee and the original execution allowance buffer. Pending entries also use money, exposure and slots. The reservation and the consumption of one signal/intent happen atomically. This stops simultaneous BTC/ETH signals from each taking the same full balance. Keep the original 5% worst-case execution allowance buffer. Do not present this 5% as a platform fee or as a slippage loss that will surely happen.
+- Round down to the exchange quantity step, then recheck each limit and cost. If the minimum order requirement can only be met by rounding the quantity up, skip the trade. It cannot break the 10 USD budget. After the first real fill, recheck with the actual amount, fees and fixed stop. If it is over budget, do not loosen the stop or buy more. Record the anomaly and handle it as a protective exit.
+- Persist the fixed stop price, first fill time, fee basis, full exit time and cooldown boundary. After a restart they read back the same. 10 USD is an up-front budget under the given model. Sleep, offline time, gaps or worse fills can cause actual losses above it. Reports keep this as it is.
 
-上述规则只作用于新策略；现有账本、4500美元持久线和旧实验身份不回写。候选失败/交易数不足保留失败或INSUFFICIENT与原现金/版本状态，不自动启用旧EMA作回退，也不解除亏损暂停。实现复用已安装Freqtrade的成交回调与交易持久字段，需验证其实际行为，不能仅凭回调存在就宣称已保存或已成交。[官方成交/止损回调](https://www.freqtrade.io/en/stable/strategy-callbacks/)、[持久交易字段](https://www.freqtrade.io/en/stable/strategy-advanced/#storing-information-persistent-storage)。
+These rules apply only to the new strategy. The existing ledger, the 4500 USD persistent line and old experiment identities are not written back. If a candidate fails or has too few trades, keep the failure or INSUFFICIENT result and the original cash/version state. Do not automatically enable the old EMA as a fallback. Do not clear the loss pause. The implementation reuses the fill callbacks and trade persistence fields of the installed Freqtrade. Their actual behavior must be validated. We cannot claim something is saved or filled only because a callback exists. [Official fill/stop-loss callbacks](https://www.freqtrade.io/en/stable/strategy-callbacks/), [persistent trade fields](https://www.freqtrade.io/en/stable/strategy-advanced/#storing-information-persistent-storage).
 
-## 数据选择补充：先用可验证的完整片段
+## Data selection addendum: first use complete segments that can be verified
 
-v6.2真实抓取180天后发现：2026-08-31两币均有109根缺失/无效五分钟观测（其中一根原生结束时间异常已原样保留）。共同连续段为2026-04-28至2026-08-31前的125日，以及2026-09-01至2026-10-25前的54日。当前发布的是最近54日，未满足原90日研究资格，尚未生成新可批准策略包。
+After the real 180-day fetch in v6.2, we found that on 2026-08-31 both coins had 109 missing/invalid five-minute observations. (One of them has an abnormal native close time, kept as it is.) The shared continuous segments are 125 days from 2026-04-28 to before 2026-08-31, and 54 days from 2026-09-01 to before 2026-10-25. The current release is the most recent 54 days. It does not meet the original 90-day research eligibility. No new approvable strategy package has been produced yet.
 
-保留125日研究方案：在任何策略收益计算前锁定已采集、同一Binance.US源的较早125个完整日，生成单独研究数据ID，并按原规则划分训练、三窗验证和一次封存；实时模拟仍用当前行情。这里的125日是完整UTC日，区间为[2026-04-28, 2026-08-31)，不是股票交易日，也不是把全部125日都算作独立样本外验收。各窗边界与指标预热先登记，预热历史不能变成本窗交易收益或调参样本。数据截止日期必须写在报告中，不宣称这是最近125日；不跨8月31日缺口拼接，不补K线，不下调90日或交易数门槛。
+The 125-day research plan is kept. Before any strategy return is calculated, lock the earlier 125 complete days already collected from the same Binance.US source. Create a separate research data ID. Split it by the original rules into training, three validation windows and one sealed window. Live paper trading still uses current market data. These 125 days are complete UTC days, the range [2026-04-28, 2026-08-31). They are not stock trading days. Not all 125 days count as independent out-of-sample acceptance. Each window boundary and indicator warm-up is registered first. Warm-up history cannot become trading returns or tuning samples of that window. The data cutoff date must be written in the report. We do not claim this is the most recent 125 days. We do not stitch across the gap on 8/31. We do not fill candles. We do not lower the 90-day or trade-count thresholds.
 
-原v6.2工程研究登记与WAITING_DATA凭证保留。如采用这一选择，另建有批准来源的新登记/数据绑定，并明确将原等待任务标为被批准的新方案替代，保留原尝试与结果；不改旧不可变plan/binding，不把旧等待标为研究成功。先完成原卡36的四窗工程对照和真实新待审包，再推进15分钟模板研究；全程共用原20单位/UTC日预算。上述预登记约定已按本轮明确批准落实：独立125日数据与原卡36四窗已交付，实时指针未移用旧历史；旧任务明确SUPERSEDED，旧计划/等待及首失败证据保留。
+The original v6.2 engineering research registration and the WAITING_DATA record are kept. If this choice is adopted, create a new registration/data binding with an approved source. Clearly mark the original waiting task as replaced by the approved new plan. Keep the original attempt and result. Do not change the old immutable plan/binding. Do not mark the old wait as a research success. First finish the four-window engineering comparison and the real new pending-review package of the original card 36. Then move on to the 15-minute template research. The whole process shares the original budget of 20 units per UTC day. The pre-registration terms above have been carried out under this round's explicit approval: the independent 125-day data and the original card 36 four windows are delivered, and the live pointer was not moved onto old history. The old task is clearly SUPERSEDED. The old plan/wait and the first failure evidence are kept.
 
-## Hyperparameter是什么，怎么优化
+## What hyperparameters are and how to optimize them
 
-超参数是我们预先选定的规则设置，例如EMA周期、成交量倍数、ATR窗口。Freqtrade确有Hyperopt：它反复回测不同参数，用损失函数给训练结果排序。参数要在策略类中明确声明；可优化的指标周期必须逐次重算或预先正确计算全部候选，避免“报出的参数变了，实际指标没变”。官方说明见[Hyperopt](https://www.freqtrade.io/en/stable/hyperopt/)及[Guards and Triggers](https://www.freqtrade.io/en/stable/hyperopt/#configure-your-guards-and-triggers)。
+Hyperparameters are rule settings we choose in advance, such as the EMA period, the volume multiple and the ATR window. Freqtrade does have Hyperopt. It backtests different parameters again and again and ranks training results with a loss function. Parameters must be declared explicitly in the strategy class. Optimizable indicator periods must be recalculated on each trial, or all candidates must be correctly precalculated. This avoids "the reported parameter changed, but the actual indicator did not". See the official docs: [Hyperopt](https://www.freqtrade.io/en/stable/hyperopt/) and [Guards and Triggers](https://www.freqtrade.io/en/stable/hyperopt/#configure-your-guards-and-triggers).
 
-首轮只搜索三类参数；变更快EMA周期时，价格确认随之使用该候选快EMA，固定基线仍为收盘价>EMA20。消融、门槛比较与超参数选择只使用训练片段，不能用验证/封存结果反复挑因子或参数：
+The first round searches only three types of parameters. When the fast EMA period changes, price confirmation uses that candidate fast EMA. The fixed baseline is still close > EMA20. Ablation, threshold comparison and hyperparameter selection use only the training segment. Validation/sealed results cannot be used to pick factors or parameters again and again:
 
-| 参数 | 固定起点 | 有界候选范围 |
+| Parameter | Fixed starting point | Bounded candidate range |
 |---|---|---|
-| 快EMA周期 | 20 | 12、20、32 |
-| 慢EMA周期 | 80 | 60、80、120，且必须大于快周期 |
-| 放量倍数 | 1.5 | 1.2、1.5、1.8；取消放量条件只作为预登记消融对照 |
+| Fast EMA period | 20 | 12, 20, 32 |
+| Slow EMA period | 80 | 60, 80, 120, and it must be larger than the fast period |
+| Volume multiple | 1.5 | 1.2, 1.5, 1.8; removing the volume condition is only a pre-registered ablation control |
 
-候选空间有27组；首轮搜索最多20个训练试验，保留全部记录，不声称穷尽或找到全局最优。现有单任务1—5轮、单进程、每天总计20试验单位的共享预算继续生效；真实验证/前视检查也计预算，不清预算、不为本研究另开隐藏额度。
+The candidate space has 27 sets. The first-round search runs at most 20 training trials. All records are kept. We do not claim the search is exhaustive or that it found the global optimum. The current shared budget stays in force: 1—5 rounds per task, a single process, and 20 trial units per day in total. Real validation/lookahead checks also count against the budget. We do not clear the budget. We do not open a hidden extra quota for this research.
 
-建议流程：
+Recommended process:
 
-1. **先测固定起点。** 用同数据、同费用与同退出/资金规则，比较双均线、双均线+放量、双均线+放量+波动率三版；三版都保留本根收阳且收盘价>快EMA这一价格确认。取消放量条件属于第一版对照，查看每加一道闸门在训练片段的影响，不事后另开挑选赢家的隐形搜索。先报完整结论，不看完结果后修改规则再冒称原始测试。
-2. **再做有限训练搜索。** 联合搜索上述三类参数，不能每道闸门各自在整段历史挑最优再拼接。复用原生ProfitDrawDownHyperOptLoss作训练排序，原生费用每边0.02%已计入；额外每边0.15%事后压力另算，训练压力后为负的结果不能因原生loss最好就晋级。原生loss并未自动包含这项附加压力，报告明确说明。
-3. **冻结训练选择。** 保留固定基线，从训练结果只选一个候选进入既有三个独立验证窗；不在验证窗内继续调参数，不根据封存结果重选赢家。手续费、ATR门槛、退出、数据边界、搜索次数、随机种子、代码及全部淘汰结果一起存档。
-4. **再看未参与选择的数据。** 保留原资格：验证累计至少30笔、压力成本后为正、至少2/3窗口为正、原生单窗最大回撤≤10%；不足记INSUFFICIENT，不能降门槛。通过后才按原规则打开一次封存与做前视/递归检查。训练最优与实验用途不等于盈利通过。
-5. **交具体版本给你批准。** 报告每道闸门通过/拦截数量、原因、资金占用、换手、毛收益、费用、额外压力、回撤、订单与原始数据来源。实际主账户自然买卖发生以后才验收交易闭环。
+1. **Test the fixed starting point first.** With the same data, the same fees and the same exit/money rules, compare three versions: dual moving average, dual moving average + volume, and dual moving average + volume + volatility. All three keep the price confirmation that this candle closes up and closes above the fast EMA. Removing the volume condition belongs to the first-version controls. Look at the effect of each added gate on the training segment. Do not open a hidden search afterward to pick a winner. Report the full conclusion first. Do not change the rules after seeing the results and then pass it off as the original test.
+2. **Then run a limited training search.** Search the three parameter types above jointly. Each gate cannot pick its own best on the whole history and then be stitched together. Reuse the native ProfitDrawDownHyperOptLoss for training ranking. The native fee of 0.02% per side is already included. The extra 0.15% per side after-the-fact stress is computed separately. A result that is negative in training after stress cannot be promoted just because it has the best native loss. The native loss does not automatically include this extra stress. The report states this clearly.
+3. **Freeze the training choice.** Keep the fixed baseline. From the training results, pick only one candidate to enter the existing three independent validation windows. Do not keep tuning parameters inside the validation windows. Do not re-pick the winner based on sealed results. Archive the fees, ATR thresholds, exits, data boundaries, search count, random seed, code and all eliminated results together.
+4. **Then look at data that did not take part in selection.** Keep the original eligibility: at least 30 trades in total across validation, positive after stress costs, at least 2/3 windows positive, native max drawdown per window ≤10%. If not met, record INSUFFICIENT. Do not lower the thresholds. Only after passing do we open the sealed window once by the original rules and run lookahead/recursive checks. Training best and experimental use do not mean a profitability pass.
+5. **Hand a concrete version to you for approval.** Report for each gate: pass/block counts, reasons, money use, turnover, gross return, fees, extra stress, drawdown, orders and raw data source. The trading loop is accepted only after natural buys and sells actually happen in the main account.
 
-每轮只改一个已登记的问题，优先寻找邻近参数也能维持表现的区域。若只在某一组精确数值或一段行情中有效，标记为脆弱结果。当前约半年数据不能证明跨多个牛熊周期；不得把更多指标或更多搜索次数当成更可靠的证据。[前视检查说明](https://www.freqtrade.io/en/stable/lookahead-analysis/)。
+Each round changes only one registered question. Prefer regions where nearby parameters also keep their performance. If something works only at one exact set of values or in one market stretch, mark it as a fragile result. The current data of about half a year cannot prove anything across several bull and bear cycles. More indicators or more search runs must not be treated as more reliable evidence. [Lookahead analysis docs](https://www.freqtrade.io/en/stable/lookahead-analysis/).
 
-## 最小开发卡39
+## Minimal development card 39
 
-- 编号/标题/版本/状态：39 / 15分钟多闸门策略与有界调参 / v6.3.1 / 已完成（工程、研究及待审交付）。
-- 目标：把你定的阶段规则变成可追溯的固定基线、逐层对照和有限训练搜索，最终交不可变包供你批准。
-- 范围：上文完整125日片段的预登记数据选择及原卡36剩余对照/待审包、阶段0—4、持久信号/退出/含成本风险预算、15分钟聚合、固定对照、三参数Hyperopt、既有验证/报告/审批路径。复用现有依赖和工作进程，保持v6.2 Binance.US场所/费用及原金融保护。
-- Checklist：
-  - [x] 保存实施前账本/风险锁和代码/数据/协议基线，读回一致；旧实验和封存不改写。
-  - [x] 按预登记固定较早125个完整日并保存独立数据ID；保留当前54日与旧WAITING_DATA记录，不填缺口、不改90日资格；完成卡36剩余四窗对照/待审包后再实施新15分钟模板。
-  - [x] 实现已收盘15分钟聚合与EMA20/80、收阳且收盘价>快EMA、前20根量比≥1.5及ATR14区间；逐项边界/预热/缺口/无未来数据测试可回查。持久信号触发与消费，验证风险阻挡、冷却、重启或恢复不会补买/重复买。
-  - [x] 实现成交时固定2ATR/3%止损、最早部分成交起8小时、状态式趋势退出、关闭固定/移动止盈及全平后4完整周期冷却；订单/首次成交/止损/冷却重启读回一致。含费用及执行预留风险≤10美元、原5000/4500与500/1000/2硬上限不放宽；测试最小量/向下取整、并发预留、部分/未知订单及退出优先级，不重复成交。
-  - [x] 登记同源数据/费用/退出下三版对照及有限搜索，按原持久队列/预算得出真实结果；数据或交易数不足明确报告。
-  - [x] 验证Hyperopt参数确实作用于每轮指标；保留全部试验及训练/验证边界，候选未经对应审批不能进入执行。
-  - [x] 保存原始ZIP、数据/代码/参数/费用身份，给出每道闸门和逐笔归因；实际接口/界面及对抗验证完成后才标工程交付。
-- 验收标准：固定规则、数据、成本、信号消费、首次/末次成交、止损/退出/冷却和每道闸门可读可查，代码/工程与研究结论分别验收；无需承诺正收益。具体版本未获用户批准不得启用，主账户自然交易未发生则不称闭环完成。
-- 关键假设：以上是15分钟、持仓数小时的首版建议，参数是待检验起点；全部硬风控和额外压力不交由优化器放宽，BTC/ETH首轮共享参数以减少过拟合。
-- 必要依赖：v6.2同源行情/费用适配、完整可用原生历史、当前v6.3.1开发确认；实际启用另需具体包批准。不新增服务/依赖/付费API/实盘，也不要求重启Mac或连续24小时。
-- 待澄清：无开发未决问题。用户已明确批准v6.3.1；现已完成本卡范围。具体实验包启用与亏损暂停恢复仍须用户另行批准。
+- ID/title/version/status: 39 / 15-minute multi-gate strategy and bounded tuning / v6.3.1 / done (engineering, research and pending-review delivery).
+- Goal: turn your stage rules into a traceable fixed baseline, layer-by-layer controls and a limited training search. Finally hand over an immutable package for your approval.
+- Scope: the pre-registered data selection of the complete 125-day segment above, plus the remaining controls/pending-review package of the original card 36; stages 0—4; persistent signal/exit/cost-inclusive risk budget; 15-minute aggregation; fixed controls; three-parameter Hyperopt; the existing validation/report/approval path. Reuse existing dependencies and worker processes. Keep the v6.2 Binance.US venue/fees and the original financial protections.
+- Checklist:
+  - [x] Save the pre-implementation ledger/risk lock and the code/data/protocol baseline, and read them back the same. Old experiments and sealed data are not rewritten.
+  - [x] Fix the earlier 125 complete days as pre-registered and save a separate data ID. Keep the current 54 days and the old WAITING_DATA record. Do not fill gaps. Do not change the 90-day eligibility. Finish the remaining four-window controls/pending-review package of card 36 before implementing the new 15-minute template.
+  - [x] Implement closed 15-minute aggregation and EMA20/80, close up and close > fast EMA, volume ratio over the previous 20 candles ≥1.5, and the ATR14 range. Tests for each boundary/warm-up/gap/no-future-data case can be traced back. Persist signal triggers and consumption. Validate that risk blocks, cooldowns, restarts or recovery do not cause late buys/duplicate buys.
+  - [x] Implement the 2ATR/3% stop fixed at fill, the 8-hour limit from the earliest partial fill, the state-based trend exit, fixed/trailing take profit turned off, and the 4-complete-period cooldown after a full close. Orders/first fill/stop/cooldown read back the same after restart. Risk including fees and execution reserve ≤10 USD. The original 5000/4500 and 500/1000/2 hard limits are not loosened. Test minimum quantity/round-down, concurrent reservation, partial/unknown orders and exit priority, with no duplicate fills.
+  - [x] Register the three-version controls and the limited search under the same-source data/fees/exits. Get real results through the original persistent queue/budget. Report insufficient data or trade count clearly.
+  - [x] Validate that Hyperopt parameters actually act on the indicators in each trial. Keep all trials and the training/validation boundaries. A candidate cannot enter execution without the matching approval.
+  - [x] Save the raw ZIP and the data/code/parameter/fee identities. Give attribution per gate and per trade. Mark engineering as delivered only after real interface/UI and adversarial validation are done.
+- Acceptance criteria: fixed rules, data, costs, signal consumption, first/last fills, stop/exit/cooldown and every gate can be read and checked. Code/engineering and research conclusions are accepted separately. No promise of positive return is needed. A concrete version may not be enabled without user approval. If natural trading in the main account has not happened, do not call the loop complete.
+- Key assumptions: the above is the first-version recommendation for 15 minutes with holds of several hours. Parameters are starting points to be tested. No hard risk control or extra stress is handed to the optimizer to loosen. BTC/ETH share parameters in the first round to reduce overfitting.
+- Required dependencies: v6.2 same-source market data/fee adapter, complete usable native history, the current v6.3.1 development confirmation. Actual enablement also needs approval of the concrete package. No new services/dependencies/paid APIs/live trading. No Mac restart or continuous 24 hours is required.
+- Open questions: no open development questions. The user explicitly approved v6.3.1. The scope of this card is now complete. Enabling a concrete experiment package and recovering from the loss pause still need separate user approval.
 
-## 本轮真实结果（2026-10-25 Chicago）
+## Real results of this round (2026-10-25 Chicago)
 
-三版训练对照分别200/137/96笔，压力后-403.38/-265.85/-194.27美元；这是训练期现象，不能证明样本外优势。原生Hyperopt真实搜索5组，全部压力后为负，未选择训练亏损配置作盈利晋级。预先固定EMA20/80、1.5倍放量、完整闸门基线的三个独立验证窗34/29/33笔，压力后-70.02/-29.94/-77.97美元，合计96笔、-177.93美元、0/3为正；研究REJECTED，封存未打开。
+The three training controls had 200/137/96 trades, with post-stress results of -403.38/-265.85/-194.27 USD. This is a training-period observation. It cannot prove an out-of-sample edge. The native Hyperopt real search ran 5 sets. All were negative after stress. No training-loss configuration was selected for a profitability promotion. The pre-fixed baseline (EMA20/80, 1.5x volume, full gates) had 34/29/33 trades in the three independent validation windows, with post-stress results of -70.02/-29.94/-77.97 USD. In total: 96 trades, -177.93 USD, 0/3 positive. The research is REJECTED. The sealed window was not opened.
 
-具体实验用途包4ecd56b231c59f3f3a850e3e22240188872310e94a25929785b2f7be8c2dd87e已保存，实际规则与支持源码哈希固定，未经用户批准未启用。完整原生ZIP、5个训练ID、逐笔成本与闸门记录在reports/staged-strategy-study.json；最终验收见reports/v631-final-20261026T003734Z/receipt.json。原主账户仍5000美元/0订单，4500美元持久线与原始资产保持。
+The concrete experimental-use package 4ecd56b231c59f3f3a850e3e22240188872310e94a25929785b2f7be8c2dd87e is saved. The hashes of its actual rules and supporting source code are fixed. It is not enabled without user approval. The full native ZIP, the 5 training IDs, per-trade costs and gate records are in reports/staged-strategy-study.json. Final acceptance is in reports/v631-final-20261026T003734Z/receipt.json. The original main account is still 5000 USD/0 orders. The 4500 USD persistent line and the original assets are kept.

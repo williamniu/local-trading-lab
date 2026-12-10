@@ -1,6 +1,6 @@
 # Research data contract (LTL-002 card 45, rule `pool-v1`)
 
-Approved by the user on 2026-11-14 ("确认无误，开始执行" on revised card 45). Code: `src/trading_lab/research_data.py`. Tests: `tests/test_research_data.py`.
+Approved by the user on 2026-11-14 ("Confirmed correct, start execution" on revised card 45). Code: `src/trading_lab/research_data.py`. Tests: `tests/test_research_data.py`.
 
 ## Source
 - Venue: Binance.US public REST only, USDT quote only. No other exchange data.
